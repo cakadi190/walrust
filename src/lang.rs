@@ -2,7 +2,7 @@
 //! `lang/`, one file each for the window and for the texts made in Rust.
 use std::collections::HashMap;
 use std::sync::OnceLock;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 /// Codes of the languages, each with its file. The first is that of the source.
 const FILES: [(&str, &str); 5] = [
@@ -19,6 +19,10 @@ const FILES: [(&str, &str); 5] = [
 /// Of [`FILES`].
 static CHOSEN: AtomicUsize = AtomicUsize::new(0);
 
+/// Whether the window was told at all. Until then it shows the language of the system, which
+/// it picks by itself, whatever [`CHOSEN`] says.
+static TOLD: AtomicBool = AtomicBool::new(false);
+
 /// Takes what is chosen in the settings: 0 follows Windows, then come [`FILES`].
 /// Returns the code the window needs, or `None` if nothing changed.
 pub fn choose(shown_in: i32) -> Option<&'static str> {
@@ -26,7 +30,9 @@ pub fn choose(shown_in: i32) -> Option<&'static str> {
         0 => of_windows(),
         n => (n - 1).min(FILES.len() - 1),
     };
-    let changed = CHOSEN.swap(wanted, Ordering::Relaxed) != wanted;
+    let other = CHOSEN.swap(wanted, Ordering::Relaxed) != wanted;
+    let first = !TOLD.swap(true, Ordering::Relaxed);
+    let changed = other || first;
     changed.then(|| code(wanted))
 }
 
