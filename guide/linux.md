@@ -11,6 +11,12 @@ make package    # dist/*.deb and dist/*.AppImage
 sudo apt install ./dist/walrust-linux-amd64.deb
 ```
 
+On Arch Linux and what is made from it (CachyOS, EndeavourOS, Manjaro), build and install a package of your own:
+
+```bash
+cd packaging/linux/arch && makepkg -si
+```
+
 Needs [Rust](https://rustup.rs) 1.95 or newer. A package starts only on systems whose C library is at least as new as that of the machine that built it, so build on the oldest release you want to support.
 
 | Needed for | Program or service | In the .deb |
