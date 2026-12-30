@@ -164,15 +164,6 @@ component Shortcut inherits HorizontalLayout {
 }
 
 // One of a few choices, of which one is on.
-component Choice inherits TextButton {
-    in property <bool> on;
-    height: 34px;
-    fill: root.on ? Theme.accent : Theme.field;
-    ink: root.on ? Theme.on-accent : Theme.ink;
-    accessible-checkable: true;
-    accessible-checked: root.on;
-}
-
 component Note inherits Text {
     color: Theme.muted;
     font-size: 13.5px;
@@ -286,6 +277,8 @@ component Fact inherits HorizontalLayout {
 component Segmented inherits Rectangle {
     in property <[string]> names;
     in property <int> at;
+    // Of each name, to show how large the text becomes; else all are the same.
+    in property <[length]> sizes;
     callback picked(index: int);
     height: 40px;
     border-radius: 20px;
@@ -313,7 +306,7 @@ component Segmented inherits Rectangle {
                 }
             }
             touch := TouchArea { mouse-cursor: pointer; clicked => { root.picked(i); } }
-            Text { width: parent.width - 16px; horizontal-alignment: center; text: name; color: parent.on ? Theme.on-accent : Theme.ink; font-size: 14px; font-weight: 600; overflow: elide; accessible-role: none; }
+            Text { width: parent.width - 16px; horizontal-alignment: center; text: name; color: parent.on ? Theme.on-accent : Theme.ink; font-size: i < root.sizes.length ? root.sizes[i] : 14px; font-weight: 600; overflow: elide; accessible-role: none; }
         }
     }
 }
@@ -809,10 +802,12 @@ export component SettingsPage inherits Rectangle {
                         if root.page == 2: VerticalLayout {
                             Card {
                                 title: @tr("Ukuran teks chat");
-                                HorizontalLayout {
-                                    alignment: start;
-                                    spacing: 8px;
-                                    for t in [{ name: @tr("Kecil"), s: 90, f: 12px }, { name: @tr("Biasa"), s: 100, f: 14px }, { name: @tr("Besar"), s: 120, f: 17px }, { name: @tr("Sangat besar"), s: 145, f: 20px }]: Choice { label: t.name; font-size: t.f; on: root.now.text-size == t.s; clicked => { root.now.text-size = t.s; root.change(root.now); } }
+                                Segmented {
+                                    property <[int]> values: [90, 100, 120, 145];
+                                    names: [@tr("Kecil"), @tr("Biasa"), @tr("Besar"), @tr("Sangat besar")];
+                                    sizes: [12px, 14px, 17px, 20px];
+                                    at: root.now.text-size == 90 ? 0 : root.now.text-size == 100 ? 1 : root.now.text-size == 120 ? 2 : root.now.text-size == 145 ? 3 : -1;
+                                    picked(i) => { root.now.text-size = self.values[i]; root.change(root.now); }
                                 }
                             }
                             Card {
@@ -834,17 +829,16 @@ export component SettingsPage inherits Rectangle {
                                     if i > 0: Divider { }
                                     if i > 0: Rectangle { height: 6px; }
                                     Text { text: p.title; color: Theme.ink; font-size: 14.5px; }
-                                    HorizontalLayout {
-                                        alignment: start;
-                                        spacing: 6px;
-                                        for a in (i == Bridge.privacy.length - 1 && p.title == @tr("Laporan dibaca")) ? [{ name: @tr("Nyala"), v: 0 }, { name: @tr("Mati"), v: 3 }]
-                                            : p.audience == 2 ? [{ name: @tr("Semua orang"), v: 0 }, { name: @tr("Kontak"), v: 1 }, { name: @tr("Kontak kecuali…"), v: 2 }, { name: @tr("Tidak ada"), v: 3 }]
-                                            : [{ name: @tr("Semua orang"), v: 0 }, { name: @tr("Kontak"), v: 1 }, { name: @tr("Tidak ada"), v: 3 }]: Choice {
-                                            height: 32px;
-                                            label: a.name;
-                                            on: p.audience == a.v;
-                                            clicked => { if a.v != p.audience { Bridge.set-privacy(i, a.v); } }
-                                        }
+                                    Segmented {
+                                        // 0 everybody, 1 contacts, 2 contacts except, 3 nobody.
+                                        property <bool> receipts: i == Bridge.privacy.length - 1 && p.title == @tr("Laporan dibaca");
+                                        property <[int]> values: self.receipts ? [0, 3] : p.audience == 2 ? [0, 1, 2, 3] : [0, 1, 3];
+                                        names: self.receipts ? [@tr("Nyala"), @tr("Mati")]
+                                            : p.audience == 2 ? [@tr("Semua orang"), @tr("Kontak"), @tr("Kontak kecuali…"), @tr("Tidak ada")]
+                                            : [@tr("Semua orang"), @tr("Kontak"), @tr("Tidak ada")];
+                                        at: self.receipts ? (p.audience == 0 ? 0 : p.audience == 3 ? 1 : -1)
+                                            : p.audience == 2 ? 2 : p.audience == 3 ? self.values.length - 1 : p.audience;
+                                        picked(n) => { if self.values[n] != p.audience { Bridge.set-privacy(i, self.values[n]); } }
                                     }
                                 }
                             }
@@ -868,10 +862,11 @@ export component SettingsPage inherits Rectangle {
                                 }
                                 if Bridge.has-lock: HorizontalLayout { alignment: start; padding-left: 10px; TextButton { label: @tr("Ganti kata sandi"); clicked => { Bridge.open-lock-form(2); } } }
                                 if Bridge.has-lock: Note { text: @tr("Terkunci sendiri setelah tidak dipakai:"); }
-                                if Bridge.has-lock: HorizontalLayout {
-                                    alignment: start;
-                                    spacing: 8px;
-                                    for t in [{ name: @tr("Tidak otomatis"), s: 0 }, { name: @tr("1 menit"), s: 1 }, { name: @tr("15 menit"), s: 15 }, { name: @tr("1 jam"), s: 60 }]: Choice { label: t.name; on: root.now.lock-after == t.s; clicked => { root.now.lock-after = t.s; root.change(root.now); } }
+                                if Bridge.has-lock: Segmented {
+                                    property <[int]> values: [0, 1, 15, 60];
+                                    names: [@tr("Tidak otomatis"), @tr("1 menit"), @tr("15 menit"), @tr("1 jam")];
+                                    at: root.now.lock-after == 0 ? 0 : root.now.lock-after == 1 ? 1 : root.now.lock-after == 15 ? 2 : root.now.lock-after == 60 ? 3 : -1;
+                                    picked(i) => { root.now.lock-after = self.values[i]; root.change(root.now); }
                                 }
                             }
                             if Bridge.blocked.length > 0: Card {
@@ -991,10 +986,10 @@ export component SettingsPage inherits Rectangle {
                         if root.page == 9: VerticalLayout {
                             Card {
                                 title: @tr("Kualitas foto yang kamu kirim");
-                                HorizontalLayout {
-                                    alignment: start;
-                                    spacing: 8px;
-                                    for name[i] in [@tr("Hemat"), @tr("Standar"), "HD"]: Choice { label: name; on: root.now.quality == i; clicked => { root.now.quality = i; root.change(root.now); } }
+                                Segmented {
+                                    names: [@tr("Hemat"), @tr("Standar"), "HD"];
+                                    at: root.now.quality;
+                                    picked(i) => { root.now.quality = i; root.change(root.now); }
                                 }
                                 Note { text: root.now.quality == 0 ? @tr("Paling kecil dan cepat terkirim, sampai 1024 piksel.") : root.now.quality == 1 ? @tr("Seimbang, sampai 1600 piksel.") : @tr("Paling tajam, sampai 3200 piksel. Filenya lebih besar."); }
                                 Note { text: @tr("Video dikirim dengan kualitas aslinya. Foto asli tanpa diubah bisa dikirim sebagai dokumen."); }
