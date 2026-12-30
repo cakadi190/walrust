@@ -664,6 +664,11 @@ impl Store {
                     media.sticker.feel
                 ])?;
         }
+        // Looked at on another device before it got here.
+        let theirs = m.key.chat == STATUS && !m.key.from_me();
+        if n == 1 && theirs && self.read_before(&m.key.id)? {
+            self.see_status(&m.key.id)?;
+        }
         Ok(n == 1)
     }
 
@@ -1768,10 +1773,15 @@ impl Store {
             .exists([&m.key.chat, &m.key.sender, &m.key.id])?;
         let new = self.insert_message(m)?;
         if new && !known && !m.key.from_me() {
-            self.db.execute(
-                "UPDATE chats SET unread = unread + 1 WHERE id = ?1",
-                [&m.key.chat],
-            )?;
+            if self.read_before(&m.key.id)? {
+                // Already read on another device, and so is what came before it.
+                self.read_elsewhere(&m.key.chat, std::slice::from_ref(&m.key.id))?;
+            } else {
+                self.db.execute(
+                    "UPDATE chats SET unread = unread + 1 WHERE id = ?1",
+                    [&m.key.chat],
+                )?;
+            }
         }
         Ok(new)
     }
@@ -1893,6 +1903,7 @@ impl Store {
     pub fn read_elsewhere(&self, chat: &str, ids: &[String]) -> Result<bool> {
         let mut changed = false;
         for id in ids {
+            self.remember_read(chat, id)?;
             changed |= self
                 .db
                 .prepare_cached(
@@ -1907,6 +1918,66 @@ impl Store {
                 == 1;
         }
         Ok(changed)
+    }
+
+    /// Another of our devices looked at this status. Whether it was new to us here.
+    pub fn seen_elsewhere(&self, id: &str) -> Result<bool> {
+        self.remember_read(STATUS, id)?;
+        // Nobody has to be told by us any more.
+        self.view_sent(id)?;
+        self.see_status(id)
+    }
+
+    /// Keeps the id of a message that was read before it arrived here.
+    fn remember_read(&self, chat: &str, id: &str) -> Result<()> {
+        let here = self
+            .db
+            .prepare_cached("SELECT 1 FROM messages WHERE chat = ?1 AND id = ?2")?
+            .exists([chat, id])?;
+        if !here {
+            self.db
+                .prepare_cached("INSERT OR REPLACE INTO reads (id, at) VALUES (?1, unixepoch())")?
+                .execute([id])?;
+            // What has not come within a month will not come.
+            self.db
+                .prepare_cached("DELETE FROM reads WHERE at < unixepoch() - 2592000")?
+                .execute([])?;
+        }
+        Ok(())
+    }
+
+    fn read_before(&self, id: &str) -> Result<bool> {
+        self.db
+            .prepare_cached("SELECT 1 FROM reads WHERE id = ?1")?
+            .exists([id])
+    }
+
+    /// Keeps a status we looked at until its author has been told.
+    pub fn queue_view(&self, id: &str, author: &str) -> Result<()> {
+        self.db
+            .prepare_cached(
+                "INSERT OR REPLACE INTO views (id, author, at) VALUES (?1, ?2, unixepoch())",
+            )?
+            .execute([id, author])?;
+        Ok(())
+    }
+
+    /// The statuses whose authors are still to be told: (id, author).
+    pub fn unsent_views(&self) -> Result<Vec<(String, String)>> {
+        // After a day the status is gone.
+        self.db
+            .execute("DELETE FROM views WHERE at < unixepoch() - 86400", [])?;
+        self.db
+            .prepare_cached("SELECT id, author FROM views ORDER BY at, id")?
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect()
+    }
+
+    pub fn view_sent(&self, id: &str) -> Result<()> {
+        self.db
+            .prepare_cached("DELETE FROM views WHERE id = ?1")?
+            .execute([id])?;
+        Ok(())
     }
 
     /// Updates one of our own messages and returns its chat if that changed anything.

@@ -249,12 +249,23 @@ ALTER TABLE messages ADD COLUMN to_status INTEGER NOT NULL DEFAULT 0;
 UPDATE messages SET to_status = 1
     WHERE quoted_id IN (SELECT id FROM messages WHERE chat = 'status@broadcast');
 ",
+    "
+-- Read or looked at on another device before it arrived here: receipts are not held back
+-- as long as messages are.
+CREATE TABLE reads (id TEXT PRIMARY KEY, at INTEGER NOT NULL) STRICT, WITHOUT ROWID;
+-- Statuses looked at here whose author has not been told yet.
+CREATE TABLE views (id TEXT PRIMARY KEY, author TEXT NOT NULL, at INTEGER NOT NULL)
+    STRICT, WITHOUT ROWID;
+",
 ];
+
+/// Where the step for the status answers is in `MIGRATIONS`.
+pub const STATUS_STEP: usize = 13;
 
 /// The Linux port once ran its step for the status answers, the last one here, where
 /// `MIGRATIONS` now has the one before it. Such a database gets what it missed.
 fn catch_up(db: &mut Connection, done: u32) -> Result<u32> {
-    let ours = MIGRATIONS.len() as u32 - 1;
+    let ours = STATUS_STEP as u32;
     let has = |table: &str, column: &str| {
         db.prepare("SELECT 1 FROM pragma_table_info(?1) WHERE name = ?2")?
             .exists([table, column])

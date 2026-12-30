@@ -145,13 +145,28 @@ impl Engine<'_> {
             return Ok(());
         }
         self.changed.insert(STATUS.into());
-        if let (true, Ok(jid), Ok(author)) = (self.online, STATUS.parse(), m.address.parse()) {
-            self.job(Job::Read {
-                chat: STATUS.into(),
-                jid,
-                count: 0,
-                by_sender: vec![(author, vec![key.id])],
-            });
+        self.store.queue_view(&key.id, &m.address)?;
+        if self.online {
+            self.send_views()?;
+        }
+        Ok(())
+    }
+
+    /// Tells the authors of statuses that we looked, those from while offline too.
+    pub fn send_views(&self) -> Result<()> {
+        let views = self.store.unsent_views()?;
+        let Ok(jid) = STATUS.parse::<Jid>() else {
+            return Ok(());
+        };
+        for (id, address) in views {
+            if let Ok(author) = address.parse() {
+                self.job(Job::Read {
+                    chat: STATUS.into(),
+                    jid: jid.clone(),
+                    count: 0,
+                    by_sender: vec![(author, vec![id])],
+                });
+            }
         }
         Ok(())
     }

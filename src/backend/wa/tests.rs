@@ -438,6 +438,45 @@ fn read_receipts_wait_for_a_connection_and_go_to_the_right_sender() {
     });
 }
 
+/// What another of our devices says it read, or looked at.
+fn read_self(chat: &str, ids: &[&str]) -> From {
+    let source = MessageSource {
+        chat: jid(chat),
+        sender: jid(ME),
+        is_from_me: true,
+        ..Default::default()
+    };
+    let receipt = whatsapp_rust::types::events::Receipt::builder()
+        .message_ids(ids.iter().map(|&i| i.into()).collect())
+        .source(source)
+        .timestamp(Default::default())
+        .r#type(ReceiptType::ReadSelf)
+        .offline(true)
+        .build();
+    From::Event(Arc::new(Event::Receipt(receipt)))
+}
+
+#[test]
+fn a_read_on_the_phone_may_come_before_the_message() {
+    with_engine(|e, _| {
+        e.input(read_self(RANI, &["1", "2"])).unwrap();
+        for id in ["1", "2", "3"] {
+            e.receive(inbound(RANI, RANI, "", id, wa::Message::text("x")));
+        }
+        assert_eq!(e.store.chats().unwrap()[0].unread, 1);
+    });
+}
+
+#[test]
+fn a_status_looked_at_on_the_phone_may_come_before_the_status() {
+    with_engine(|e, _| {
+        let status = crate::model::STATUS;
+        e.input(read_self(status, &["S"])).unwrap();
+        e.receive(inbound(status, RANI, "", "S", wa::Message::text("pantai")));
+        assert!(!e.store.see_status("S").unwrap(), "seen already");
+    });
+}
+
 #[test]
 fn reading_on_the_phone_leaves_only_newer_messages_unread() {
     with_engine(|e, _| {
