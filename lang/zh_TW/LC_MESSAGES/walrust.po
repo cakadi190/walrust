@@ -3387,3 +3387,9 @@ msgstr "結束 Walrust"
 
 msgid "Buka {}"
 msgstr "開啟 {}"
+
+msgid "Samarkan chat"
+msgstr "遮蔽聊天"
+
+msgid "Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana."
+msgstr "名稱、相片和訊息會被遮住，直到游標移到上面。"

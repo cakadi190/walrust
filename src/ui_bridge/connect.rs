@@ -79,6 +79,7 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
             location: new.location,
             microphone: new.microphone,
             peek: new.peek,
+            private_view: new.private_view,
             sound: new.sound,
             mic: new.mic,
             speaker: new.speaker,

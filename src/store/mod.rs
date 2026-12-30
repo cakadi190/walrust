@@ -915,6 +915,7 @@ impl Store {
                 "location" => found.location = value != 0,
                 "microphone" => found.microphone = value != 0,
                 "peek" => found.peek = value != 0,
+                "private_view" => found.private_view = value != 0,
                 "sound" => found.sound = value != 0,
                 "mic" => found.mic = value as i32,
                 "speaker" => found.speaker = value as i32,
@@ -943,7 +944,7 @@ impl Store {
              ('auto_photos', ?25), ('auto_audio', ?26), ('auto_videos', ?27),
              ('auto_documents', ?28), ('peek', ?29), ('mic', ?30), ('speaker', ?31),
              ('webcam', ?32), ('voice_calls', ?33), ('video_calls', ?34), ('mini', ?35),
-             ('sound', ?36), ('less_echo', ?37)",
+             ('sound', ?36), ('less_echo', ?37), ('private_view', ?38)",
             params![
                 s.theme as i64,
                 s.notify,
@@ -981,7 +982,8 @@ impl Store {
                 s.video_calls,
                 s.mini,
                 s.sound,
-                s.less_echo
+                s.less_echo,
+                s.private_view
             ],
         )?;
         Ok(())

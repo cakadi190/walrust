@@ -3387,3 +3387,9 @@ msgstr "Quit Walrust"
 
 msgid "Buka {}"
 msgstr "Open {}"
+
+msgid "Samarkan chat"
+msgstr "Blur chats"
+
+msgid "Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana."
+msgstr "Names, photos and messages are covered until the pointer is on them."

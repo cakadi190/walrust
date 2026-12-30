@@ -821,6 +821,10 @@ export component SettingsPage inherits Rectangle {
                             }
                         }
                         if root.page == 3: VerticalLayout {
+                            spacing: 6px;
+                            Card {
+                                Switch { title: @tr("Samarkan chat"); detail: @tr("Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana."); on: root.now.private-view; toggled(on) => { root.now.private-view = on; root.change(root.now); } }
+                            }
                             if Bridge.privacy.length == 0: Card { Note { text: @tr("Pengaturan privasi diambil dari WhatsApp. Tunggu sampai tersambung."); } }
                             if Bridge.privacy.length > 0: Card {
                                 title: @tr("Privasi");

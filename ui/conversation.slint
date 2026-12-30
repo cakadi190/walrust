@@ -1,5 +1,5 @@
 import { ListView, ScrollView } from "std-widgets.slint";
-import { Theme, Icon, IconButton, TextButton, Avatar, Check, Field, Fine } from "theme.slint";
+import { Theme, Icon, IconButton, TextButton, Avatar, Check, Field, Fine, Veil } from "theme.slint";
 import { StatusMark } from "status_mark.slint";
 import { EmojiPanel, StickerView } from "emoji.slint";
 import { ActionMenu, Glyphs, Signs } from "menu.slint";
@@ -843,6 +843,7 @@ component MessageItem inherits Rectangle {
         initials: m.author-initials;
         tint: m.author-tint;
         TouchArea { mouse-cursor: pointer; clicked => { Bridge.open-person(m.author-id, ""); } }
+        if Bridge.settings.private-view && !row.has-hover: Rectangle { border-radius: self.width / 2; background: Theme.muted.mix(Theme.panel, 35%); }
     }
     // Of an album, the clipboard takes the one photo that was clicked.
     property <int> photo;
@@ -903,6 +904,14 @@ component MessageItem inherits Rectangle {
             available: root.width - (m.in-group ? 28px : 0px) - root.shift;
             x: m.mine ? root.width - self.width - 28px : (m.in-group ? 56px : 28px) + root.shift;
             y: m.starts-run ? 10px : 3px;
+        }
+        if Bridge.settings.private-view && !row.has-hover: Rectangle {
+            x: bubble.x;
+            y: bubble.y;
+            width: bubble.width;
+            height: bubble.height;
+            border-radius: 12px;
+            background: Theme.muted.mix(Theme.panel, 30%);
         }
         if m.reactions != "": Rectangle {
             x: m.mine ? bubble.x + bubble.width - self.width - 8px : bubble.x + 8px;
@@ -1108,9 +1117,10 @@ export component Conversation inherits Rectangle {
                     accessible-role: button;
                     accessible-label: @tr("Lihat foto profil");
                     accessible-action-default => { Bridge.view-avatar(); }
-                    TouchArea { mouse-cursor: pointer; clicked => { Bridge.view-avatar(); } }
+                    face := TouchArea { mouse-cursor: pointer; clicked => { Bridge.view-avatar(); } }
+                    if Bridge.settings.private-view && !face.has-hover: Rectangle { border-radius: self.width / 2; background: Theme.muted.mix(Theme.panel, 35%); }
                 }
-                TouchArea {
+                title := TouchArea {
                     horizontal-stretch: 1;
                     mouse-cursor: pointer;
                     accessible-role: button;
@@ -1119,7 +1129,7 @@ export component Conversation inherits Rectangle {
                     clicked => { Bridge.open-info(); }
                     VerticalLayout {
                         alignment: center;
-                        Text { text: Bridge.current-name; color: Theme.ink; font-size: 16px; font-weight: 600; overflow: elide; }
+                        Text { text: Bridge.current-name; color: Theme.ink; font-size: 16px; font-weight: 600; overflow: elide; if Bridge.settings.private-view && !title.has-hover: Veil { } }
                         Text { text: Bridge.current-kind; color: Bridge.typing ? Theme.accent : Theme.muted; overflow: elide; font-size: 12.5px; }
                     }
                 }
