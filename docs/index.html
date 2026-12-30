@@ -39,15 +39,35 @@ nav b{margin-right:auto;font-size:21px}
 nav button{font:inherit;font-weight:600;color:#fff;background:#ffffff1c;border:0;border-radius:20px;min-height:40px;min-width:44px;padding:0 14px;cursor:pointer}nav button:hover{background:#ffffff33}
 nav .set{display:flex;gap:8px}
 nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
+/* On a wide screen the menu is only its links, in the bar. */
+.menu{display:contents;color:inherit}.menu .top,nav .burger{display:none}
+@media(max-width:760px){
+  nav .burger{display:grid;place-items:center;padding:0;width:44px;height:44px;border-radius:14px}
+  .burger i,.burger i::before,.burger i::after{display:block;width:20px;height:2px;border-radius:2px;background:currentColor;content:""}
+  .burger i::before{transform:translateY(-6px)}.burger i::after{transform:translateY(4px)}
+  .menu{display:none;position:fixed;inset:0 0 0 auto;width:min(320px,86vw);height:100dvh;max-height:none;margin:0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:24px 0 0 24px;flex-direction:column;gap:4px;overflow-y:auto;color:#fff;background:linear-gradient(165deg,#0d5b40,#06231a);box-shadow:-18px 0 50px #0008}
+  .menu:popover-open{display:flex}.menu::backdrop{background:#04140ecc;backdrop-filter:blur(3px)}
+  .menu .top{display:flex;align-items:center;padding:0 0 12px;margin-bottom:8px;border-bottom:1px solid #ffffff26}
+  .menu a{padding:13px 14px;border-radius:14px;font-size:18px;font-weight:600}.menu a:hover{background:#ffffff1c;text-decoration:none}
+  nav .menu .set{margin-top:auto;padding-top:16px;border-top:1px solid #ffffff26}.menu .set button{flex:1;min-height:48px;border-radius:24px}
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+  .menu{translate:100%;transition:translate .28s cubic-bezier(.2,.8,.2,1),overlay .28s allow-discrete,display .28s allow-discrete}
+  .menu:popover-open{translate:0}@starting-style{.menu:popover-open{translate:100%}}
+}
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:end;padding:clamp(20px,3vw,44px) max(5vw,16px,calc((100% - 1180px)/2)) 0}
 .hero div{padding-bottom:clamp(90px,11vw,170px);position:relative;z-index:1}
 .hero p{font-size:19px;margin:20px 0 28px;color:#e3f5ec;max-width:46ch}.hero .small{font-size:15px;margin:16px 0 0}.hero .small a{color:#fff}
 .go{display:flex;flex-wrap:wrap;gap:12px}
 header:has(details[open]){overflow:visible;z-index:6}.hero .go{padding-bottom:0}.hero div:has(details[open]){z-index:4}
-.go{position:relative}.more summary{list-style:none;cursor:pointer;gap:8px}.more summary::-webkit-details-marker{display:none}
-.more summary::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-top:5px}
-.more ul{position:absolute;z-index:5;top:calc(100% + 8px);left:0;width:max-content;max-width:min(340px,88vw);margin:0;padding:6px;list-style:none;border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 18px 44px #04261a66}
-.more li a{display:block;padding:11px 14px;border-radius:9px;font-size:15px;text-decoration:none}.more li a:hover{background:var(--ice)}
+.go{position:relative}.go .split{display:flex;padding:0}.split>.btn{border-radius:24px 0 0 24px}
+.more summary{list-style:none;cursor:pointer;justify-content:center;width:52px;height:100%;padding:0 4px 0 0;border-radius:0 24px 24px 0;box-shadow:inset 1.5px 0 #0a3b2a33}.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.more[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.go .drop{position:absolute;z-index:5;top:calc(100% + 8px);left:0;width:max-content;min-width:280px;max-width:min(360px,88vw);padding:6px;border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 18px 44px #04261a66;text-align:left}
+.drop ul{margin:0;padding:0;list-style:none}.drop .head,.drop .sep{padding:10px 14px 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.drop .sep{margin:8px -6px 0;padding:12px 20px 0;border-top:1px solid var(--line)}
+.drop li a{display:block;padding:9px 14px;border-radius:9px;font-size:15px;text-decoration:none}.drop li a:hover{background:var(--ice)}
 .walrus{width:min(100%,600px);aspect-ratio:1.18;justify-self:end;position:relative;z-index:1;margin-bottom:clamp(48px,7.2vw,102px)}
 .walrus svg,.walrus canvas{position:absolute;inset:0;width:100%;height:100%}.walrus canvas{opacity:0;cursor:pointer}.walrus.alive canvas{opacity:1;transition:opacity .4s}.walrus.alive svg{visibility:hidden}
 .sea path{stroke:#fff;stroke-opacity:.16;stroke-width:3;vector-effect:non-scaling-stroke}
@@ -143,7 +163,7 @@ footer img{width:64px}footer p{flex:1 1 320px;font-size:15px}
 @media(max-width:560px){.steps ol{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.try,.safe{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.deep svg{--w:calc(var(--s)*.6)!important;opacity:calc(var(--o,.2)*.6)}}
-@media(max-width:620px){.leap{display:none}.hero{grid-template-columns:minmax(0,1fr)}.hero div{padding-bottom:0}.walrus{width:92%;justify-self:center}.list,.help{grid-template-columns:minmax(0,1fr)}nav a.x{display:none}}
+@media(max-width:620px){.leap{display:none}.hero{grid-template-columns:minmax(0,1fr)}.hero div{padding-bottom:0}.walrus{width:92%;justify-self:center}.list,.help{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media(prefers-reduced-motion:no-preference){
 .sea path{animation:drift 13s linear infinite}.sea .mid{--by:400px;animation-duration:19s;animation-direction:reverse}.sea .near{animation-duration:9s}
@@ -180,12 +200,12 @@ header.still *{animation-play-state:paused}
   <symbol id="k" viewBox="0 0 120 300" preserveAspectRatio="xMidYMax meet"><g fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"><path d="M60 300c-30-50 26-90 0-140s22-84 2-150"/><path d="M28 300c-22-40 14-66-4-104s10-52 0-84"/><path d="M94 300c22-34-16-62 4-96s-10-42 2-70"/></g></symbol>
 </defs></svg>
 <header>
-  <nav><b>Walrust</b><a class="x" href="#fitur" data-t="nav1">Fitur</a><a class="x" href="#intip" data-t="nav4">Intip</a><a class="x" href="#tema" data-t="nav2">Tema</a><a class="x" href="#privasi" data-t="nav3">Privasi</a><a class="x" href="#ikut" data-t="nav5">Ikut bangun</a><a href="https://github.com/bahyra26/walrust">GitHub</a><span class="set"><button id="lang" aria-label="Switch to English">EN</button><button id="night" aria-pressed="false" data-t="night">Mode malam</button></span></nav>
+  <nav><b>Walrust</b><button class="burger" popovertarget="menu" aria-label="Menu"><i></i></button><div class="menu" id="menu" popover><div class="top"><b>Walrust</b><button popovertarget="menu" popovertargetaction="hide"><span class="hide" data-t="shutmenu">Tutup menu</span><span aria-hidden="true">✕</span></button></div><a class="x" href="#fitur" data-t="nav1">Fitur</a><a class="x" href="#intip" data-t="nav4">Intip</a><a class="x" href="#tema" data-t="nav2">Tema</a><a class="x" href="#privasi" data-t="nav3">Privasi</a><a class="x" href="#ikut" data-t="nav5">Ikut bangun</a><a href="https://github.com/bahyra26/walrust">GitHub</a><span class="set"><button id="lang" aria-label="Switch to English">EN</button><button id="night" aria-pressed="false" data-t="night">Mode malam</button></span></div></nav>
   <div class="hero">
     <div>
       <h1 data-t="h1">Chat jalan terus, laptop tetap enteng</h1>
       <p data-t="sub">Walrust adalah aplikasi WhatsApp tidak resmi untuk Windows dan Linux. Ukurannya kecil, hemat memori, gratis, dan kodenya terbuka.</p>
-      <div class="go"><a class="btn dl" href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-setup.exe" data-t="get">Unduh untuk Windows</a><details class="more"><summary class="btn ghost" data-t="other">Pilihan lain</summary><ul><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-setup.exe" data-t="m1">Windows 10 dan 11, installer .exe</a></li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-windows-x64.zip" data-t="m2">Windows 10 dan 11, zip tanpa dipasang</a></li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-windows7-x86.zip" data-t="m3">Windows 7, 8, dan 32-bit, zip</a></li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-linux-amd64.deb" data-t="m4">Debian, Ubuntu, dan turunannya, .deb</a></li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-linux-x86_64.AppImage" data-t="m5">Linux lainnya, AppImage</a></li></ul></details><a class="btn ghost" href="https://github.com/bahyra26/walrust" data-t="code">Lihat kodenya</a></div>
+      <div class="go"><div class="split"><a class="btn dl" href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-setup.exe" data-t="get">Unduh untuk Windows</a><details class="more"><summary class="btn"><span class="hide" data-t="other">Pilihan unduhan lain</span></summary><div class="drop"><ul id="os-win" aria-label="Windows"><li class="head">Windows · x64</li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-setup.exe" data-t="m1">Installer .exe, Windows 10 dan 11</a></li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-windows-x64.zip" data-t="m2">Zip tanpa dipasang, Windows 10 dan 11</a></li><li class="head">Windows · x86 (32-bit)</li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-windows7-x86.zip" data-t="m3">Zip, Windows 7, 8, dan 32-bit</a></li></ul><p class="sep" data-t="os">Sistem lain</p><ul id="os-linux" aria-label="Linux"><li class="head">Linux · x64 (amd64)</li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-linux-amd64.deb" data-t="m4">.deb, Debian, Ubuntu, dan turunannya</a></li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-linux-x86_64.AppImage" data-t="m5">AppImage, distribusi lain</a></li></ul></div></details></div><a class="btn ghost" href="https://github.com/bahyra26/walrust" data-t="code">Lihat kodenya</a></div>
       <p class="small req" data-t="req">Satu installer untuk Windows 10 dan 11, juga percobaan untuk Windows 7 dan 8. 30,8 MB, tidak butuh admin. Lebih suka tanpa dipasang? Ambil zip untuk <a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-windows-x64.zip">Windows 10 dan 11</a> atau <a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-windows7-x86.zip">Windows 7, 8, dan 32-bit</a>.</p>
     </div>
     <div class="walrus" id="walrus"><canvas aria-hidden="true"></canvas>
@@ -378,10 +398,10 @@ const light=c=>{const [r,g,b]=c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
 const contrast=(a,b)=>{const x=light(a),y=light(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const until=(c,to,from,n)=>{for(let i=0;i<=20;i++){const m=mix(to,c,i/20);if(contrast(m,from)>=n)return m}return to};
 // Indonesian is written in the page itself.
-const id={getlin:'Unduh untuk Linux',reqlin:'Paket .deb untuk Debian 13, Ubuntu, dan turunannya, di PC 64-bit Intel atau AMD. Memakai sistem lain? Buka Pilihan lain.',light:'Terang',dark:'Gelap',copied:'Tersalin',press:'Tekan Ctrl+C',day:'Mode terang'};
+const id={getlin:'Unduh untuk Linux',reqlin:'Paket .deb untuk Debian 13, Ubuntu, dan turunannya, di PC 64-bit Intel atau AMD. Memakai sistem lain? Buka panah di samping tombol.',light:'Terang',dark:'Gelap',copied:'Tersalin',press:'Tekan Ctrl+C',day:'Mode terang'};
 const en={
-getlin:'Download for Linux',reqlin:'A .deb package for Debian 13, Ubuntu and their derivatives, on 64-bit Intel or AMD PCs. On something else? Open Other options.',
-other:'Other options',m1:'Windows 10 and 11, .exe installer',m2:'Windows 10 and 11, zip without installing',m3:'Windows 7, 8, and 32-bit, zip',m4:'Debian, Ubuntu and derivatives, .deb',m5:'Other Linux, AppImage',
+getlin:'Download for Linux',reqlin:'A .deb package for Debian 13, Ubuntu and their derivatives, on 64-bit Intel or AMD PCs. On something else? Open the arrow beside the button.',
+shutmenu:'Close menu',other:'Other downloads',os:'Other systems',m1:'.exe installer, Windows 10 and 11',m2:'Zip without installing, Windows 10 and 11',m3:'Zip, Windows 7, 8, and 32-bit',m4:'.deb, Debian, Ubuntu and derivatives',m5:'AppImage, other distributions',
 nav1:'Features',nav4:'Peek',nav2:'Themes',nav3:'Privacy',night:'Dark mode',day:'Light mode',light:'Light',dark:'Dark',copy:'Copy code',copied:'Copied',press:'Press Ctrl+C',
 h1:'Keep chatting, keep your laptop light',sub:'Walrust is an unofficial WhatsApp app for Windows and Linux. It is small, easy on memory, free, and open source.',
 get:'Download for Windows',code:'See the code',req:'One installer for Windows 10 and 11, and as a trial for Windows 7 and 8. 30.8 MB, no administrator needed. Rather not install it? Take the zip for <a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-windows-x64.zip">Windows 10 and 11</a> or <a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-windows7-x86.zip">Windows 7, 8, and 32-bit</a>.',
@@ -444,9 +464,13 @@ for(const e of document.querySelectorAll('[data-t]'))id[e.dataset.t]??=e.innerHT
 // Offer what fits this PC. A browser does not tell which Linux it is, so all of them get the .deb.
 const system=navigator.userAgentData?.platform||navigator.userAgent;
 if(/Linux|X11/.test(system)&&!/Android|CrOS/.test(navigator.userAgent)){
-  for(const a of document.querySelectorAll('a.dl')){a.href='#linux';a.dataset.t='getlin';a.textContent=id.getlin}
+  // What fits this PC comes first, the rest below the line.
+  document.querySelector('.drop').prepend($('os-linux'),document.querySelector('.drop .sep'));
+  for(const a of document.querySelectorAll('a.dl')){a.href='https://github.com/bahyra26/walrust/releases/latest/download/walrust-linux-amd64.deb';a.dataset.t='getlin';a.textContent=id.getlin}
   for(const e of document.querySelectorAll('.req')){e.dataset.t='reqlin';e.textContent=id.reqlin}
 }
+// A link in the menu leads elsewhere on the page, which the menu would cover.
+$('menu').addEventListener('click',e=>{if(e.target.closest('a'))$('menu').hidePopover?.()});
 const more=document.querySelector('.more');
 more.addEventListener('click',e=>{if(e.target.closest('li a'))more.open=false});
 addEventListener('click',e=>{if(!more.contains(e.target))more.open=false});
