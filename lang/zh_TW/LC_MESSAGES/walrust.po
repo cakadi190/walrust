@@ -1864,9 +1864,6 @@ msgstr "更多選項"
 msgid "Pilihan untuk "
 msgstr "選項： "
 
-msgid "Pilihan, satu per baris"
-msgstr "選項（每行一個）"
-
 msgid "Polling"
 msgstr "投票"
 
@@ -2430,9 +2427,6 @@ msgstr "輸入說明"
 
 msgid "Tulis nomor dengan kode negara, misalnya +62 812 3456 7890."
 msgstr "輸入號碼時請加上國碼，例如 +62 812 3456 7890。"
-
-msgid "Tulis paling sedikit 2 pilihan, satu per baris."
-msgstr "請至少輸入 2 個選項，每行一個。"
 
 msgid "Tulis pesan"
 msgstr "輸入訊息"
@@ -3393,3 +3387,15 @@ msgstr "遮蔽聊天"
 
 msgid "Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana."
 msgstr "名稱、相片和訊息會被遮住，直到游標移到上面。"
+
+msgid "Tulis paling sedikit 2 pilihan."
+msgstr "請至少填寫 2 個選項。"
+
+msgid "Pilihan {}"
+msgstr "選項 {}"
+
+msgid "Hapus pilihan {}"
+msgstr "移除選項 {}"
+
+msgid "+ Tambah pilihan"
+msgstr "+ 新增選項"

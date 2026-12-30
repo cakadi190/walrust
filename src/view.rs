@@ -436,7 +436,7 @@ pub fn poll_options(question: &str, options: &str) -> Result<Vec<String>, &'stat
     }
     match found.len() {
         _ if question.trim().is_empty() => Err(t("Tulis dulu pertanyaannya.")),
-        0 | 1 => Err(t("Tulis paling sedikit 2 pilihan, satu per baris.")),
+        0 | 1 => Err(t("Tulis paling sedikit 2 pilihan.")),
         2..=12 => Ok(found),
         _ => Err(t("Paling banyak 12 pilihan.")),
     }

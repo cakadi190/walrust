@@ -793,6 +793,14 @@ export global Bridge {
 
     in-out property <bool> making-poll;
     callback make-poll(question: string, options: string, many: bool);
+    // The choices of the poll being written, one field each.
+    in property <[string]> poll-choices;
+    callback reset-poll();
+    callback add-poll-choice();
+    callback remove-poll-choice(index: int);
+    callback edit-poll-choice(index: int, text: string);
+    // All of them, one a line.
+    callback poll-text() -> string;
     // Who voted for what.
     in property <bool> votes-open;
     in property <string> vote-question;

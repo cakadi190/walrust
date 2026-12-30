@@ -161,32 +161,59 @@ export component PollPage inherits Sheet {
     takes-focus: false;
     closed => { Bridge.making-poll = false; }
     property <bool> many;
-    VerticalLayout {
+    // A field that was just asked for takes the keys.
+    property <bool> added;
+    init => { Bridge.reset-poll(); }
+    function add() { if Bridge.poll-choices.length < 12 { root.added = true; Bridge.add-poll-choice(); } }
+    ScrollView {
         vertical-stretch: 1;
-        alignment: start;
-        padding: 24px;
-        padding-top: 0px;
-        spacing: 12px;
-        question := Field { hint: @tr("Pertanyaan"); init => { self.take-focus(); } }
-        options := Field { hint: @tr("Pilihan, satu per baris"); multi-line: true; height: 180px; }
-        choice := TouchArea {
-            height: 34px;
-            mouse-cursor: pointer;
-            accessible-role: checkbox;
-            accessible-label: @tr("Boleh pilih lebih dari satu");
-            accessible-checkable: true;
-            accessible-checked: root.many;
-            accessible-action-default => { root.many = !root.many; }
-            clicked => { root.many = !root.many; }
-            HorizontalLayout {
-                spacing: 10px;
-                VerticalLayout { alignment: center; Check { on: root.many; } }
-                Text { horizontal-stretch: 1; text: @tr("Boleh pilih lebih dari satu"); color: Theme.ink; font-size: 14px; vertical-alignment: center; }
+        VerticalLayout {
+            alignment: start;
+            padding: 24px;
+            padding-top: 0px;
+            spacing: 12px;
+            question := Field { hint: @tr("Pertanyaan"); init => { self.take-focus(); } }
+            for text[i] in Bridge.poll-choices: HorizontalLayout {
+                spacing: 6px;
+                Field {
+                    horizontal-stretch: 1;
+                    hint: @tr("Pilihan {}", i + 1);
+                    init => {
+                        self.text = text;
+                        if root.added && i == Bridge.poll-choices.length - 1 { self.take-focus(); }
+                    }
+                    edited(written) => { Bridge.edit-poll-choice(i, written); }
+                    accepted => { if i == Bridge.poll-choices.length - 1 { root.add(); } }
+                }
+                // There is no poll with less than two.
+                if Bridge.poll-choices.length > 2: VerticalLayout {
+                    alignment: center;
+                    IconButton { label: @tr("Hapus pilihan {}", i + 1); icon: "M 6 6 L 18 18 M 18 6 L 6 18"; clicked => { Bridge.remove-poll-choice(i); } }
+                }
             }
-        }
-        HorizontalLayout {
-            alignment: end;
-            TextButton { label: @tr("Kirim polling"); fill: Theme.accent; ink: Theme.on-accent; clicked => { Bridge.make-poll(question.text, options.text, root.many); } }
+            if Bridge.poll-choices.length < 12: HorizontalLayout {
+                alignment: start;
+                TextButton { label: @tr("+ Tambah pilihan"); clicked => { root.add(); } }
+            }
+            choice := TouchArea {
+                height: 34px;
+                mouse-cursor: pointer;
+                accessible-role: checkbox;
+                accessible-label: @tr("Boleh pilih lebih dari satu");
+                accessible-checkable: true;
+                accessible-checked: root.many;
+                accessible-action-default => { root.many = !root.many; }
+                clicked => { root.many = !root.many; }
+                HorizontalLayout {
+                    spacing: 10px;
+                    VerticalLayout { alignment: center; Check { on: root.many; } }
+                    Text { horizontal-stretch: 1; text: @tr("Boleh pilih lebih dari satu"); color: Theme.ink; font-size: 14px; vertical-alignment: center; }
+                }
+            }
+            HorizontalLayout {
+                alignment: end;
+                TextButton { label: @tr("Kirim polling"); fill: Theme.accent; ink: Theme.on-accent; clicked => { Bridge.make-poll(question.text, Bridge.poll-text(), root.many); } }
+            }
         }
     }
 }

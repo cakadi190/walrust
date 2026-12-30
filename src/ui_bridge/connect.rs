@@ -701,6 +701,32 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
             Err(problem) => s.error(problem),
         }
     });
+    // Told by the page as it appears.
+    on_change!(on_reset_poll, |s| s.bridge(|b| {
+        let two = vec![slint::SharedString::default(); 2];
+        b.set_poll_choices(ModelRc::new(VecModel::from(two)));
+    }));
+    on!(on_add_poll_choice, |s| s.bridge(|b| {
+        with_choices(&b, |c| c.push(slint::SharedString::default()));
+    }));
+    on!(on_remove_poll_choice, |s, i| s.bridge(|b| {
+        with_choices(&b, |c| {
+            if let Some(i) = usize::try_from(i).ok().filter(|&i| i < c.row_count()) {
+                c.remove(i);
+            }
+        });
+    }));
+    on!(on_edit_poll_choice, |s, i, text| s.bridge(|b| {
+        with_choices(&b, |c| c.set_row_data(i as usize, text));
+    }));
+    let window = state.borrow().window.clone();
+    bridge.on_poll_text(move || {
+        let lines = window.upgrade().map(|w| {
+            let choices = w.global::<ui::Bridge>().get_poll_choices();
+            choices.iter().collect::<Vec<_>>().join("\n")
+        });
+        lines.unwrap_or_default().into()
+    });
     on!(on_vote, |s, row, option| s.vote(row, option));
     on!(on_open_votes, |s, row| s.open_votes(row));
     on!(on_open_reactions, |s, row| s.open_reactions(row));
@@ -1101,6 +1127,15 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
         }
     });
     on!(on_log_out, |s| s.send(Command::LogOut));
+}
+
+/// The list of the choices of a new poll, to change it in place: the fields that stay keep
+/// what is typed in them.
+fn with_choices(b: &ui::Bridge, change: impl FnOnce(&VecModel<slint::SharedString>)) {
+    let model = b.get_poll_choices();
+    if let Some(choices) = model.as_any().downcast_ref() {
+        change(choices);
+    }
 }
 
 pub(super) fn person_row(p: Mention) -> ui::PersonRow {
