@@ -1,0 +1,41 @@
+#!/bin/sh
+# A Walrust that is running is still the old one, and starting it again would only show
+# its window. So it is ended, and the new one is started in its place, as the same user in
+# the same desktop session. One that was not running is left alone.
+set -e
+[ "$1" = configure ] && [ -n "$2" ] || exit 0
+program="/usr/bin/walrust"
+start="$program"
+for process in /proc/[0-9]*; do
+    pid=${process#/proc/}
+    # Its file has been replaced by now, which the link says after the name.
+    case "$(readlink "$process/exe" 2>/dev/null)" in
+        "$program" | "$program (deleted)") ;;
+        *) continue ;;
+    esac
+    # Read while it lives.
+    session=$(mktemp) || continue
+    cat "$process/environ" > "$session" 2>/dev/null || true
+    user=$(stat -c %u "$process")
+    group=$(stat -c %g "$process")
+    hidden=
+    if tr '\0' '\n' < "$process/cmdline" | grep -qx -- --hidden; then hidden=--hidden; fi
+    kill "$pid" 2>/dev/null || true
+    # Only one can run at a time, so the old one has to be gone first.
+    tries=50
+    while [ "$tries" -gt 0 ] && kill -0 "$pid" 2>/dev/null \
+        && ! grep -q '^State:.*Z' "$process/status" 2>/dev/null; do
+        sleep 0.1
+        tries=$((tries - 1))
+    done
+    as=
+    [ "$(id -u)" = "$user" ] || as="setpriv --reuid=$user --regid=$group --init-groups"
+    # A failed start must not fail the installation.
+    xargs -0 -a "$session" sh -c '
+        as=$1 start=$2 hidden=$3
+        shift 3
+        cd /
+        exec $as env -i "$@" setsid -f "$start" $hidden
+    ' sh "$as" "$start" "$hidden" </dev/null >/dev/null 2>&1 || true
+    rm -f "$session"
+done

@@ -28,7 +28,8 @@ LicenseFile=LICENSE
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-CloseApplications=yes
+; Asking is not enough for a Walrust that waits in the tray.
+CloseApplications=force
 RestartApplications=no
 ShowLanguageDialog=auto
 
@@ -37,6 +38,8 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [CustomMessages]
+en.RunNew=Run the latest Walrust
+es.RunNew=Ejecutar el Walrust más reciente
 en.Data=Also delete your chats, media and login from this PC? They stay on your phone.
 es.Data=¿Borrar también tus chats, archivos y sesión de este PC? Siguen en tu teléfono.
 
@@ -52,7 +55,7 @@ Name: "{userprograms}\Walrust"; Filename: "{app}\walrust.exe"
 Name: "{userdesktop}\Walrust"; Filename: "{app}\walrust.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\walrust.exe"; Description: "{cm:LaunchProgram,Walrust}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\walrust.exe"; Description: "{cm:RunNew}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 ; What an update leaves behind.

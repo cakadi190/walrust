@@ -110,6 +110,7 @@ deb: $(BINARY) $(PACK)/THIRD-PARTY-LICENSES.txt
 		-e "s/@GLIBC@/$$glibc/" -e "s/@SIZE@/$$size/" \
 		-e 's/@MAINTAINER@/$(MAINTAINER)/' \
 		packaging/linux/control.in > $(PACK)/deb/DEBIAN/control
+	install -m755 packaging/linux/postinst $(PACK)/deb/DEBIAN/postinst
 	dpkg-deb --root-owner-group --build $(PACK)/deb $(DEB)
 
 $(APPIMAGETOOL):
