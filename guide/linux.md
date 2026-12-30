@@ -39,6 +39,7 @@ What differs from Windows:
 - For another sound for new messages, put your own file in `~/.local/share/Walrust`, named `notification.ogg`, `.mp3`, `.m4a` or `.wav`.
 - Video calls use [OpenH264](https://github.com/cisco/openh264), compiled from source. Cisco's patent licence covers only the binaries Cisco ships, which matters if you hand packages to others.
 - The tray icon on GNOME needs the AppIndicator extension, which Ubuntu has turned on.
+- On COSMIC the tray icon needs the status area applet in the panel. Do not disturb is followed; the button for notification settings opens COSMIC Settings, where you choose the page. File dialogs and screen sharing need `xdg-desktop-portal-cosmic`. Walrust has not been tried on COSMIC yet.
 
 ## Check a download
 

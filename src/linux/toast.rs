@@ -80,13 +80,7 @@ impl Toasts {
         if info.is_err() {
             return Some(Silence::Off);
         }
-        // Only GNOME can be asked.
-        let mut ask = crate::tool::quiet("gsettings");
-        ask.args(["get", "org.gnome.desktop.notifications", "show-banners"]);
-        let banners = crate::tool::output(ask);
-        banners
-            .is_ok_and(|b| b.starts_with(b"false"))
-            .then_some(Silence::DoNotDisturb)
+        crate::tool::do_not_disturb().then_some(Silence::DoNotDisturb)
     }
 
     /// Replaces the previous notification of this chat. `clicked` runs on another thread.

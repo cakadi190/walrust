@@ -1139,11 +1139,16 @@ fn open_notification_settings() -> std::io::Result<()> {
     open::that_detached("ms-settings:notifications")
 }
 
-/// Only GNOME has a known way there.
+/// Only GNOME has a known way there. COSMIC can only be sent to its settings as a whole.
 #[cfg(target_os = "linux")]
 fn open_notification_settings() -> std::io::Result<()> {
-    std::process::Command::new("gnome-control-center")
-        .arg("notifications")
+    let (program, page): (_, &[&str]) = if crate::tool::desktop_is("COSMIC") {
+        ("cosmic-settings", &[])
+    } else {
+        ("gnome-control-center", &["notifications"])
+    };
+    std::process::Command::new(program)
+        .args(page)
         .spawn()
         .map(drop)
 }

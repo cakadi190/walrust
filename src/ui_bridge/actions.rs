@@ -772,7 +772,7 @@ impl State {
         use slint::winit_030::winit::window::UserAttentionType as Kind;
         // GNOME does not blink: it puts up "Walrust is ready" beside the notification.
         #[cfg(target_os = "linux")]
-        if std::env::var("XDG_CURRENT_DESKTOP").is_ok_and(|d| d.split(':').any(|d| d == "GNOME")) {
+        if crate::tool::desktop_is("GNOME") {
             return;
         }
         if let (false, Some(w)) = (self.focused, self.window.upgrade()) {

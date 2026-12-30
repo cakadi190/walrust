@@ -88,6 +88,25 @@ pub fn ppm(from: &mut impl BufRead) -> Option<RgbImage> {
     RgbImage::from_raw(width, height, rgb)
 }
 
+/// Whether this is that desktop, as in `XDG_CURRENT_DESKTOP`, which can name several.
+pub fn desktop_is(name: &str) -> bool {
+    std::env::var("XDG_CURRENT_DESKTOP").is_ok_and(|d| d.split(':').any(|d| d == name))
+}
+
+/// Whether the desktop holds notifications back. Only GNOME and COSMIC can be asked.
+pub fn do_not_disturb() -> bool {
+    if desktop_is("COSMIC") {
+        // COSMIC has no file until this is switched for the first time.
+        let file = base("XDG_CONFIG_HOME", ".config")
+            .map(|c| c.join("cosmic/com.system76.CosmicNotifications/v1/do_not_disturb"));
+        let kept = file.and_then(|f| std::fs::read_to_string(f).ok());
+        return kept.is_some_and(|v| v.trim() == "true");
+    }
+    let mut ask = quiet("gsettings");
+    ask.args(["get", "org.gnome.desktop.notifications", "show-banners"]);
+    output(ask).is_ok_and(|b| b.starts_with(b"false"))
+}
+
 pub fn home() -> Option<PathBuf> {
     std::env::var_os("HOME").map(PathBuf::from)
 }
