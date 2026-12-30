@@ -11,6 +11,12 @@ make package    # dist/*.deb and dist/*.AppImage
 sudo apt install ./dist/walrust-linux-amd64.deb
 ```
 
+On Arch Linux and what is made from it (CachyOS, EndeavourOS, Manjaro), build and install a package of your own:
+
+```bash
+cd packaging/linux/arch && makepkg -si
+```
+
 Needs [Rust](https://rustup.rs) 1.95 or newer. A package starts only on systems whose C library is at least as new as that of the machine that built it, so build on the oldest release you want to support.
 
 | Needed for | Program or service | In the .deb |
@@ -33,6 +39,7 @@ What differs from Windows:
 - For another sound for new messages, put your own file in `~/.local/share/Walrust`, named `notification.ogg`, `.mp3`, `.m4a` or `.wav`.
 - Video calls use [OpenH264](https://github.com/cisco/openh264), compiled from source. Cisco's patent licence covers only the binaries Cisco ships, which matters if you hand packages to others.
 - The tray icon on GNOME needs the AppIndicator extension, which Ubuntu has turned on.
+- On COSMIC the tray icon needs the status area applet in the panel. Do not disturb is followed; the button for notification settings opens COSMIC Settings, where you choose the page. File dialogs and screen sharing need `xdg-desktop-portal-cosmic`. Walrust has not been tried on COSMIC yet.
 
 ## Check a download
 

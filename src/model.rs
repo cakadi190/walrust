@@ -913,6 +913,8 @@ pub struct Settings {
     pub microphone: bool,
     /// The last messages of a chat are shown while the pointer rests on it.
     pub peek: bool,
+    /// Names, photos and messages are covered until the pointer is on them.
+    pub private_view: bool,
     /// Walrust's own sound when a message comes in.
     pub sound: bool,
     /// What calls and recordings use, as [`Device::id`]; 0 for what Windows uses.
@@ -1035,6 +1037,7 @@ impl Default for Settings {
             location: false,
             microphone: false,
             peek: true,
+            private_view: false,
             sound: true,
             mic: 0,
             speaker: 0,

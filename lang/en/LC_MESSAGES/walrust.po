@@ -1864,9 +1864,6 @@ msgstr "More options"
 msgid "Pilihan untuk "
 msgstr "Options for "
 
-msgid "Pilihan, satu per baris"
-msgstr "Options, one per line"
-
 msgid "Polling"
 msgstr "Poll"
 
@@ -2431,9 +2428,6 @@ msgstr "Write a caption"
 msgid "Tulis nomor dengan kode negara, misalnya +62 812 3456 7890."
 msgstr "Type the number with its country code, for example +62 812 3456 7890."
 
-msgid "Tulis paling sedikit 2 pilihan, satu per baris."
-msgstr "Write at least 2 options, one per line."
-
 msgid "Tulis pesan"
 msgstr "Type a message"
 
@@ -2733,6 +2727,9 @@ msgstr "This desktop shows no notifications"
 
 msgid "Chat di PC ini terkunci untuk akun lain, atau kuncinya hilang atau keyring masih terkunci. Untuk mulai lagi, hapus folder {folder}, lalu hubungkan ulang dari HP."
 msgstr "The chats on this PC are locked for another account, their key is gone, or the keyring is still locked. To start again, delete the folder {folder} and link again from your phone."
+
+msgid "Keyring masih terkunci. Buka kuncinya, lalu jalankan Walrust lagi. Chat-mu aman, jangan hapus apa pun."
+msgstr "The keyring is still locked. Unlock it, then start Walrust again. Your chats are safe: do not delete anything."
 
 msgid "Salin gambar"
 msgstr "Copy image"
@@ -3384,3 +3381,21 @@ msgstr "Quit Walrust"
 
 msgid "Buka {}"
 msgstr "Open {}"
+
+msgid "Samarkan chat"
+msgstr "Blur chats"
+
+msgid "Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana."
+msgstr "Names, photos and messages are covered until the pointer is on them."
+
+msgid "Tulis paling sedikit 2 pilihan."
+msgstr "Write at least 2 options."
+
+msgid "Pilihan {}"
+msgstr "Option {}"
+
+msgid "Hapus pilihan {}"
+msgstr "Remove option {}"
+
+msgid "+ Tambah pilihan"
+msgstr "+ Add option"

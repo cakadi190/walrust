@@ -377,6 +377,8 @@ pub(crate) enum From {
     },
     Changed(MessageKey, Change),
     ReadsSent(String, u32),
+    /// The authors of these statuses know that we looked.
+    ViewsSent(Vec<String>),
     Problem(String),
     /// A file of ours is ready to be queued.
     Prepared(Box<Outgoing>),
@@ -1263,6 +1265,11 @@ impl<'a> Engine<'a> {
                 }
             }
             From::ReadsSent(chat, count) => self.store.reads_sent(&chat, count)?,
+            From::ViewsSent(ids) => {
+                for id in ids {
+                    self.store.view_sent(&id)?;
+                }
+            }
             From::Problem(text) => self.error(&text),
             From::Prepared(outgoing) => {
                 self.queue(*outgoing)?;
@@ -2243,30 +2250,19 @@ impl<'a> Engine<'a> {
     }
 
     fn receipt(&mut self, r: &whatsapp_rust::types::events::Receipt) -> Result<()> {
+        let person = ingest::id(&r.source.sender);
+        let ours = r.source.is_from_me || self.is_me(&person)?;
         let status = match r.r#type {
+            ReceiptType::ReadSelf | ReceiptType::PlayedSelf => return self.read_on_another(r),
+            // A group can tell of several readers at once, us among them, without saying
+            // which of them is ourselves.
+            ReceiptType::Read | ReceiptType::Played if ours => return self.read_on_another(r),
             ReceiptType::Delivered | ReceiptType::Inactive => Status::Delivered,
             ReceiptType::Read | ReceiptType::Played => Status::Read,
-            ReceiptType::ReadSelf | ReceiptType::PlayedSelf => {
-                let chat = self.store.canonical(&ingest::id(&r.source.chat))?;
-                let ids: Vec<String> = r.message_ids.iter().map(|i| i.to_string()).collect();
-                if chat == STATUS {
-                    for id in &ids {
-                        if self.store.see_status(id)? {
-                            self.changed.insert(STATUS.into());
-                        }
-                    }
-                    return Ok(());
-                }
-                if self.store.read_elsewhere(&chat, &ids)? {
-                    self.changed.insert(chat);
-                }
-                return Ok(());
-            }
             _ => return Ok(()),
         };
-        let person = ingest::id(&r.source.sender);
         // Our own other devices report back too; that is not the recipient.
-        if r.source.is_from_me || self.is_me(&person)? {
+        if ours {
             return Ok(());
         }
         let person = self.store.canonical(&person)?;
@@ -2281,6 +2277,22 @@ impl<'a> Engine<'a> {
                 self.store.set_status(id, status)?
             };
             self.changed.extend(changed);
+        }
+        Ok(())
+    }
+
+    /// Read or looked at on the phone, or another of our devices.
+    fn read_on_another(&mut self, r: &whatsapp_rust::types::events::Receipt) -> Result<()> {
+        let chat = self.store.canonical(&ingest::id(&r.source.chat))?;
+        let ids: Vec<String> = r.message_ids.iter().map(|i| i.to_string()).collect();
+        if chat == STATUS {
+            for id in &ids {
+                if self.store.seen_elsewhere(id)? {
+                    self.changed.insert(STATUS.into());
+                }
+            }
+        } else if self.store.read_elsewhere(&chat, &ids)? {
+            self.changed.insert(chat);
         }
         Ok(())
     }
@@ -3160,7 +3172,7 @@ impl<'a> Engine<'a> {
                     .collect(),
             });
         }
-        Ok(())
+        self.send_views()
     }
 
     fn change(&mut self, target: MessageKey, change: Change) -> Result<()> {

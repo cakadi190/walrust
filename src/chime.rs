@@ -44,10 +44,8 @@ fn start() {
 fn through_ffmpeg() -> std::io::Result<()> {
     use std::io::Write;
 
-    // Do not disturb keeps this quiet too. Only GNOME can be asked.
-    let mut ask = crate::tool::quiet("gsettings");
-    ask.args(["get", "org.gnome.desktop.notifications", "show-banners"]);
-    if crate::tool::output(ask).is_ok_and(|b| b.starts_with(b"false")) {
+    // Do not disturb keeps this quiet too.
+    if crate::tool::do_not_disturb() {
         return Ok(());
     }
     let mut command = crate::tool::ffmpeg();

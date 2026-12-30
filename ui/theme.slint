@@ -175,6 +175,21 @@ export component Fine inherits Rectangle {
     if root.label != "": Rectangle { accessible-role: image; accessible-label: root.label; }
 }
 
+// Hides what is under it from someone looking over a shoulder. The renderer cannot blur, so
+// it is covered. Clicks go through.
+export component Veil inherits Rectangle {
+    in property <color> under: Theme.panel;
+    width: 100%;
+    height: 100%;
+    background: root.under;
+    Rectangle {
+        width: parent.width;
+        height: parent.height * 0.6;
+        border-radius: self.height / 2;
+        background: Theme.ink.with-alpha(0.14);
+    }
+}
+
 export component Avatar inherits Rectangle {
     in property <string> chat;
     in property <string> initials;

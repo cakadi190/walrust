@@ -276,7 +276,12 @@ async fn send(client: &Client, job: Job) -> Result<Option<From>, Option<&'static
                     .await
                     .map_err(|_| None)?;
             }
-            Ok(Some(From::ReadsSent(chat, count)))
+            Ok(Some(match chat.as_str() {
+                crate::model::STATUS => {
+                    From::ViewsSent(by_sender.into_iter().flat_map(|s| s.1).collect())
+                }
+                _ => From::ReadsSent(chat, count),
+            }))
         }
         Job::Typing { chat, active } => {
             let state = client.chatstate();

@@ -85,11 +85,18 @@ fn ask_keyring(make: bool) -> io::Result<Option<Key>> {
     };
     // A keyring that stays locked is an error: a new key would not be the old one.
     let locked = |e: secret_service::Error| io::Error::other(e);
-    keys.ensure_unlocked().map_err(locked)?;
+    let closed = |e: secret_service::Error| io::Error::new(io::ErrorKind::PermissionDenied, e);
+    // Asks for its password, as after an automatic login it is still locked.
+    if keys.is_locked().map_err(locked)? {
+        keys.unlock().map_err(closed)?;
+    }
+    keys.ensure_unlocked().map_err(closed)?;
     let named = HashMap::from([("application", "walrust"), ("purpose", "master-key")]);
     let found = keys.search_items(named.clone()).map_err(locked)?;
     if let Some(item) = found.first() {
-        item.ensure_unlocked().map_err(locked)?;
+        if item.is_locked().map_err(locked)? {
+            item.unlock().map_err(closed)?;
+        }
         let key = item.get_secret().map_err(locked)?;
         return match key.try_into() {
             Ok(key) => Ok(Some(key)),

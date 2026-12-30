@@ -155,7 +155,8 @@ impl Engine<'_> {
             Kind::Document => wanted.auto_documents,
             _ => false,
         };
-        let small = m.media.as_ref().is_some_and(|f| f.size <= UNASKED_MOST);
+        // One that does not say how large it is could be of any size.
+        let small = (m.media.as_ref()).is_some_and(|f| (1..=UNASKED_MOST).contains(&f.size));
         if wanted && small && !m.revoked {
             self.with_file(m.cursor.row, Then::Keep)?;
         }

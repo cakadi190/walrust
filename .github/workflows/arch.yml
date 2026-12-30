@@ -1,0 +1,56 @@
+name: Arch Linux
+# Checks and packages only. Publishing a release stays a manual step.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - run: pacman -Syu --noconfirm --needed git rust nasm python ffmpeg poppler noto-fonts-emoji fontconfig libxkbcommon libxkbcommon-x11 wayland libx11 libxcb libxcursor libxi
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      # makepkg refuses to run as root.
+      - run: |
+          useradd -m builder
+          chown -R builder .
+          install -d -o builder /tmp/cargo
+      - run: su builder -c 'CARGO_HOME=/tmp/cargo cargo test --locked'
+      - run: su builder -c 'cd packaging/linux/arch && CARGO_HOME=/tmp/cargo makepkg --noconfirm'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: walrust-arch-x86_64
+          path: packaging/linux/arch/*.pkg.tar.zst
+          if-no-files-found: error
+  # The one package, installed and started on the systems made from Arch.
+  install:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["archlinux:base", "cachyos/cachyos:latest", "manjarolinux/base:latest"]
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: walrust-arch-x86_64
+          path: dist
+      # A screen that is not there, and one font as every desktop has.
+      - run: |
+          pacman -Syu --noconfirm --needed xorg-server-xvfb xorg-xauth ttf-dejavu
+          pacman -U --noconfirm dist/*.pkg.tar.zst
+      # Still running after 20 seconds, when `timeout` ends it, is what passes.
+      - run: |
+          status=0
+          timeout 20 xvfb-run -a walrust --demo || status=$?
+          test "$status" -eq 124

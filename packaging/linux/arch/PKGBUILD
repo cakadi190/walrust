@@ -1,0 +1,40 @@
+# Builds Walrust from this checkout, for Arch Linux and what is made from it (CachyOS,
+# EndeavourOS, Manjaro): cd packaging/linux/arch && makepkg -si
+pkgname=walrust
+pkgver=$(sed -n 's/^version = "\(.*\)"/\1/p' ../../../Cargo.toml | head -n1)
+pkgrel=1
+pkgdesc='Lightweight unofficial WhatsApp desktop client'
+arch=('x86_64' 'aarch64')
+url='https://github.com/bahyra26/walrust'
+license=('GPL-3.0-only')
+depends=('glibc' 'gcc-libs' 'fontconfig' 'libxkbcommon' 'libxkbcommon-x11' 'wayland'
+         'libx11' 'libxcb' 'libxcursor' 'libxi' 'ffmpeg' 'poppler')
+makedepends=('cargo' 'nasm' 'python')
+optdepends=('gstreamer: show the screen in a call under Wayland'
+            'gst-plugins-base: show the screen in a call under Wayland'
+            'gst-plugin-pipewire: show the screen in a call under Wayland'
+            'noto-fonts-emoji: colour emoji'
+            'gnome-keyring: keep the key of the chats'
+            'kwallet: keep the key of the chats'
+            'xdg-desktop-portal: file dialogs'
+            'xdg-user-dirs: folders for saved files'
+            'geoclue: send the current location')
+# The C parts cannot be linked by Rust when makepkg adds its own LTO flags.
+options=('!lto' '!debug')
+
+_root() {
+  cd "$startdir/../../.."
+}
+
+build() {
+  _root
+  make build
+}
+
+package() {
+  _root
+  make install PREFIX=/usr DESTDIR="$pkgdir"
+  python scripts/licenses.py "$srcdir/THIRD-PARTY-LICENSES.txt" "$CARCH-unknown-linux-gnu"
+  install -Dm644 "$srcdir/THIRD-PARTY-LICENSES.txt" \
+    "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-LICENSES.txt"
+}

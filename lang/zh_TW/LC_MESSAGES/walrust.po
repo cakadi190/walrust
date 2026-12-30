@@ -1864,9 +1864,6 @@ msgstr "更多選項"
 msgid "Pilihan untuk "
 msgstr "選項： "
 
-msgid "Pilihan, satu per baris"
-msgstr "選項（每行一個）"
-
 msgid "Polling"
 msgstr "投票"
 
@@ -2431,9 +2428,6 @@ msgstr "輸入說明"
 msgid "Tulis nomor dengan kode negara, misalnya +62 812 3456 7890."
 msgstr "輸入號碼時請加上國碼，例如 +62 812 3456 7890。"
 
-msgid "Tulis paling sedikit 2 pilihan, satu per baris."
-msgstr "請至少輸入 2 個選項，每行一個。"
-
 msgid "Tulis pesan"
 msgstr "輸入訊息"
 
@@ -2733,6 +2727,9 @@ msgstr "此桌面環境不顯示通知"
 
 msgid "Chat di PC ini terkunci untuk akun lain, atau kuncinya hilang atau keyring masih terkunci. Untuk mulai lagi, hapus folder {folder}, lalu hubungkan ulang dari HP."
 msgstr "此電腦上的聊天已由其他帳號鎖定、金鑰已遺失，或金鑰圈仍處於鎖定狀態。若要重新開始，請刪除資料夾 {folder}，然後再從手機重新連結。"
+
+msgid "Keyring masih terkunci. Buka kuncinya, lalu jalankan Walrust lagi. Chat-mu aman, jangan hapus apa pun."
+msgstr "金鑰圈仍處於鎖定狀態。請先解除鎖定，然後重新啟動 Walrust。您的聊天內容安全無虞，請勿刪除任何東西。"
 
 msgid "Salin gambar"
 msgstr "複製圖片"
@@ -3384,3 +3381,21 @@ msgstr "結束 Walrust"
 
 msgid "Buka {}"
 msgstr "開啟 {}"
+
+msgid "Samarkan chat"
+msgstr "遮蔽聊天"
+
+msgid "Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana."
+msgstr "名稱、相片和訊息會被遮住，直到游標移到上面。"
+
+msgid "Tulis paling sedikit 2 pilihan."
+msgstr "請至少填寫 2 個選項。"
+
+msgid "Pilihan {}"
+msgstr "選項 {}"
+
+msgid "Hapus pilihan {}"
+msgstr "移除選項 {}"
+
+msgid "+ Tambah pilihan"
+msgstr "+ 新增選項"

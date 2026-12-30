@@ -1864,9 +1864,6 @@ msgstr "Más opciones"
 msgid "Pilihan untuk "
 msgstr "Opciones para "
 
-msgid "Pilihan, satu per baris"
-msgstr "Opciones, una por línea"
-
 msgid "Polling"
 msgstr "Encuesta"
 
@@ -2431,9 +2428,6 @@ msgstr "Escribe un comentario"
 msgid "Tulis nomor dengan kode negara, misalnya +62 812 3456 7890."
 msgstr "Escribe el número con el código de país, por ejemplo +62 812 3456 7890."
 
-msgid "Tulis paling sedikit 2 pilihan, satu per baris."
-msgstr "Escribe al menos 2 opciones, una por línea."
-
 msgid "Tulis pesan"
 msgstr "Escribe un mensaje"
 
@@ -2733,6 +2727,9 @@ msgstr "Este escritorio no muestra notificaciones"
 
 msgid "Chat di PC ini terkunci untuk akun lain, atau kuncinya hilang atau keyring masih terkunci. Untuk mulai lagi, hapus folder {folder}, lalu hubungkan ulang dari HP."
 msgstr "Los chats de este PC están bloqueados para otra cuenta, falta su clave o el llavero sigue bloqueado. Para empezar de nuevo, borra la carpeta {folder} y vuelve a vincular desde el teléfono."
+
+msgid "Keyring masih terkunci. Buka kuncinya, lalu jalankan Walrust lagi. Chat-mu aman, jangan hapus apa pun."
+msgstr "El llavero sigue bloqueado. Desbloquéalo y vuelve a abrir Walrust. Tus chats están a salvo: no borres nada."
 
 msgid "Salin gambar"
 msgstr "Copiar imagen"
@@ -3384,3 +3381,21 @@ msgstr "Salir de Walrust"
 
 msgid "Buka {}"
 msgstr "Abrir {}"
+
+msgid "Samarkan chat"
+msgstr "Difuminar chats"
+
+msgid "Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana."
+msgstr "Los nombres, fotos y mensajes quedan cubiertos hasta que pases el puntero por encima."
+
+msgid "Tulis paling sedikit 2 pilihan."
+msgstr "Escribe al menos 2 opciones."
+
+msgid "Pilihan {}"
+msgstr "Opción {}"
+
+msgid "Hapus pilihan {}"
+msgstr "Quitar la opción {}"
+
+msgid "+ Tambah pilihan"
+msgstr "+ Añadir opción"
