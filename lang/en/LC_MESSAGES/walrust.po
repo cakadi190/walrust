@@ -2734,6 +2734,9 @@ msgstr "This desktop shows no notifications"
 msgid "Chat di PC ini terkunci untuk akun lain, atau kuncinya hilang atau keyring masih terkunci. Untuk mulai lagi, hapus folder {folder}, lalu hubungkan ulang dari HP."
 msgstr "The chats on this PC are locked for another account, their key is gone, or the keyring is still locked. To start again, delete the folder {folder} and link again from your phone."
 
+msgid "Keyring masih terkunci. Buka kuncinya, lalu jalankan Walrust lagi. Chat-mu aman, jangan hapus apa pun."
+msgstr "The keyring is still locked. Unlock it, then start Walrust again. Your chats are safe: do not delete anything."
+
 msgid "Salin gambar"
 msgstr "Copy image"
 

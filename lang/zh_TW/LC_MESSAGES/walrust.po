@@ -2734,6 +2734,9 @@ msgstr "此桌面環境不顯示通知"
 msgid "Chat di PC ini terkunci untuk akun lain, atau kuncinya hilang atau keyring masih terkunci. Untuk mulai lagi, hapus folder {folder}, lalu hubungkan ulang dari HP."
 msgstr "此電腦上的聊天已由其他帳號鎖定、金鑰已遺失，或金鑰圈仍處於鎖定狀態。若要重新開始，請刪除資料夾 {folder}，然後再從手機重新連結。"
 
+msgid "Keyring masih terkunci. Buka kuncinya, lalu jalankan Walrust lagi. Chat-mu aman, jangan hapus apa pun."
+msgstr "金鑰圈仍處於鎖定狀態。請先解除鎖定，然後重新啟動 Walrust。您的聊天內容安全無虞，請勿刪除任何東西。"
+
 msgid "Salin gambar"
 msgstr "複製圖片"
 

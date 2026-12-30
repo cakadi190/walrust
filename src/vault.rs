@@ -448,7 +448,14 @@ fn key_of(folder: &Path) -> Result<[u8; KEY_SIZE], String> {
     let failed = |e: io::Error| say!("Kunci enkripsi tidak bisa disimpan: {e}", e);
     match std::fs::read(&file) {
         Ok(sealed) => {
-            let key = crate::ai::sealed::open(&sealed).map_err(|_| lost())?;
+            let key = crate::ai::sealed::open(&sealed).map_err(|e| match e.kind() {
+                // Nothing is lost, so nothing should be deleted.
+                io::ErrorKind::PermissionDenied => t(
+                    "Keyring masih terkunci. Buka kuncinya, lalu jalankan Walrust lagi. Chat-mu aman, jangan hapus apa pun.",
+                )
+                .into(),
+                _ => lost(),
+            })?;
             key.try_into().map_err(|_| lost())
         }
         Err(e) if e.kind() == io::ErrorKind::NotFound => {
@@ -554,7 +561,13 @@ fn is_sound(path: &Path) -> bool {
 /// Makes the databases in `folder` readable for this process, and encrypts those that an
 /// older version left open. Must come before any of them is opened.
 pub fn unlock(folder: &Path) -> Result<(), String> {
-    let folder = std::path::absolute(folder).map_err(|e| e.to_string())?;
+    // SQLite follows links before it opens a file, so the key has to be kept for where the
+    // folder really is: otherwise nothing gets encrypted.
+    #[cfg(unix)]
+    let folder = std::fs::canonicalize(folder);
+    #[cfg(not(unix))]
+    let folder = std::path::absolute(folder);
+    let folder = folder.map_err(|e| e.to_string())?;
     register()?;
     let keys = Arc::new(Keys::new(&key_of(&folder)?));
     let failed = |e: io::Error| say!("Chat tidak bisa dienkripsi: {e}", e);
@@ -630,6 +643,25 @@ mod tests {
         // From the middle of a sector too.
         keys.crypt(0, 0xff * PER_SECTOR as u64 + 2, &mut data[32..], false);
         assert_eq!(data[32..], plain[32..]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_behind_a_link_is_encrypted_too() {
+        let real = folder("vault-real");
+        let link = real.with_extension("link");
+        let _ = std::fs::remove_file(&link);
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        unlock(&link).unwrap();
+        let db = Connection::open(link.join("messages.db")).unwrap();
+        db.execute_batch("CREATE TABLE t (x TEXT); INSERT INTO t VALUES ('rahasia');")
+            .unwrap();
+        drop(db);
+        assert!(!contains(&real.join("messages.db"), "rahasia"));
+        // And opens again.
+        unlock(&link).unwrap();
+        std::fs::remove_file(link).unwrap();
+        std::fs::remove_dir_all(real).unwrap();
     }
 
     #[test]

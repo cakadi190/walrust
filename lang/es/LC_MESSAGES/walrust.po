@@ -2734,6 +2734,9 @@ msgstr "Este escritorio no muestra notificaciones"
 msgid "Chat di PC ini terkunci untuk akun lain, atau kuncinya hilang atau keyring masih terkunci. Untuk mulai lagi, hapus folder {folder}, lalu hubungkan ulang dari HP."
 msgstr "Los chats de este PC están bloqueados para otra cuenta, falta su clave o el llavero sigue bloqueado. Para empezar de nuevo, borra la carpeta {folder} y vuelve a vincular desde el teléfono."
 
+msgid "Keyring masih terkunci. Buka kuncinya, lalu jalankan Walrust lagi. Chat-mu aman, jangan hapus apa pun."
+msgstr "El llavero sigue bloqueado. Desbloquéalo y vuelve a abrir Walrust. Tus chats están a salvo: no borres nada."
+
 msgid "Salin gambar"
 msgstr "Copiar imagen"
 

@@ -2734,6 +2734,9 @@ msgstr "Desktop ini tidak memaparkan pemberitahuan"
 msgid "Chat di PC ini terkunci untuk akun lain, atau kuncinya hilang atau keyring masih terkunci. Untuk mulai lagi, hapus folder {folder}, lalu hubungkan ulang dari HP."
 msgstr "Sembang pada PC ini dikunci untuk akaun lain, kuncinya sudah hilang, atau keyring masih terkunci. Untuk bermula semula, padam folder {folder}, kemudian pautkan semula daripada telefon anda."
 
+msgid "Keyring masih terkunci. Buka kuncinya, lalu jalankan Walrust lagi. Chat-mu aman, jangan hapus apa pun."
+msgstr "Keyring masih terkunci. Buka kuncinya, kemudian jalankan Walrust sekali lagi. Sembang anda selamat: jangan padam apa-apa."
+
 msgid "Salin gambar"
 msgstr "Salin gambar"
 

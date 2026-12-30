@@ -592,7 +592,13 @@ pub fn safe_name(name: &str) -> String {
         Some((stem, end)) if end.chars().count() <= 10 => (stem, Some(end)),
         _ => (clean, None),
     };
-    let stem: String = stem.chars().take(80).collect();
+    // Linux allows 255 bytes for a name, which is fewer than 80 characters can take.
+    let stem: String = stem
+        .char_indices()
+        .take(80)
+        .take_while(|(at, c)| at + c.len_utf8() <= 200)
+        .map(|(_, c)| c)
+        .collect();
     // Windows drops these at the end, which could leave another type than was shown.
     let mut stem = stem.trim_end_matches([' ', '.']).to_owned();
     let device = stem
@@ -747,6 +753,7 @@ mod tests {
         ] {
             assert_eq!(safe_name(name), safe, "{name:?}");
         }
+        assert!(safe_name(&format!("{}.pdf", "🙂".repeat(80))).len() <= 255);
         let long = safe_name(&format!("{}.docx", "é".repeat(500)));
         assert!(long.ends_with("é.docx") && long.chars().count() == 85);
     }
