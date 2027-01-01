@@ -1,0 +1,27 @@
+import { Theme } from "theme.slint";
+
+// A button of the window, as wide and flat as those of Windows.
+export component Key inherits Rectangle {
+    in property <string> label;
+    in property <string> icon;
+    in property <bool> closes;
+    // For a window that is dark whatever the theme.
+    in property <color> ink: Theme.ink;
+    in property <color> hover: Theme.hover;
+    callback clicked();
+    width: 46px;
+    background: hit.has-hover ? (root.closes ? #c42b1c : root.hover) : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    hit := TouchArea { clicked => { root.clicked(); } }
+    Path {
+        width: 10px;
+        height: 10px;
+        viewbox-width: 10;
+        viewbox-height: 10;
+        stroke: root.closes && hit.has-hover ? white : root.ink;
+        stroke-width: 1px;
+        commands: root.icon;
+    }
+}

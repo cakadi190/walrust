@@ -13,9 +13,12 @@ for process in /proc/[0-9]*; do
         "$program" | "$program (deleted)") ;;
         *) continue ;;
     esac
-    # Read while it lives.
+    # Read while it lives, as lines for a shell. Not handed on as arguments, which everybody
+    # on the computer can see: there may be passwords in it. Some shells do not let the first
+    # five be set.
     session=$(mktemp) || continue
-    cat "$process/environ" > "$session" 2>/dev/null || true
+    sed -z -n "/^\(UID\|EUID\|PPID\|SHELLOPTS\|BASHOPTS\)=/d; s/'/'\\\\''/g; s/^\([A-Za-z_][A-Za-z0-9_]*\)=\(.*\)\$/export \1='\2'/p" \
+        "$process/environ" 2>/dev/null | tr '\0' '\n' > "$session" || true
     # Asked after its environment was read: a process that has turned into a setuid program
     # meanwhile is root's by now. Root's are left alone, so nothing is started as root. The
     # group is the user's own, not the one the process happens to have.
@@ -36,12 +39,12 @@ for process in /proc/[0-9]*; do
     done
     as=
     [ "$(id -u)" = "$user" ] || as="setpriv --reuid=$user --regid=$group --init-groups"
-    # A failed start must not fail the installation.
-    xargs -0 -a "$session" sh -c '
-        as=$1 start=$2 hidden=$3
-        shift 3
+    # Only the shell that is the user's already reads it: nothing in it reaches root. A failed
+    # start must not fail the installation.
+    chown "$user" "$session" && $as env -i /bin/sh -c '
+        . "$1"
         cd /
-        exec $as env -i "$@" setsid -f "$start" $hidden
-    ' sh "$as" "$start" "$hidden" </dev/null >/dev/null 2>&1 || true
+        exec /usr/bin/setsid -f "$2" $3
+    ' sh "$session" "$start" "$hidden" </dev/null >/dev/null 2>&1 || true
     rm -f "$session"
 done

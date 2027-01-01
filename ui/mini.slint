@@ -1,6 +1,6 @@
 import { Round } from "call.slint";
 import { Icon, Logo } from "theme.slint";
-import { Key } from "titlebar.slint";
+import { Key } from "window_keys.slint";
 import { Glyphs } from "menu.slint";
 
 // A call in a window of its own, above all others, with what can be done with it. One with
@@ -66,10 +66,13 @@ export component MiniCall inherits Window {
         background: #202428;
         // Held here too, the window goes along.
         TouchArea {
+            // Asked for once in each press.
+            property <bool> held;
+            pointer-event(e) => { if e.kind == PointerEventKind.down { self.held = true; } }
             // Only a pointer that moves drags: begun at the press, the desktop would take the
             // pointer and the second click of a double click would never arrive.
             moved => {
-                if abs(self.mouse-x - self.pressed-x) > 4px || abs(self.mouse-y - self.pressed-y) > 4px { root.drag(); }
+                if self.held && (abs(self.mouse-x - self.pressed-x) > 4px || abs(self.mouse-y - self.pressed-y) > 4px) { self.held = false; root.drag(); }
             }
             double-clicked => { root.maximize(); }
         }

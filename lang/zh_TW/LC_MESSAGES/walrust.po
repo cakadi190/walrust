@@ -655,6 +655,33 @@ msgstr "您使用過的表情符號會顯示在這裡。"
 msgid "Enkripsi"
 msgstr "加密"
 
+msgid "Verifikasi enkripsi"
+msgstr "驗證加密"
+
+msgid "Klik untuk verifikasi"
+msgstr "點擊以驗證"
+
+msgid "Mengambil kode…"
+msgstr "正在取得代碼…"
+
+msgid "Kodenya belum bisa diambil. Cek koneksimu, lalu coba lagi."
+msgstr "暫時無法取得代碼。請檢查連線後再試一次。"
+
+msgid "Bandingkan angka ini dengan yang ada di HP orang tersebut. Kalau sama, tidak ada pihak lain di antara kalian."
+msgstr "將這些數字與對方手機上的數字比對。如果相同，代表你們之間沒有其他人。"
+
+msgid "Kembali ke kode pertama"
+msgstr "回到第一組代碼"
+
+msgid "Angkanya beda? Lihat kode versi lain"
+msgstr "數字不同？查看另一版本的代碼"
+
+msgid "Pelajari cara kerjanya"
+msgstr "瞭解運作方式"
+
+msgid "Salin kode"
+msgstr "複製代碼"
+
 msgid "Enkripsi tidak bisa disiapkan ({code})."
 msgstr "無法設定加密（{code}）。"
 
@@ -2446,6 +2473,9 @@ msgstr "輸入說明"
 msgid "Tulis nomor dengan kode negara, misalnya +62 812 3456 7890."
 msgstr "輸入號碼時請加上國碼，例如 +62 812 3456 7890。"
 
+msgid "Tulis paling sedikit 2 pilihan."
+msgstr "請至少填寫 2 個選項。"
+
 msgid "Tulis pesan"
 msgstr "輸入訊息"
 
@@ -2460,6 +2490,15 @@ msgstr "日期格式如 31/12/2026，時間格式如 19.30。"
 
 msgid "Tutup"
 msgstr "關閉"
+
+msgid "Minimalkan"
+msgstr "最小化"
+
+msgid "Maksimalkan"
+msgstr "最大化"
+
+msgid "Pulihkan ukuran"
+msgstr "還原大小"
 
 msgid "Tutup chat"
 msgstr "關閉聊天"
@@ -3406,9 +3445,6 @@ msgstr "開啟 {}"
 msgid "Samarkan chat"
 msgstr "遮蔽聊天"
 
-msgid "Tulis paling sedikit 2 pilihan."
-msgstr "請至少填寫 2 個選項。"
-
 msgid "Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana. Daftar status dan telepon belum ditutup."
 msgstr "名稱、相片和訊息會被遮住，直到游標移到上面。狀態和通話清單尚未遮蓋。"
 
@@ -3537,39 +3573,3 @@ msgstr "姓氏"
 
 msgid "Sinkronkan nomor ke HP"
 msgstr "將號碼同步到手機"
-
-msgid "Minimalkan"
-msgstr "最小化"
-
-msgid "Maksimalkan"
-msgstr "最大化"
-
-msgid "Pulihkan ukuran"
-msgstr "還原大小"
-
-msgid "Verifikasi enkripsi"
-msgstr "驗證加密"
-
-msgid "Klik untuk verifikasi"
-msgstr "點擊以驗證"
-
-msgid "Mengambil kode…"
-msgstr "正在取得代碼…"
-
-msgid "Kodenya belum bisa diambil. Cek koneksimu, lalu coba lagi."
-msgstr "暫時無法取得代碼。請檢查連線後再試一次。"
-
-msgid "Bandingkan angka ini dengan yang ada di HP orang tersebut. Kalau sama, tidak ada pihak lain di antara kalian."
-msgstr "將這些數字與對方手機上的數字比對。如果相同，代表你們之間沒有其他人。"
-
-msgid "Kembali ke kode pertama"
-msgstr "回到第一組代碼"
-
-msgid "Angkanya beda? Lihat kode versi lain"
-msgstr "數字不同？查看另一版本的代碼"
-
-msgid "Salin kode"
-msgstr "複製代碼"
-
-msgid "Pelajari cara kerjanya"
-msgstr "瞭解運作方式"

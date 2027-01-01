@@ -617,7 +617,8 @@ impl State {
                 | C::SendContacts { .. }
                 | C::Forward { .. }
         );
-        if ours && self.settings.sound {
+        // Not in tests, which have no tray either.
+        if ours && self.settings.sound && self.tray.is_some() {
             crate::chime::sent();
         }
         if self.commands.send(command).is_err() {
@@ -923,6 +924,10 @@ impl State {
 
     /// Rings for as long as a call waits to be answered.
     pub(super) fn follow_ring(&self) {
+        // Not in tests, which have no tray either.
+        if self.tray.is_none() {
+            return;
+        }
         let now = chrono::Utc::now().timestamp();
         let heard = |card: &ui::CallView| {
             let muted = |c: &Chat| c.id == card.chat.as_str() && c.muted_until > now;

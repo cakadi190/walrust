@@ -723,7 +723,7 @@ component Typing inherits VerticalLayout {
         alignment: start;
         accessible-role: text;
         accessible-label: who.name + " " + typed.text;
-        VerticalLayout { alignment: end; Avatar { width: 30px; height: 30px; chat: who.id; initials: who.initials; tint: who.tint; } }
+        VerticalLayout { alignment: end; Avatar { width: 30px; height: 30px; chat: who.id; initials: who.initials; tint: who.tint; if Bridge.settings.private-view: Rectangle { border-radius: self.width / 2; background: Theme.muted.mix(Theme.panel, 35%); } } }
         Rectangle {
             border-radius: 14px;
             background: Theme.theirs;
@@ -734,7 +734,7 @@ component Typing inherits VerticalLayout {
                 padding-left: 12px;
                 padding-right: 12px;
                 spacing: 2px;
-                if who.name != "": Text { text: who.name; color: Theme.name-color(who.tint); font-size: 12.5px; font-weight: 600; }
+                if who.name != "": Text { text: who.name; color: Theme.name-color(who.tint); font-size: 12.5px; font-weight: 600; if Bridge.settings.private-view: Veil { under: Theme.theirs; } }
                 HorizontalLayout {
                     spacing: 8px;
                     typed := Text { text: @tr("Sedang mengetik…"); color: Theme.muted; font-size: 13.5px; font-italic: true; vertical-alignment: center; }

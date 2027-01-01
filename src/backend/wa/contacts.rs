@@ -29,6 +29,16 @@ pub(super) fn message(person: &Mention) -> Option<wa::Message> {
     Some(message)
 }
 
+/// What the phone takes as the first name. A name saved before stands whole in the first
+/// field, and without a last name only its first word counts. With only a last name there is
+/// none.
+fn first_name(first: &str, last: &str) -> Option<String> {
+    match last.is_empty() {
+        true => first.split_whitespace().next().map(str::to_string),
+        false => Some(first.to_string()).filter(|f| !f.is_empty()),
+    }
+}
+
 impl Engine<'_> {
     pub(super) fn send_contacts(&mut self, chat: &str, people: Vec<Mention>) -> Result<()> {
         let chat = self.store.canonical(chat)?;
@@ -65,8 +75,9 @@ impl Engine<'_> {
         last: &str,
         on_phone: bool,
     ) -> Result<()> {
-        let first = first.trim().to_string();
-        let name = format!("{first} {}", last.trim()).trim().to_string();
+        let (first, last) = (first.trim(), last.trim());
+        let name = format!("{first} {last}").trim().to_string();
+        let first = first_name(first, last);
         let id = match who.contains('@') {
             true => self.store.canonical(who)?,
             false => match full_number(who, &self.own_number()) {
@@ -92,8 +103,6 @@ impl Engine<'_> {
             return Ok(());
         }
         self.ask(move |client| async move {
-            // With only a last name there is no first one to tell.
-            let first = Some(first).filter(|f| !f.is_empty());
             let actions = client.chat_actions();
             let saved = actions.save_contact(&jid, Some(name.clone()), first, on_phone);
             Some(match saved.await {
@@ -193,6 +202,17 @@ impl Engine<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_phone_gets_one_word_as_first_name_unless_told_more() {
+        assert_eq!(first_name("Budi Santoso", "").as_deref(), Some("Budi"));
+        assert_eq!(
+            first_name("Bu Ratna", "Wulandari").as_deref(),
+            Some("Bu Ratna")
+        );
+        assert_eq!(first_name("", "Santoso"), None);
+        assert_eq!(first_name("", ""), None);
+    }
 
     #[test]
     fn a_sent_contact_reads_like_a_received_one() {

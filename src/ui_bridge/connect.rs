@@ -652,10 +652,19 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
     on!(on_look_for_devices, |s| s.look_for_devices());
     on!(on_choose_device, |s, kind, id| s.choose_device(kind, id));
     on!(on_open_mini, |s| s.ask_for_mini());
+    on!(on_leave_mini_for, |s, what| {
+        s.leave_mini();
+        s.bridge(|b| match what {
+            0 => b.set_devices_open(true),
+            1 => b.set_screens_open(true),
+            _ => {}
+        });
+    });
     let window = state.borrow().window.clone();
     bridge.on_window_drag(move || {
         if let Some(w) = window.upgrade() {
             w.window().with_winit_window(|w| w.drag_window().ok());
+            super::mini::let_go(&w);
         }
     });
     let window = state.borrow().window.clone();
@@ -667,6 +676,7 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
         if let (Some(w), Some(side)) = (window.upgrade(), sides.get(at(side))) {
             w.window()
                 .with_winit_window(|w| w.drag_resize_window(*side).ok());
+            super::mini::let_go(&w);
         }
     });
     let window = state.borrow().window.clone();
@@ -694,14 +704,6 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
             w.window()
                 .dispatch_event(slint::platform::WindowEvent::CloseRequested);
         }
-    });
-    on!(on_leave_mini_for, |s, what| {
-        s.leave_mini();
-        s.bridge(|b| match what {
-            0 => b.set_devices_open(true),
-            1 => b.set_screens_open(true),
-            _ => {}
-        });
     });
     on!(on_answer_call, |s, camera| {
         if let Some((call, _)) = s.rings.last().cloned() {

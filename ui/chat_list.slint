@@ -403,21 +403,21 @@ component StarItem inherits Rectangle {
         HorizontalLayout {
             padding: 12px;
             spacing: 12px;
-            VerticalLayout { alignment: start; Avatar { width: 34px; height: 34px; chat: r.chat; initials: r.initials; tint: r.tint; } }
+            VerticalLayout { alignment: start; Avatar { width: 34px; height: 34px; chat: r.chat; initials: r.initials; tint: r.tint; if Bridge.settings.private-view && !hit.has-hover: Rectangle { border-radius: self.width / 2; background: Theme.muted.mix(Theme.panel, 35%); } } }
             VerticalLayout {
                 horizontal-stretch: 1;
                 spacing: 3px;
                 alignment: start;
                 HorizontalLayout {
                     spacing: 6px;
-                    Text { horizontal-stretch: 1; text: r.sender == r.name ? r.name : r.sender + " › " + r.name; color: Theme.ink; font-size: 14px; font-weight: 600; overflow: elide; }
+                    Text { horizontal-stretch: 1; text: r.sender == r.name ? r.name : r.sender + " › " + r.name; color: Theme.ink; font-size: 14px; font-weight: 600; overflow: elide; if Bridge.settings.private-view && !hit.has-hover: Veil { } }
                     Icon { width: 14px; height: 14px; commands: Glyphs.star; stroke: #d99000; fill: #ffc83d; }
                     Text { text: r.time; color: Theme.muted; font-size: 12px; vertical-alignment: center; }
                 }
                 HorizontalLayout {
                     spacing: 6px;
                     if r.kind > 0: VerticalLayout { alignment: start; padding-top: 1px; Icon { width: 16px; height: 16px; stroke-width: 1.4px; commands: Signs.of(r.kind); } }
-                    Text { horizontal-stretch: 1; max-height: 40px; text: r.preview; color: Theme.muted; font-size: 14px; wrap: word-wrap; overflow: elide; }
+                    Text { horizontal-stretch: 1; max-height: 40px; text: r.preview; color: Theme.muted; font-size: 14px; wrap: word-wrap; overflow: elide; if Bridge.settings.private-view && !hit.has-hover: Veil { } }
                 }
             }
             if root.photo.image.width > 0: Rectangle {
@@ -425,6 +425,7 @@ component StarItem inherits Rectangle {
                 border-radius: 10px;
                 clip: true;
                 Fine { width: 100%; height: 100%; photo: root.photo.image; }
+                if Bridge.settings.private-view && !hit.has-hover: Rectangle { background: Theme.muted.mix(Theme.panel, 35%); }
             }
         }
     }
@@ -692,10 +693,10 @@ export component ChatList inherits Rectangle {
                         padding-left: 12px;
                         spacing: 2px;
                         HorizontalLayout {
-                            Text { text: r.name; color: Theme.ink; font-size: 14px; font-weight: 600; overflow: elide; horizontal-stretch: 1; }
+                            Text { text: r.name; color: Theme.ink; font-size: 14px; font-weight: 600; overflow: elide; horizontal-stretch: 1; if Bridge.settings.private-view && !hit.has-hover: Veil { } }
                             Text { text: r.time; color: Theme.muted; font-size: 12px; }
                         }
-                        Text { text: r.preview; color: Theme.muted; font-size: 13px; overflow: elide; }
+                        Text { text: r.preview; color: Theme.muted; font-size: 13px; overflow: elide; if Bridge.settings.private-view && !hit.has-hover: Veil { } }
                     }
                 }
             }

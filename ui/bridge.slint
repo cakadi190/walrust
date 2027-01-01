@@ -672,14 +672,6 @@ export global Bridge {
     callback look-for-devices();
     callback choose-device(kind: int, id: int);
     in-out property <bool> devices-open;
-    // The window draws its own bar and edges instead of those of the desktop.
-    in property <bool> own-frame;
-    in-out property <bool> window-large;
-    callback window-drag();
-    callback window-minimize();
-    callback window-maximize();
-    callback window-close();
-    callback window-resize(side: int);
     // Verifying the encryption with one person: closed while `code-id` is empty.
     in-out property <string> code-id;
     in-out property <string> code-name;
@@ -689,6 +681,14 @@ export global Bridge {
     in property <[string]> code-other;
     callback open-code(id: string, name: string);
     callback close-code();
+    // The window draws its own bar and edges instead of those of the desktop.
+    in property <bool> own-frame;
+    in-out property <bool> window-large;
+    callback window-drag();
+    callback window-minimize();
+    callback window-maximize();
+    callback window-close();
+    callback window-resize(side: int);
     callback open-mini();
     // The call has a window of its own now.
     in property <bool> call-popped;

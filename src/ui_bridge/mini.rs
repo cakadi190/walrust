@@ -28,6 +28,27 @@ impl Mini {
     }
 }
 
+/// To be called after a window was handed to the desktop to move it or to change its size.
+/// On Linux the desktop keeps the pointer then, and the window never hears that the button
+/// was let go: it would go on following the pointer, and the next click would be lost.
+pub(super) fn let_go(window: &(impl ComponentHandle + 'static)) {
+    if !cfg!(target_os = "linux") {
+        return;
+    }
+    use slint::platform::{PointerEventButton, WindowEvent as Event};
+    let window = window.as_weak();
+    // Not in the middle of the press that led here.
+    slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+        let Some(w) = window.upgrade() else { return };
+        // Outside, so that it is no click.
+        let position = slint::LogicalPosition::new(-1., -1.);
+        let button = PointerEventButton::Left;
+        w.window()
+            .dispatch_event(Event::PointerReleased { position, button });
+        w.window().dispatch_event(Event::PointerExited);
+    });
+}
+
 /// From the edges of the screen; below there is the taskbar.
 const MARGIN: (f32, f32) = (24., 72.);
 
@@ -185,6 +206,9 @@ impl State {
         let window = mini.as_weak();
         mini.on_minimize(move || {
             if let Some(w) = window.upgrade() {
+                // Without a button in the taskbar there would be no way back to the call.
+                #[cfg(windows)]
+                w.window().with_winit_window(|w| w.set_skip_taskbar(false));
                 w.window().set_minimized(true);
             }
         });
@@ -202,6 +226,7 @@ impl State {
         mini.on_drag(move || {
             if let Some(w) = window.upgrade() {
                 w.window().with_winit_window(|w| w.drag_window().ok());
+                let_go(&w);
             }
         });
         let window = mini.as_weak();
@@ -210,6 +235,7 @@ impl State {
                 let corner = ResizeDirection::SouthEast;
                 w.window()
                     .with_winit_window(|w| w.drag_resize_window(corner).ok());
+                let_go(&w);
             }
         });
         // SAFETY: only asks which window has the keys.

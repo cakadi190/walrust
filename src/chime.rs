@@ -106,7 +106,7 @@ fn start_ringing(_: u64) {
 
     // SAFETY: as in `start`.
     unsafe {
-        let sound = PCWSTR(RING.as_ptr().cast());
+        let sound = PCWSTR(Sound::Ring.bytes().as_ptr().cast());
         let flags = SND_MEMORY | SND_ASYNC | SND_LOOP | SND_NODEFAULT;
         let _ = PlaySoundW(sound, None, flags);
     }

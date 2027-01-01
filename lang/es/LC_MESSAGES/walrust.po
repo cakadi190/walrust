@@ -655,6 +655,33 @@ msgstr "Los emojis que uses aparecen aquí."
 msgid "Enkripsi"
 msgstr "Cifrado"
 
+msgid "Verifikasi enkripsi"
+msgstr "Verificar cifrado"
+
+msgid "Klik untuk verifikasi"
+msgstr "Haz clic para verificar"
+
+msgid "Mengambil kode…"
+msgstr "Obteniendo el código…"
+
+msgid "Kodenya belum bisa diambil. Cek koneksimu, lalu coba lagi."
+msgstr "Aún no se puede obtener el código. Revisa tu conexión e inténtalo de nuevo."
+
+msgid "Bandingkan angka ini dengan yang ada di HP orang tersebut. Kalau sama, tidak ada pihak lain di antara kalian."
+msgstr "Compara estos números con los de su teléfono. Si coinciden, no hay nadie más entre ustedes."
+
+msgid "Kembali ke kode pertama"
+msgstr "Volver al primer código"
+
+msgid "Angkanya beda? Lihat kode versi lain"
+msgstr "¿Los números no coinciden? Ver la otra versión del código"
+
+msgid "Pelajari cara kerjanya"
+msgstr "Cómo funciona"
+
+msgid "Salin kode"
+msgstr "Copiar código"
+
 msgid "Enkripsi tidak bisa disiapkan ({code})."
 msgstr "No se pudo preparar el cifrado ({code})."
 
@@ -2446,6 +2473,9 @@ msgstr "Escribe un comentario"
 msgid "Tulis nomor dengan kode negara, misalnya +62 812 3456 7890."
 msgstr "Escribe el número con el código de país, por ejemplo +62 812 3456 7890."
 
+msgid "Tulis paling sedikit 2 pilihan."
+msgstr "Escribe al menos 2 opciones."
+
 msgid "Tulis pesan"
 msgstr "Escribe un mensaje"
 
@@ -2460,6 +2490,15 @@ msgstr "Escribe las fechas como 31/12/2026 y las horas como 19.30."
 
 msgid "Tutup"
 msgstr "Cerrar"
+
+msgid "Minimalkan"
+msgstr "Minimizar"
+
+msgid "Maksimalkan"
+msgstr "Maximizar"
+
+msgid "Pulihkan ukuran"
+msgstr "Restaurar tamaño"
 
 msgid "Tutup chat"
 msgstr "Cerrar chat"
@@ -3406,9 +3445,6 @@ msgstr "Abrir {}"
 msgid "Samarkan chat"
 msgstr "Difuminar chats"
 
-msgid "Tulis paling sedikit 2 pilihan."
-msgstr "Escribe al menos 2 opciones."
-
 msgid "Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana. Daftar status dan telepon belum ditutup."
 msgstr "Los nombres, fotos y mensajes quedan cubiertos hasta que pases el puntero por encima. Las listas de estados y llamadas aún no se ocultan."
 
@@ -3537,39 +3573,3 @@ msgstr "Apellido"
 
 msgid "Sinkronkan nomor ke HP"
 msgstr "Sincronizar número con el teléfono"
-
-msgid "Minimalkan"
-msgstr "Minimizar"
-
-msgid "Maksimalkan"
-msgstr "Maximizar"
-
-msgid "Pulihkan ukuran"
-msgstr "Restaurar tamaño"
-
-msgid "Verifikasi enkripsi"
-msgstr "Verificar cifrado"
-
-msgid "Klik untuk verifikasi"
-msgstr "Haz clic para verificar"
-
-msgid "Mengambil kode…"
-msgstr "Obteniendo el código…"
-
-msgid "Kodenya belum bisa diambil. Cek koneksimu, lalu coba lagi."
-msgstr "Aún no se puede obtener el código. Revisa tu conexión e inténtalo de nuevo."
-
-msgid "Bandingkan angka ini dengan yang ada di HP orang tersebut. Kalau sama, tidak ada pihak lain di antara kalian."
-msgstr "Compara estos números con los de su teléfono. Si coinciden, no hay nadie más entre ustedes."
-
-msgid "Kembali ke kode pertama"
-msgstr "Volver al primer código"
-
-msgid "Angkanya beda? Lihat kode versi lain"
-msgstr "¿Los números no coinciden? Ver la otra versión del código"
-
-msgid "Salin kode"
-msgstr "Copiar código"
-
-msgid "Pelajari cara kerjanya"
-msgstr "Cómo funciona"

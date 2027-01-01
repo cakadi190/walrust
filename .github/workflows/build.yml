@@ -95,7 +95,10 @@ jobs:
       matrix:
         image: ["debian:12", "debian:13", "ubuntu:22.04", "ubuntu:24.04", "ubuntu:26.04", "ubuntu:26.10"]
     runs-on: ubuntu-latest
-    container: ${{ matrix.image }}
+    container:
+      image: ${{ matrix.image }}
+      # As root on a real computer, it can see what other users run.
+      options: --cap-add SYS_PTRACE
     env:
       DEBIAN_FRONTEND: noninteractive
     steps:
@@ -112,6 +115,33 @@ jobs:
           status=0
           timeout 20 xvfb-run -a walrust --demo || status=$?
           test "$status" -eq 124
+      # An update ends the one that runs and starts the new one as the same user, in the same
+      # session. Without a name server it reaches nobody.
+      - run: |
+          : > /etc/resolv.conf
+          useradd -m somebody
+          Xvfb :7 & sleep 2
+          running() {
+            for p in /proc/[0-9]*; do
+              case "$(readlink $p/exe)" in /usr/bin/walrust*) echo "${p#/proc/}" ;; esac
+            done
+          }
+          setpriv --reuid=somebody --regid=somebody --init-groups \
+            env -i HOME=/home/somebody DISPLAY=:7 NOTE="it's \$here" \
+            setsid -f /usr/bin/walrust --demo --hidden
+          sleep 5
+          old=$(running)
+          echo "before: $old"
+          test -n "$old"
+          dpkg -i dist/walrust-linux-amd64.deb
+          sleep 5
+          new=$(running)
+          echo "after: $new"
+          test -n "$new" && test "$new" != "$old"
+          test "$(stat -c %U /proc/$new)" = somebody
+          tr '\0' '\n' < /proc/$new/environ | grep -qxF "NOTE=it's \$here"
+          tr '\0' '\n' < /proc/$new/cmdline | grep -qx -- --hidden
+          kill $new
   # Only for version tags, or by hand to try the packages before there is one. Zips and installer are attached to the run; publishing a release stays a manual step.
   build:
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
