@@ -191,8 +191,11 @@ impl State {
         let window = mini.as_weak();
         mini.on_maximize(move || {
             if let Some(w) = window.upgrade() {
-                let large = !w.window().is_maximized();
+                // The window itself is asked: the desktop may have maximised it.
+                let large = w.window().with_winit_window(|w| !w.is_maximized());
+                let large = large.unwrap_or_else(|| !w.window().is_maximized());
                 w.window().set_maximized(large);
+                w.window().with_winit_window(|w| w.set_maximized(large));
             }
         });
         let window = mini.as_weak();
