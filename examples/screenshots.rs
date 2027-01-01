@@ -623,10 +623,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 save(&w, dir.join("42-member-photo.ppm"));
                 type_text(&w, "\u{1b}");
                 assert!(!b.get_viewing() && b.get_info_open());
+                // The page of a member closes like any other; the group is opened again.
                 type_text(&w, "\u{1b}");
+                assert!(!b.get_info_open());
+                b.invoke_open_info();
             }
             122 => {
-                assert_eq!(b.get_info_members().row_count(), 10, "back to the group");
+                assert_eq!(b.get_info_members().row_count(), 10, "the group again");
                 b.invoke_open_contact_form("".into(), "".into());
             }
             123 => {
