@@ -227,3 +227,29 @@ fn own_sound(name: &str) -> Option<std::path::PathBuf> {
         .map(|kind| data.join("Walrust").join(format!("{name}.{kind}")))
         .find(|file| file.is_file())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Windows plays them from memory and takes only plain PCM.
+    #[test]
+    fn every_sound_is_a_plain_wave_file_with_something_to_hear() {
+        for sound in [Sound::Message, Sound::Ring, Sound::Sent] {
+            let bytes = sound.bytes();
+            assert_eq!(
+                (&bytes[..4], &bytes[8..16]),
+                (&b"RIFF"[..], &b"WAVEfmt "[..])
+            );
+            // 1 is PCM, with 16 bits for each sample.
+            assert_eq!((bytes[20], bytes[34]), (1, 16));
+            assert_eq!(&bytes[36..40], b"data");
+            let (samples, _) = bytes[44..].as_chunks::<2>();
+            let loudest = samples
+                .iter()
+                .map(|s| i16::from_le_bytes(*s).unsigned_abs())
+                .max();
+            assert!(loudest > Some(8000), "{loudest:?}");
+        }
+    }
+}
