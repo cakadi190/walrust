@@ -16,8 +16,14 @@ for process in /proc/[0-9]*; do
     # Read while it lives.
     session=$(mktemp) || continue
     cat "$process/environ" > "$session" 2>/dev/null || true
-    user=$(stat -c %u "$process")
-    group=$(stat -c %g "$process")
+    # Asked after its environment was read: a process that has turned into a setuid program
+    # meanwhile is root's by now. Root's are left alone, so nothing is started as root. The
+    # group is the user's own, not the one the process happens to have.
+    user=$(stat -c %u "$process" 2>/dev/null) || user=0
+    if [ "$user" = 0 ] || ! group=$(id -g "$user" 2>/dev/null); then
+        rm -f "$session"
+        continue
+    fi
     hidden=
     if tr '\0' '\n' < "$process/cmdline" | grep -qx -- --hidden; then hidden=--hidden; fi
     kill "$pid" 2>/dev/null || true
