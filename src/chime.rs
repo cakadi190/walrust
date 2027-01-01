@@ -25,6 +25,10 @@ impl Sound {
     }
 }
 
+/// Silence for ffmpeg to lose instead of the end of the sound.
+#[cfg(target_os = "linux")]
+const LOST: &str = "apad=pad_dur=2.5";
+
 /// Messages that come in together are told of once.
 const APART: Duration = Duration::from_millis(1500);
 /// A file and its words are sent at once.
@@ -171,10 +175,15 @@ fn through_ffmpeg(sound: Sound, wanted: Option<&dyn Fn() -> bool>) -> std::io::R
         Sound::Ring => own_sound("ringtone"),
         Sound::Sent => None,
     };
+    // At the pace it is heard, with silence behind it: ffmpeg ends without waiting for the
+    // sound server, and what it handed over last is thrown away. Without this a short sound
+    // is not heard at all.
+    command.arg("-re");
     match &own {
         Some(file) => command.arg("-i").arg(file),
         None => command.args(["-f", "wav", "-i", "pipe:0"]),
     };
+    command.args(["-af", LOST]);
     command.args(["-f", "pulse"]);
     command.args(["-name", "Walrust", "Walrust"]);
     let mut child = command.spawn()?;
