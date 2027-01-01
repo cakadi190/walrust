@@ -2,6 +2,7 @@
 //! chat is read.
 use crate::model::{Note, Tap};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use zbus::blocking::{Connection, MessageIterator, Proxy};
 use zbus::zvariant::Value;
@@ -36,6 +37,8 @@ pub struct Toasts {
     markup: bool,
     /// The logo as a file, as not every way of running Walrust installs it as an icon.
     icon: String,
+    /// Calls are rung by Walrust itself.
+    quiet: AtomicBool,
 }
 
 impl Toasts {
@@ -70,6 +73,7 @@ impl Toasts {
             shown,
             markup: able.iter().any(|a| a == "body-markup"),
             icon: logo_file().unwrap_or_else(|| "walrust".into()),
+            quiet: AtomicBool::new(false),
         })
     }
 
@@ -93,6 +97,11 @@ impl Toasts {
         self.present(false, chat, note, Box::new(clicked))
     }
 
+    /// Whether notifications of calls are to make no sound.
+    pub fn leave_sound_to_us(&self, ours: bool) {
+        self.quiet.store(ours, Ordering::Relaxed);
+    }
+
     /// Stays until [`Self::remove`] is called with the same `call`.
     pub fn ring(
         &self,
@@ -113,7 +122,10 @@ impl Toasts {
         let mut hints = HashMap::from([("desktop-entry", Value::from("walrust"))]);
         if ringing {
             hints.insert("urgency", Value::from(2u8));
-            hints.insert("sound-name", Value::from("phone-incoming-call"));
+            match self.quiet.load(Ordering::Relaxed) {
+                true => hints.insert("suppress-sound", Value::from(true)),
+                false => hints.insert("sound-name", Value::from("phone-incoming-call")),
+            };
         } else {
             // Walrust has its own.
             hints.insert("suppress-sound", Value::from(true));

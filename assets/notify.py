@@ -1,40 +1,54 @@
-"""Makes notify.wav, Walrust's own sound for a new message: two soft, rising notes."""
+"""Makes Walrust's own sounds: notify.wav for a new message, ring.wav for a call, which is
+played over and over, and sent.wav for what was sent."""
 
 import math
 import struct
 import wave
 from pathlib import Path
 
-RATE = 44_100
-LENGTH = 0.55
-# (when it starts, pitch in Hz, how loud)
-NOTES = [(0.0, 783.99, 0.30), (0.11, 1174.66, 0.34)]
+RATE = 22_050
 
 
-def note(t, pitch):
-    """A struck bar: the higher part of the tone dies away sooner."""
+def note(t, pitch, fade):
+    """A struck bar with a hard edge: its higher parts make it hard to overlook."""
     if t < 0:
         return 0.0
-    attack = min(1.0, t / 0.006)
-    body = math.sin(2 * math.pi * pitch * t) * math.exp(-t * 9)
-    shine = math.sin(2 * math.pi * pitch * 3.93 * t) * math.exp(-t * 32) * 0.22
-    return attack * (body + shine)
+    attack = min(1.0, t / 0.003)
+    body = math.sin(2 * math.pi * pitch * t)
+    edge = math.sin(2 * math.pi * pitch * 2 * t) * 0.45
+    shine = math.sin(2 * math.pi * pitch * 3 * t) * 0.3
+    return attack * (body + edge + shine) * math.exp(-t * fade)
 
 
-def main():
-    count = int(RATE * LENGTH)
-    samples = []
+def save(name, length, notes, loudest):
+    """`notes` are when each starts, its pitch in Hz and how fast it dies away."""
+    count = int(RATE * length)
+    values = []
     for i in range(count):
         t = i / RATE
-        value = sum(loud * note(t - start, pitch) for start, pitch, loud in NOTES)
+        value = sum(note(t - start, pitch, fade) for start, pitch, fade in notes)
         # No click where it ends.
-        value *= min(1.0, (count - i) / (RATE * 0.05))
-        samples.append(round(max(-1.0, min(1.0, value)) * 32767))
-    with wave.open(str(Path(__file__).with_name("notify.wav")), "wb") as out:
+        values.append(value * min(1.0, (count - i) / (RATE * 0.02)))
+    scale = loudest / max(abs(v) for v in values) * 32767
+    with wave.open(str(Path(__file__).with_name(name)), "wb") as out:
         out.setnchannels(1)
         out.setsampwidth(2)
         out.setframerate(RATE)
-        out.writeframes(struct.pack(f"<{count}h", *samples))
+        out.writeframes(struct.pack(f"<{count}h", *(round(v * scale) for v in values)))
+
+
+def main():
+    # Three sharp notes that jump up.
+    save("notify.wav", 0.6, [(0.0, 987.77, 11), (0.09, 1318.51, 11), (0.18, 1975.53, 8)], 0.95)
+    # Two bursts of a trill like a telephone, then a pause before it starts again.
+    trill = [
+        (burst + step * 0.07, (1318.51, 1760.0)[step % 2], 14)
+        for burst in (0.0, 0.9)
+        for step in range(9)
+    ]
+    save("ring.wav", 2.8, trill, 0.95)
+    # One short step up, quieter than what comes in.
+    save("sent.wav", 0.18, [(0.0, 880.0, 30), (0.05, 1318.51, 30)], 0.4)
 
 
 if __name__ == "__main__":

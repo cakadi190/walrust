@@ -442,6 +442,7 @@ impl State {
     pub(super) fn use_settings(&mut self, new: model::Settings) {
         self.settings = new;
         self.follow_settings();
+        self.follow_ring();
         self.send(Command::SaveSettings(new));
     }
 
@@ -605,6 +606,20 @@ impl State {
     }
 
     pub(super) fn send(&self, command: Command) {
+        use Command as C;
+        let ours = matches!(
+            command,
+            C::SendText { .. }
+                | C::SendFiles { .. }
+                | C::SendVoice { .. }
+                | C::SendSticker { .. }
+                | C::SendPlace { .. }
+                | C::SendContacts { .. }
+                | C::Forward { .. }
+        );
+        if ours && self.settings.sound {
+            crate::chime::sent();
+        }
         if self.commands.send(command).is_err() {
             self.error("Layanan chat berhenti. Buka ulang Walrust.");
         }
@@ -802,12 +817,10 @@ impl State {
         // Not in tests, which have no tray either.
         if self.tray.is_some() {
             self.call_attention(urgent);
-            // A message has had Walrust's own sound by now.
-            if urgent {
-                #[cfg(windows)]
+            // Walrust's own sounds have told of it, unless they are turned off.
+            #[cfg(windows)]
+            if urgent && !self.settings.sound {
                 crate::plain::chime();
-                #[cfg(target_os = "linux")]
-                crate::chime::play();
             }
         }
     }
@@ -875,6 +888,7 @@ impl State {
         if !self.talking {
             self.bridge(|b| b.set_devices_open(false));
         }
+        self.follow_ring();
         self.follow_mini();
     }
 
@@ -901,9 +915,23 @@ impl State {
             return self.call_changed(None);
         }
         if let Some((call, _)) = self.rings.pop() {
+            self.follow_ring();
             self.show_call(self.rings.last().map(|(_, card)| card.clone()));
             self.send(Command::DeclineCall(call));
         }
+    }
+
+    /// Rings for as long as a call waits to be answered.
+    pub(super) fn follow_ring(&self) {
+        let now = chrono::Utc::now().timestamp();
+        let heard = |card: &ui::CallView| {
+            let muted = |c: &Chat| c.id == card.chat.as_str() && c.muted_until > now;
+            !self.chats.iter().any(muted)
+        };
+        let wanted = self.settings.notify && self.settings.sound && !self.talking;
+        // Do not disturb of Windows is asked here; on Linux it is where the sound is made.
+        let hushed = cfg!(windows) && self.toasts.as_ref().and_then(Toasts::silence).is_some();
+        crate::chime::ring(wanted && !hushed && self.rings.iter().any(|(_, c)| heard(c)));
     }
 
     pub(super) fn ring(
@@ -934,6 +962,7 @@ impl State {
         if !self.talking {
             self.show_call(Some(card));
         }
+        self.follow_ring();
         let muted = |c: &Chat| c.id == chat && c.muted_until > chrono::Utc::now().timestamp();
         if !self.settings.notify || self.chats.iter().any(muted) {
             return;
@@ -975,17 +1004,16 @@ impl State {
             face: face.as_ref(),
             taps,
         };
+        // Not both rings at once.
+        toasts.leave_sound_to_us(self.settings.sound);
         if toasts.ring(&call, note, clicked).is_ok() {
             self.ringing.insert(call);
-        } else {
-            // On Linux there may be a session bus and nothing that shows notifications.
-            #[cfg(target_os = "linux")]
-            crate::chime::play();
         }
     }
 
     pub(super) fn stop_ringing(&mut self, call: &str) {
         self.rings.retain(|(id, _)| id != call);
+        self.follow_ring();
         if !self.talking {
             self.show_call(self.rings.last().map(|(_, card)| card.clone()));
         }

@@ -419,6 +419,7 @@ impl State {
             UiUpdate::Settings(settings) => {
                 self.settings = settings;
                 self.follow_settings();
+                self.follow_ring();
                 // Without the icon there would be no way to the window.
                 if !settings.tray && std::mem::take(&mut self.hidden) {
                     self.show_window();

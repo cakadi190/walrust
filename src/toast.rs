@@ -2,6 +2,7 @@
 //! until the chat is read.
 use crate::model::{Face, Note, Tap};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use windows::Data::Xml::Dom::XmlDocument;
 use windows::Foundation::TypedEventHandler;
 use windows::UI::Notifications::{
@@ -22,6 +23,11 @@ const CALL: &str = "<toast scenario='incomingCall'><visual><binding template='To
     <actions/>\
     <audio src='ms-winsoundevent:Notification.Looping.Call' loop='true'/></toast>";
 
+/// The same without a sound of Windows, as Walrust rings itself.
+const QUIET_CALL: &str = "<toast scenario='incomingCall'><visual><binding template='ToastGeneric'><text/><text/></binding></visual>\
+    <actions/>\
+    <audio silent='true'/></toast>";
+
 /// Why Windows does not show our notifications on screen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Silence {
@@ -33,6 +39,8 @@ pub enum Silence {
 
 pub struct Toasts {
     notifier: ToastNotifier,
+    /// Calls are rung by Walrust itself.
+    quiet: AtomicBool,
 }
 
 impl Toasts {
@@ -44,7 +52,10 @@ impl Toasts {
         let notifier = ToastNotificationManager::CreateToastNotifierWithId(&APP.into())?;
         // Left behind by a Walrust that did not end by itself.
         forget_pictures();
-        Ok(Self { notifier })
+        Ok(Self {
+            notifier,
+            quiet: AtomicBool::new(false),
+        })
     }
 
     /// What keeps notifications off the screen right now, if anything does.
@@ -68,6 +79,11 @@ impl Toasts {
         self.present(MESSAGE, chat, note, clicked)
     }
 
+    /// Whether notifications of calls are to make no sound.
+    pub fn leave_sound_to_us(&self, ours: bool) {
+        self.quiet.store(ours, Ordering::Relaxed);
+    }
+
     /// Rings until [`Self::remove`] is called with the same `call`.
     pub fn ring(
         &self,
@@ -75,7 +91,11 @@ impl Toasts {
         note: Note<'_>,
         clicked: impl Fn(Tap) + Send + 'static,
     ) -> Result<()> {
-        self.present(CALL, call, note, clicked)
+        let layout = match self.quiet.load(Ordering::Relaxed) {
+            true => QUIET_CALL,
+            false => CALL,
+        };
+        self.present(layout, call, note, clicked)
     }
 
     fn present(
