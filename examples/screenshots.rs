@@ -631,7 +631,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             123 => {
                 save(&w, dir.join("43-contact.ppm"));
-                b.invoke_save_contact("628123".into(), "Wati".into(), true);
+                b.invoke_save_contact("628123".into(), "Wati".into(), "".into(), true);
             }
             124 => {
                 assert!(!b.get_contact_open() && b.get_info_open());

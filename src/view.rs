@@ -293,19 +293,6 @@ pub fn one_line(kind: Kind, body: &str) -> String {
     }
 }
 
-/// Release notes without the marks of their headings and lists.
-pub fn one_text(notes: &str) -> String {
-    let line = |l: &str| {
-        let l = l.trim_start_matches('#').trim();
-        match l.strip_prefix("- ").or_else(|| l.strip_prefix("* ")) {
-            Some(point) => format!("• {point}"),
-            None => l.to_string(),
-        }
-    };
-    let lines: Vec<_> = notes.lines().map(line).collect();
-    lines.join("\n").replace("**", "").replace('`', "")
-}
-
 /// The text below a file. A document's body starts with its name, so it can be found.
 pub fn caption<'a>(body: &'a str, name: &str) -> &'a str {
     match body.strip_prefix(name) {
@@ -651,6 +638,97 @@ pub fn shelf<Tz: TimeZone>(messages: &[Message], now: &DateTime<Tz>) -> Shelf {
 
 fn month_label(day: NaiveDate) -> String {
     format!("{} {}", t(MONTHS[day.month0() as usize]), day.year())
+}
+
+/// What is being written, with mentions, addresses of the web and of mail, and telephone
+/// numbers in `color` (`#rrggbb`). `None` without any of these.
+///
+/// It lies over the field where the text is written, so it has to have exactly the same
+/// text: every space and new line is written so that Markdown keeps it.
+pub fn highlight(text: &str, names: &[&str], color: &str) -> Option<StyledText> {
+    let mut out = String::new();
+    let (mut rest, mut before, mut found) = (text, ' ', false);
+    while let Some(c) = rest.chars().next() {
+        let length = (!before.is_alphanumeric())
+            .then(|| special(rest, names))
+            .flatten();
+        let (part, after) = rest.split_at(length.unwrap_or(c.len_utf8()));
+        if length.is_some() {
+            let _ = write!(out, "<font color='{color}'>");
+            found = true;
+        }
+        for c in part.chars() {
+            match c {
+                ' ' | '\t' | '\n' | '\r' => {
+                    let _ = write!(out, "&#{};", u32::from(c));
+                }
+                _ => {
+                    if c.is_ascii_punctuation() {
+                        out.push('\\');
+                    }
+                    out.push(c);
+                }
+            }
+        }
+        if length.is_some() {
+            out.push_str("</font>");
+        }
+        before = part.chars().next_back().unwrap_or(c);
+        rest = after;
+    }
+    found
+        .then(|| StyledText::from_markdown(&out).ok())
+        .flatten()
+}
+
+/// How many bytes at the start of `s` are a mention, link, mail address or number.
+fn special(s: &str, names: &[&str]) -> Option<usize> {
+    if let Some(url) = link_at(s) {
+        return Some(url.len());
+    }
+    if let Some(rest) = s.strip_prefix('@') {
+        // As `typed_mentions` does: capitals do not matter.
+        let same = |name: &&str| {
+            let typed = rest.get(..name.len())?;
+            let fits = !name.is_empty() && typed.to_lowercase() == name.to_lowercase();
+            fits.then_some(1 + name.len())
+        };
+        return names.iter().filter_map(same).max();
+    }
+    mail_at(s).or_else(|| number_at(s))
+}
+
+fn mail_at(s: &str) -> Option<usize> {
+    let of_name = |c: char| c.is_ascii_alphanumeric() || "._%+-".contains(c);
+    let at = s.find(|c| !of_name(c))?;
+    let domain = s[at..].strip_prefix('@')?;
+    let end = domain
+        .find(|c: char| !(c.is_ascii_alphanumeric() || c == '.' || c == '-'))
+        .unwrap_or(domain.len());
+    let domain = domain[..end].trim_end_matches(['.', '-']);
+    let (_, ending) = domain.rsplit_once('.')?;
+    let real = at > 0 && ending.len() >= 2 && ending.chars().all(|c| c.is_ascii_alphabetic());
+    real.then_some(at + 1 + domain.len())
+}
+
+/// Only those that begin with `+` or `0`: otherwise prices and dates would count.
+fn number_at(s: &str) -> Option<usize> {
+    if !s.starts_with(['+', '0']) {
+        return None;
+    }
+    let of_number = |c: char| c.is_ascii_digit() || " -.()".contains(c);
+    let end = s[1..].find(|c| !of_number(c)).map_or(s.len(), |at| at + 1);
+    let number = s[..end].trim_end_matches(|c: char| !c.is_ascii_digit());
+    let digits = number.chars().filter(char::is_ascii_digit).count();
+    let whole = !s[number.len()..].starts_with(char::is_alphanumeric);
+    ((9..=15).contains(&digits) && whole).then_some(number.len())
+}
+
+/// A security code as phones show it: groups of five digits, four to a row.
+pub fn code_rows(code: &str) -> Vec<String> {
+    let digits: Vec<char> = code.chars().collect();
+    let groups: Vec<String> = digits.chunks(5).map(|g| g.iter().collect()).collect();
+    groups.chunks(4).map(|row| row.join("   ")).collect()
 }
 
 /// The web addresses in a text.
@@ -1804,6 +1882,36 @@ mod tests {
         assert_eq!(md(":vespa"), None);
         StyledText::from_markdown(&md("*a* :v").unwrap()).unwrap();
         StyledText::from_markdown(&md(":v").unwrap()).unwrap();
+    }
+
+    #[test]
+    fn what_is_being_written_is_coloured_without_changing_it() {
+        let names = ["Budi", "Budi Santoso"];
+        assert_eq!(special("@budi santoso ya", &names), Some(13));
+        assert_eq!(special("@Rani", &names), None);
+        assert_eq!(special("a.b@contoh.co.id.", &names), Some(16));
+        assert_eq!(special("+62 812-0000-0000 ya", &names), Some(17));
+        assert_eq!(special("081200000000.", &names), Some(12));
+        assert_eq!(special("1.000.000.000", &names), None);
+        assert_eq!(special("2026-12-31", &names), None);
+        assert_eq!(highlight("halo  *dunia*", &names, "#0b57b0"), None);
+        let text = "  - @Budi  <b> # 1.\n\n    https://contoh.id/a_b & x@y.id\n";
+        let coloured = highlight(text, &names, "#0b57b0").unwrap();
+        let plain = StyledText::from_plain_text(text);
+        // The same letters; only the colours make them differ.
+        assert_ne!(coloured, plain);
+        assert_eq!(
+            format!("{coloured:?}").split("formatting").next(),
+            format!("{plain:?}").split("formatting").next()
+        );
+    }
+
+    #[test]
+    fn a_security_code_stands_in_rows() {
+        let rows = code_rows(&"1234567890".repeat(6));
+        assert_eq!(rows.len(), 3);
+        assert_eq!(rows[0], "12345   67890   12345   67890");
+        assert!(code_rows("").is_empty());
     }
 
     #[test]

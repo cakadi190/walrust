@@ -55,7 +55,16 @@ impl State {
         self.close_mini();
     }
 
+    /// Closed by hand: the call is shown as a card again.
+    pub(super) fn dismiss_mini(&mut self) {
+        self.mini.asked = false;
+        self.bridge(|b| b.set_call_small(true));
+        self.show_window();
+        self.close_mini();
+    }
+
     fn close_mini(&mut self) {
+        self.bridge(|b| b.set_call_popped(false));
         if let Some(mini) = self.mini.window.take() {
             // Fails only while closing.
             let _ = mini.hide();
@@ -70,20 +79,35 @@ impl State {
         };
         let b = w.global::<Bridge>();
         let call = b.get_call();
-        let filmed = self.talking && call.video && call.stage == model::Stage::Active as i32;
-        self.mini.asked &= filmed;
-        let wanted = self.mini.asked || self.settings.mini && self.is_away();
+        // Not one that only rings here.
+        let going = self.talking && call.stage > 0;
+        let active = call.stage == model::Stage::Active as i32;
+        self.mini.asked &= going;
+        // By itself it comes only for video.
+        let wanted =
+            self.mini.asked || call.video && active && self.settings.mini && self.is_away();
         // Behind the password nobody is to be seen.
-        if !filmed || !wanted || self.guard.locked {
+        if !going || !wanted || self.guard.locked {
             return self.close_mini();
         }
         if self.mini.window.is_none() {
             self.mini.window = self.open_mini(w.global::<CallTime>().get_seconds()).ok();
         }
         let front = self.front_of_crowd().filter(|_| call.group);
+        // The card makes way for the window, if there is one.
+        b.set_call_popped(self.mini.is_open());
         if let Some(mini) = &self.mini.window {
             mini.set_muted(call.muted);
             mini.set_shares(call.shares);
+            mini.set_video(call.video);
+            mini.set_camera(call.camera);
+            // As the large window offers them.
+            mini.set_can_film((active || call.camera) && (call.video || !call.group));
+            mini.set_can_share(active && call.video && call.can_share);
+            if !active {
+                mini.set_seconds(0);
+            }
+            mini.set_talking(active);
             match front {
                 Some((who, face)) => {
                     mini.set_name(who.name);
@@ -96,7 +120,7 @@ impl State {
                 }
                 None => {
                     mini.set_name(call.name);
-                    mini.set_initials(match call.group {
+                    mini.set_initials(match call.group || call.initials.starts_with('#') {
                         true => "".into(),
                         false => call.initials,
                     });
@@ -122,10 +146,55 @@ impl State {
         mini.on_mute(move |on| drop(commands.send(Command::MuteCall(on))));
         let commands = self.commands.clone();
         mini.on_hang_up(move || drop(commands.send(Command::HangUp)));
+        // As in the large window, which may first have to ask whether the camera is allowed.
+        let window = self.window.clone();
+        mini.on_film(move |on| {
+            if let Some(w) = window.upgrade() {
+                let b = w.global::<Bridge>();
+                b.invoke_film(on);
+                if b.get_asking() > 0 {
+                    b.invoke_leave_mini_for(2);
+                }
+            }
+        });
+        // What has to be chosen is chosen in the large window.
+        let window = self.window.clone();
+        mini.on_devices(move || {
+            if let Some(w) = window.upgrade() {
+                w.global::<Bridge>().invoke_leave_mini_for(0);
+            }
+        });
+        let window = self.window.clone();
+        mini.on_share(move || {
+            if let Some(w) = window.upgrade() {
+                w.global::<Bridge>().invoke_leave_mini_for(1);
+            }
+        });
         let commands = self.commands.clone();
         mini.on_stop_sharing(move || drop(commands.send(Command::ShareScreen(None))));
         let queue = self.queue.clone();
         mini.on_back(move || queue.send(UiUpdate::LeaveMini));
+        let queue = self.queue.clone();
+        mini.on_dismiss(move || queue.send(UiUpdate::CloseMini));
+        // Also when the system closes it.
+        let queue = self.queue.clone();
+        mini.window().on_close_requested(move || {
+            queue.send(UiUpdate::CloseMini);
+            slint::CloseRequestResponse::KeepWindowShown
+        });
+        let window = mini.as_weak();
+        mini.on_minimize(move || {
+            if let Some(w) = window.upgrade() {
+                w.window().set_minimized(true);
+            }
+        });
+        let window = mini.as_weak();
+        mini.on_maximize(move || {
+            if let Some(w) = window.upgrade() {
+                let large = !w.window().is_maximized();
+                w.window().set_maximized(large);
+            }
+        });
         let window = mini.as_weak();
         mini.on_drag(move || {
             if let Some(w) = window.upgrade() {

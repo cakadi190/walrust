@@ -37,6 +37,16 @@ pub(super) fn may_tell<'a>(
     }
 }
 
+/// The lines of a change log or of release notes, for the window.
+pub(super) fn drawn(blocks: Vec<(crate::changelog::Kind, String)>) -> ModelRc<ui::ChangeBlock> {
+    let blocks = blocks.into_iter().map(|(kind, line)| ui::ChangeBlock {
+        kind: kind as i32,
+        text: slint::StyledText::from_markdown(&line)
+            .unwrap_or_else(|_| slint::StyledText::from_plain_text(&line)),
+    });
+    ModelRc::new(VecModel::from_iter(blocks))
+}
+
 impl State {
     /// Changes something about the open chat.
     pub(super) fn act(&self, action: model::ChatAction) {
@@ -435,13 +445,35 @@ impl State {
         self.send(Command::SaveSettings(new));
     }
 
+    /// Not for a page that was left since.
+    pub(super) fn show_code(&self, id: &str, codes: &[String; 2]) {
+        self.bridge(|b| {
+            if b.get_code_id() != id {
+                return;
+            }
+            let rows = |code: &String| {
+                let rows = view::code_rows(code)
+                    .into_iter()
+                    .map(slint::SharedString::from);
+                ModelRc::new(VecModel::from_iter(rows))
+            };
+            // The second only stands in where the first is missing.
+            let [first, other] = match codes[0].is_empty() {
+                true => [&codes[1], &codes[0]],
+                false => [&codes[0], &codes[1]],
+            };
+            b.set_code_rows(rows(first));
+            b.set_code_other(rows(other));
+            b.set_code_state(if first.is_empty() { 2 } else { 1 });
+        });
+    }
+
     /// What is new in every version so far.
     pub(super) fn show_changes(&self) {
         let rows = crate::changelog::all().into_iter().map(|v| ui::ChangeRow {
             version: v.version.into(),
             date: v.date.into(),
-            body: slint::StyledText::from_markdown(&v.body)
-                .unwrap_or_else(|_| slint::StyledText::from_plain_text(&v.body)),
+            blocks: drawn(v.blocks),
         });
         let rows: Vec<_> = rows.collect();
         self.bridge(|b| b.set_changes(ModelRc::new(VecModel::from(rows))));
@@ -864,7 +896,9 @@ impl State {
 
     pub(super) fn end_call(&mut self) {
         if self.talking {
-            return self.send(Command::HangUp);
+            self.send(Command::HangUp);
+            // Gone from the screen at once, also while the engine of the call is busy.
+            return self.call_changed(None);
         }
         if let Some((call, _)) = self.rings.pop() {
             self.show_call(self.rings.last().map(|(_, card)| card.clone()));

@@ -2,6 +2,7 @@ import { ScrollView } from "std-widgets.slint";
 import { Theme, Logo, TextButton } from "theme.slint";
 import { Bridge } from "bridge.slint";
 import { ToAndFro } from "loading.slint";
+import { Blocks } from "blocks.slint";
 
 // A newer version, in the middle of the window: a bar above the chats is easily overlooked.
 // Put off, it comes back with the next look, a day later or at the next start.
@@ -59,7 +60,7 @@ export component UpdatePage inherits Rectangle {
                         wrap: word-wrap;
                     }
                     if root.state == 4: ToAndFro { height: 3px; }
-                    if root.state == 3 && Bridge.update-notes != "": Rectangle {
+                    if root.state == 3 && Bridge.update-notes.length > 0: Rectangle {
                         height: min(notes.preferred-height + 24px, 170px);
                         border-radius: 12px;
                         background: Theme.field;
@@ -70,7 +71,7 @@ export component UpdatePage inherits Rectangle {
                             height: parent.height - 24px;
                             content-width: self.width - 12px;
                             content-height: notes.preferred-height;
-                            notes := Text { width: parent.content-width; text: Bridge.update-notes; color: Theme.muted; font-size: 13px; wrap: word-wrap; }
+                            notes := Blocks { width: parent.content-width; blocks: Bridge.update-notes; }
                         }
                     }
                     HorizontalLayout {

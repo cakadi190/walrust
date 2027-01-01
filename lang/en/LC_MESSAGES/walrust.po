@@ -2089,9 +2089,6 @@ msgstr "Save and send"
 msgid "Simpan info"
 msgstr "Save about"
 
-msgid "Simpan juga ke buku telepon HP"
-msgstr "Also save to the phone's address book"
-
 msgid "Simpan ke Unduhan"
 msgstr "Save to Downloads"
 
@@ -3531,3 +3528,48 @@ msgstr "Remove option {}"
 
 msgid "+ Tambah pilihan"
 msgstr "+ Add option"
+
+msgid "Nama depan"
+msgstr "First name"
+
+msgid "Nama belakang"
+msgstr "Last name"
+
+msgid "Sinkronkan nomor ke HP"
+msgstr "Sync number to phone"
+
+msgid "Minimalkan"
+msgstr "Minimize"
+
+msgid "Maksimalkan"
+msgstr "Maximize"
+
+msgid "Pulihkan ukuran"
+msgstr "Restore size"
+
+msgid "Verifikasi enkripsi"
+msgstr "Verify encryption"
+
+msgid "Klik untuk verifikasi"
+msgstr "Click to verify"
+
+msgid "Mengambil kode…"
+msgstr "Getting the code…"
+
+msgid "Kodenya belum bisa diambil. Cek koneksimu, lalu coba lagi."
+msgstr "The code is not available yet. Check your connection and try again."
+
+msgid "Bandingkan angka ini dengan yang ada di HP orang tersebut. Kalau sama, tidak ada pihak lain di antara kalian."
+msgstr "Compare these numbers with those on their phone. If they are the same, nobody else is between you."
+
+msgid "Kembali ke kode pertama"
+msgstr "Back to the first code"
+
+msgid "Angkanya beda? Lihat kode versi lain"
+msgstr "Numbers differ? See the other version of the code"
+
+msgid "Salin kode"
+msgstr "Copy code"
+
+msgid "Pelajari cara kerjanya"
+msgstr "Learn how this works"

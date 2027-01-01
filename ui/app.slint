@@ -7,6 +7,7 @@ import { CallCard, CallPage, CallList, CallTime } from "call.slint";
 import { DeviceSheet } from "devices.slint";
 import { GroupPage, ScreenSheet, LinkSheet } from "group_call.slint";
 import { MiniCall } from "mini.slint";
+import { TitleBar, Edges } from "titlebar.slint";
 import { LockScreen, FolderAsks, LockForm } from "lock.slint";
 import { ChatList, CommunityPanel, CommunitySheet } from "chat_list.slint";
 import { Conversation, StickerPeek } from "conversation.slint";
@@ -16,7 +17,7 @@ import { Forward } from "forward.slint";
 import { Viewer } from "viewer.slint";
 import { SettingsPage, ShortcutsPage } from "settings.slint";
 import { Rail } from "rail.slint";
-import { InfoPage, SharedPage, ContactPage, MembersPage } from "info.slint";
+import { InfoPage, SharedPage, ContactPage, MembersPage, VerifyPage } from "info.slint";
 import { RulesPage } from "rules.slint";
 import { StartPage, PickPage, PollPage, DigestPage } from "pages.slint";
 import { PeekHint, PeekPage } from "peek.slint";
@@ -147,6 +148,10 @@ export component AppWindow inherits Window {
     min-width: 380px;
     min-height: 420px;
     background: Theme.canvas;
+    no-frame: Bridge.own-frame;
+    // In full screen a video has the whole of it.
+    property <bool> barred: Bridge.own-frame && !Bridge.film-full;
+    property <length> bar: root.barred ? 32px : 0px;
     default-font-family: Bridge.fonts[Bridge.settings.font];
     default-font-size: 14px;
 
@@ -154,7 +159,7 @@ export component AppWindow inherits Window {
     property <bool> narrow: root.width < 720px || (root.width < root.height && root.width < 1100px);
     property <bool> chat-open: Bridge.current-id != "";
     // Something else lies over the chat, or takes its place.
-    property <bool> overlaid: Bridge.doubt != Doubt.none || Bridge.locked || !Bridge.lock-known || root.filmed || root.urged || Bridge.peek-pinned || (Bridge.info-open && !root.beside) || Bridge.shared-open || Bridge.pick-open || Bridge.viewing || Bridge.paper-open || Bridge.film-open || Bridge.forwarding || Bridge.settings-open || Bridge.start-open || Bridge.digest-open || Bridge.votes-open || Bridge.making-poll || Bridge.making-sticker || Bridge.placing || Bridge.camera-open || Bridge.making-community || Bridge.contact-open || Bridge.community-sheet || Bridge.members-open || Bridge.rules-open || Bridge.making-event || Bridge.asking > 0 || Bridge.folder-asks || Bridge.devices-open || Bridge.screens-open || Bridge.link-sheet > 0 || Bridge.linked-url != "" || Bridge.lock-form > 0 || Bridge.sticker-open;
+    property <bool> overlaid: Bridge.doubt != Doubt.none || Bridge.locked || !Bridge.lock-known || root.filmed || root.urged || Bridge.peek-pinned || (Bridge.info-open && !root.beside) || Bridge.shared-open || Bridge.pick-open || Bridge.viewing || Bridge.paper-open || Bridge.film-open || Bridge.forwarding || Bridge.settings-open || Bridge.start-open || Bridge.digest-open || Bridge.votes-open || Bridge.making-poll || Bridge.making-sticker || Bridge.placing || Bridge.camera-open || Bridge.making-community || Bridge.contact-open || Bridge.code-id != "" || Bridge.community-sheet || Bridge.members-open || Bridge.rules-open || Bridge.making-event || Bridge.asking > 0 || Bridge.folder-asks || Bridge.devices-open || Bridge.screens-open || Bridge.link-sheet > 0 || Bridge.linked-url != "" || Bridge.lock-form > 0 || Bridge.sticker-open;
     property <bool> confirm-revoke;
     property <bool> revoke-all;
     property <string> confirm-delete;
@@ -222,310 +227,318 @@ export component AppWindow inherits Window {
 
     public function copy(t: string) { clipboard.text = t; clipboard.select-all(); clipboard.copy(); }
 
-    keys := FocusScope {
-        visible: !Bridge.locked && Bridge.lock-known;
-        // Whatever is open on top, or being written, takes Escape first.
-        key-pressed(e) => {
-            // Only while nothing is being written.
-            if Bridge.playing-id >= 0 && (e.text == ">" || e.text == "<") { Bridge.step-speed(e.text == ">"); return accept; }
-            // A picture goes to the open chat, also when its text field does not have the keys.
-            if e.modifiers.control && !e.modifiers.alt && (e.text == "v" || e.text == "V") && root.chat-open
-                && !root.overlaid && !conversation.closed && !Bridge.recording && !Bridge.selecting && Bridge.paste() { return accept; }
-            if e.text == Key.Escape && Bridge.info-open { Bridge.close-info(); return accept; }
-            if e.text == Key.Escape && Bridge.selecting { Bridge.stop-select(); return accept; }
-            if e.text == Key.Escape && Bridge.finding { Bridge.close-find(); return accept; }
-            if e.text == Key.Escape && root.chat-open { Bridge.close-chat(); return accept; }
-            if e.text == Key.Escape && chats.searching { chats.clear-search(); return accept; }
-            if e.text == Key.Escape && Bridge.community-open { Bridge.close-community(); return accept; }
-            return reject;
-        }
-        capture-key-pressed(e) => {
-            Theme.heard += 1;
-            if e.modifiers.control && e.text == "," && Bridge.connection != Connection.logged-out { Bridge.open-settings(); return accept; }
-            if e.modifiers.control && (e.text == "l" || e.text == "L") && Bridge.has-lock { Bridge.lock(); return accept; }
-            // WhatsApp's own combinations, beside the shorter ones.
-            if e.modifiers.alt && !e.modifiers.shift && Bridge.connection != Connection.logged-out {
-                if !e.modifiers.control && (e.text == "s" || e.text == "S") { Bridge.open-settings(); return accept; }
-                if (!e.modifiers.control && (e.text == "k" || e.text == "K")) || (e.modifiers.control && e.text == "/") { root.search(); return accept; }
-                if e.modifiers.control && (e.text == "n" || e.text == "N") { Bridge.open-start(); return accept; }
-                if e.modifiers.control && (e.text == "p" || e.text == "P") { Bridge.open-settings(); Bridge.settings-page = 0; return accept; }
-                if e.modifiers.control && (e.text == "e" || e.text == "s" || e.text == "E" || e.text == "S") && root.chat-open && !Bridge.settings-open { root.panel(e.text == "s" || e.text == "S"); return accept; }
+    // Everything below the bar, if there is one.
+    body := Rectangle {
+        y: root.bar;
+        height: root.height - root.bar;
+        keys := FocusScope {
+            visible: !Bridge.locked && Bridge.lock-known;
+            // Whatever is open on top, or being written, takes Escape first.
+            key-pressed(e) => {
+                // Only while nothing is being written.
+                if Bridge.playing-id >= 0 && (e.text == ">" || e.text == "<") { Bridge.step-speed(e.text == ">"); return accept; }
+                // A picture goes to the open chat, also when its text field does not have the keys.
+                if e.modifiers.control && !e.modifiers.alt && (e.text == "v" || e.text == "V") && root.chat-open
+                    && !root.overlaid && !conversation.closed && !Bridge.recording && !Bridge.selecting && Bridge.paste() { return accept; }
+                if e.text == Key.Escape && Bridge.info-open { Bridge.close-info(); return accept; }
+                if e.text == Key.Escape && Bridge.selecting { Bridge.stop-select(); return accept; }
+                if e.text == Key.Escape && Bridge.finding { Bridge.close-find(); return accept; }
+                if e.text == Key.Escape && root.chat-open { Bridge.close-chat(); return accept; }
+                if e.text == Key.Escape && chats.searching { chats.clear-search(); return accept; }
+                if e.text == Key.Escape && Bridge.community-open { Bridge.close-community(); return accept; }
+                return reject;
             }
-            if e.modifiers.control && e.modifiers.alt && e.modifiers.shift && (e.text == "p" || e.text == "P") && root.chat-open && !Bridge.settings-open { Bridge.quick("pin"); return accept; }
-            if e.modifiers.control && e.text == "n" && Bridge.connection != Connection.logged-out { Bridge.open-start(); return accept; }
-            if e.modifiers.control && e.modifiers.shift && (e.text == "f" || e.text == "F") && root.chat-open { Bridge.open-find(); return accept; }
-            if e.modifiers.control && e.text == "f" { root.search(); return accept; }
-            if e.modifiers.control && !e.modifiers.alt && (e.text == "+" || e.text == "=") { Bridge.step-zoom(10); return accept; }
-            if e.modifiers.control && !e.modifiers.alt && e.text == "-" { Bridge.step-zoom(-10); return accept; }
-            if e.modifiers.control && !e.modifiers.alt && e.text == "0" { Bridge.step-zoom(0); return accept; }
-            if e.modifiers.control && !e.modifiers.alt && (e.text == "]" || e.text == "[") { Bridge.step-chat(e.text == "]" ? 1 : -1); return accept; }
-            if e.modifiers.control && !e.modifiers.alt && !e.modifiers.shift && (e.text == "e" || e.text == "s") && root.chat-open && !Bridge.settings-open {
-                root.panel(e.text == "s");
-                return accept;
+            capture-key-pressed(e) => {
+                Theme.heard += 1;
+                if e.modifiers.control && e.text == "," && Bridge.connection != Connection.logged-out { Bridge.open-settings(); return accept; }
+                if e.modifiers.control && (e.text == "l" || e.text == "L") && Bridge.has-lock { Bridge.lock(); return accept; }
+                // WhatsApp's own combinations, beside the shorter ones.
+                if e.modifiers.alt && !e.modifiers.shift && Bridge.connection != Connection.logged-out {
+                    if !e.modifiers.control && (e.text == "s" || e.text == "S") { Bridge.open-settings(); return accept; }
+                    if (!e.modifiers.control && (e.text == "k" || e.text == "K")) || (e.modifiers.control && e.text == "/") { root.search(); return accept; }
+                    if e.modifiers.control && (e.text == "n" || e.text == "N") { Bridge.open-start(); return accept; }
+                    if e.modifiers.control && (e.text == "p" || e.text == "P") { Bridge.open-settings(); Bridge.settings-page = 0; return accept; }
+                    if e.modifiers.control && (e.text == "e" || e.text == "s" || e.text == "E" || e.text == "S") && root.chat-open && !Bridge.settings-open { root.panel(e.text == "s" || e.text == "S"); return accept; }
+                }
+                if e.modifiers.control && e.modifiers.alt && e.modifiers.shift && (e.text == "p" || e.text == "P") && root.chat-open && !Bridge.settings-open { Bridge.quick("pin"); return accept; }
+                if e.modifiers.control && e.text == "n" && Bridge.connection != Connection.logged-out { Bridge.open-start(); return accept; }
+                if e.modifiers.control && e.modifiers.shift && (e.text == "f" || e.text == "F") && root.chat-open { Bridge.open-find(); return accept; }
+                if e.modifiers.control && e.text == "f" { root.search(); return accept; }
+                if e.modifiers.control && !e.modifiers.alt && (e.text == "+" || e.text == "=") { Bridge.step-zoom(10); return accept; }
+                if e.modifiers.control && !e.modifiers.alt && e.text == "-" { Bridge.step-zoom(-10); return accept; }
+                if e.modifiers.control && !e.modifiers.alt && e.text == "0" { Bridge.step-zoom(0); return accept; }
+                if e.modifiers.control && !e.modifiers.alt && (e.text == "]" || e.text == "[") { Bridge.step-chat(e.text == "]" ? 1 : -1); return accept; }
+                if e.modifiers.control && !e.modifiers.alt && !e.modifiers.shift && (e.text == "e" || e.text == "s") && root.chat-open && !Bridge.settings-open {
+                    root.panel(e.text == "s");
+                    return accept;
+                }
+                if e.modifiers.control && e.modifiers.shift && !e.modifiers.alt && Bridge.connection != Connection.logged-out && !Bridge.settings-open {
+                    if e.text == "n" || e.text == "N" { Bridge.open-pick(true); return accept; }
+                    if root.chat-open {
+                        if e.text == "u" || e.text == "U" { Bridge.quick("unread"); return accept; }
+                        if e.text == "a" || e.text == "A" { Bridge.quick("archive"); return accept; }
+                        if e.text == "m" || e.text == "M" { Bridge.quick("mute"); return accept; }
+                        if e.text == "p" || e.text == "P" { Bridge.quick("pin"); return accept; }
+                    }
+                }
+                if e.modifiers.control && (e.text == Key.Tab || e.text == Key.Backtab) {
+                    Bridge.step-chat(e.modifiers.shift ? -1 : 1);
+                    return accept;
+                }
+                return reject;
             }
-            if e.modifiers.control && e.modifiers.shift && !e.modifiers.alt && Bridge.connection != Connection.logged-out && !Bridge.settings-open {
-                if e.text == "n" || e.text == "N" { Bridge.open-pick(true); return accept; }
-                if root.chat-open {
-                    if e.text == "u" || e.text == "U" { Bridge.quick("unread"); return accept; }
-                    if e.text == "a" || e.text == "A" { Bridge.quick("archive"); return accept; }
-                    if e.text == "m" || e.text == "M" { Bridge.quick("mute"); return accept; }
-                    if e.text == "p" || e.text == "P" { Bridge.quick("pin"); return accept; }
+            if Bridge.connection == Connection.logged-out: Login { narrow: root.narrow; }
+            if Bridge.connection != Connection.logged-out && !(root.narrow && (root.chat-open || (Bridge.settings-open && Bridge.settings-page >= 0))): Rail { x: 0px; width: root.rail-width; }
+            chats := ChatList {
+                visible: Bridge.connection != Connection.logged-out && !(root.narrow && root.chat-open);
+                x: root.rail-width;
+                width: root.narrow ? root.width - root.rail-width : root.list-width;
+                ask-delete(id) => { root.confirm-delete = id; }
+            }
+            if Bridge.filter == 6 && chats.visible: StatusList { x: chats.x; width: chats.width; }
+            if Bridge.filter == 8 && chats.visible: CallList { x: chats.x; width: chats.width; }
+            if Bridge.community-open && Bridge.filter != 6 && chats.visible: CommunityPanel { x: chats.x; width: chats.width; ask-delete(id) => { root.confirm-delete = id; } }
+            conversation := Conversation {
+                visible: root.chat-open && Bridge.connection != Connection.logged-out;
+                x: root.narrow ? 0px : chats.x + chats.width + 1px;
+                width: root.width - self.x - (Bridge.info-open && root.beside ? root.side-width : 0px);
+                show-back: root.narrow;
+                covered: root.overlaid || Bridge.emoji-open || Bridge.attachments.length > 0;
+                ask-revoke(r) => { root.revoke-all = Bridge.rows[r].mine; Bridge.ask-revoke(r); root.confirm-revoke = true; }
+                copy-text(t) => { root.copy(t); }
+                ask-delete-selected => { root.confirm-selected = true; }
+            }
+            if Bridge.filter == 6 && !root.chat-open && !root.narrow && Bridge.connection != Connection.logged-out: StatusHome {
+                x: chats.x + chats.width;
+                width: root.width - self.x;
+            }
+            if Bridge.filter != 6 && !root.chat-open && !root.narrow && Bridge.connection != Connection.logged-out: VerticalLayout {
+                x: chats.x + chats.width;
+                width: root.width - self.x;
+                alignment: center;
+                spacing: 30px;
+                VerticalLayout {
+                    spacing: 14px;
+                    HorizontalLayout { alignment: center; Logo { width: 96px; height: 96px; } }
+                    Text { horizontal-alignment: center; text: @tr("Pilih chat untuk mulai"); color: Theme.muted; font-size: 15px; }
+                }
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 18px;
+                    Start { label: @tr("Chat baru"); icon: Glyphs.chat; chosen => { Bridge.open-start(); } }
+                    Start { label: @tr("Grup baru"); icon: Glyphs.group; chosen => { Bridge.open-pick(true); } }
+                    Start { label: @tr("Kontak baru"); icon: Glyphs.person; chosen => { Bridge.open-contact-form("", ""); } }
+                    Start { label: @tr("Status"); icon: "M 12 8.2 A 3.8 3.8 0 1 0 12 15.8 A 3.8 3.8 0 1 0 12 8.2 M 14.5 3.9 A 8.5 8.5 0 0 1 20.2 14 M 17.5 18.5 A 8.5 8.5 0 0 1 6.5 18.5 M 3.8 14 A 8.5 8.5 0 0 1 9.5 3.9"; chosen => { Bridge.set-filter(6); } }
                 }
             }
-            if e.modifiers.control && (e.text == Key.Tab || e.text == Key.Backtab) {
-                Bridge.step-chat(e.modifiers.shift ? -1 : 1);
-                return accept;
+            // Between the list and the chat. A double click takes it back to where it was at first.
+            divider := TouchArea {
+                function wide(w: int) { root.now = Bridge.settings; root.now.sidebar = w; Bridge.change-settings(root.now); }
+                enabled: chats.visible && !root.narrow;
+                visible: self.enabled;
+                // Stays where it was pressed, or the pointer would lose it.
+                x: chats.x + (root.dragging ? root.grabbed : chats.width) - 3px;
+                width: 7px;
+                mouse-cursor: ew-resize;
+                accessible-role: slider;
+                accessible-label: @tr("Lebar daftar chat");
+                accessible-value: round(root.list-width / 1px);
+                accessible-action-increment => { self.wide(round(root.list-width / 1px) + 20); }
+                accessible-action-decrement => { self.wide(round(root.list-width / 1px) - 20); }
+                pointer-event(e) => {
+                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { root.grabbed = chats.width; root.dragged = chats.width; root.dragging = true; }
+                    if e.kind == PointerEventKind.up && root.dragging { self.wide(round(root.list-width / 1px)); }
+                    if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel { root.dragging = false; }
+                }
+                moved => { if root.dragging { root.dragged = root.grabbed + self.mouse-x - self.pressed-x; } }
+                double-clicked => { self.wide(380); }
+                Rectangle {
+                    property <bool> active: divider.has-hover || root.dragging;
+                    x: chats.x + chats.width - divider.x - self.width / 2;
+                    width: self.active ? 3px : 1px;
+                    background: self.active ? Theme.accent : Theme.line;
+                }
             }
-            return reject;
-        }
-        if Bridge.connection == Connection.logged-out: Login { narrow: root.narrow; }
-        if Bridge.connection != Connection.logged-out && !(root.narrow && (root.chat-open || (Bridge.settings-open && Bridge.settings-page >= 0))): Rail { x: 0px; width: root.rail-width; }
-        chats := ChatList {
-            visible: Bridge.connection != Connection.logged-out && !(root.narrow && root.chat-open);
-            x: root.rail-width;
-            width: root.narrow ? root.width - root.rail-width : root.list-width;
-            ask-delete(id) => { root.confirm-delete = id; }
-        }
-        if Bridge.filter == 6 && chats.visible: StatusList { x: chats.x; width: chats.width; }
-        if Bridge.filter == 8 && chats.visible: CallList { x: chats.x; width: chats.width; }
-        if Bridge.community-open && Bridge.filter != 6 && chats.visible: CommunityPanel { x: chats.x; width: chats.width; ask-delete(id) => { root.confirm-delete = id; } }
-        conversation := Conversation {
-            visible: root.chat-open && Bridge.connection != Connection.logged-out;
-            x: root.narrow ? 0px : chats.x + chats.width + 1px;
-            width: root.width - self.x - (Bridge.info-open && root.beside ? root.side-width : 0px);
-            show-back: root.narrow;
-            covered: root.overlaid || Bridge.emoji-open || Bridge.attachments.length > 0;
-            ask-revoke(r) => { root.revoke-all = Bridge.rows[r].mine; Bridge.ask-revoke(r); root.confirm-revoke = true; }
-            copy-text(t) => { root.copy(t); }
-            ask-delete-selected => { root.confirm-selected = true; }
-        }
-        if Bridge.filter == 6 && !root.chat-open && !root.narrow && Bridge.connection != Connection.logged-out: StatusHome {
-            x: chats.x + chats.width;
-            width: root.width - self.x;
-        }
-        if Bridge.filter != 6 && !root.chat-open && !root.narrow && Bridge.connection != Connection.logged-out: VerticalLayout {
-            x: chats.x + chats.width;
-            width: root.width - self.x;
-            alignment: center;
-            spacing: 30px;
-            VerticalLayout {
-                spacing: 14px;
-                HorizontalLayout { alignment: center; Logo { width: 96px; height: 96px; } }
-                Text { horizontal-alignment: center; text: @tr("Pilih chat untuk mulai"); color: Theme.muted; font-size: 15px; }
+            if Bridge.info-open: Rectangle { x: root.width - root.side-width - 1px; width: 1px; background: Theme.line; }
+            if Bridge.info-open: InfoPage {
+                x: root.width - root.side-width;
+                width: root.side-width;
+                ask-clear(id) => { root.confirm-clear = id; }
+                ask-delete(id) => { root.confirm-delete = id; }
+                ask-leave => { root.confirm-leave = true; }
+                copy-text(t) => { root.copy(t); }
             }
-            HorizontalLayout {
-                alignment: center;
-                spacing: 18px;
-                Start { label: @tr("Chat baru"); icon: Glyphs.chat; chosen => { Bridge.open-start(); } }
-                Start { label: @tr("Grup baru"); icon: Glyphs.group; chosen => { Bridge.open-pick(true); } }
-                Start { label: @tr("Kontak baru"); icon: Glyphs.person; chosen => { Bridge.open-contact-form("", ""); } }
-                Start { label: @tr("Status"); icon: "M 12 8.2 A 3.8 3.8 0 1 0 12 15.8 A 3.8 3.8 0 1 0 12 8.2 M 14.5 3.9 A 8.5 8.5 0 0 1 20.2 14 M 17.5 18.5 A 8.5 8.5 0 0 1 6.5 18.5 M 3.8 14 A 8.5 8.5 0 0 1 9.5 3.9"; chosen => { Bridge.set-filter(6); } }
+            if Bridge.settings-open: SettingsPage {
+                list-width: root.list-width;
+                narrow: root.narrow;
+                x: root.narrow && Bridge.settings-page >= 0 ? 0px : root.rail-width;
+                width: root.width - self.x;
+                ask-log-out => { root.confirm-log-out = true; }
+                copy-text(t) => { root.copy(t); }
             }
-        }
-        // Between the list and the chat. A double click takes it back to where it was at first.
-        divider := TouchArea {
-            function wide(w: int) { root.now = Bridge.settings; root.now.sidebar = w; Bridge.change-settings(root.now); }
-            enabled: chats.visible && !root.narrow;
-            visible: self.enabled;
-            // Stays where it was pressed, or the pointer would lose it.
-            x: chats.x + (root.dragging ? root.grabbed : chats.width) - 3px;
-            width: 7px;
-            mouse-cursor: ew-resize;
-            accessible-role: slider;
-            accessible-label: @tr("Lebar daftar chat");
-            accessible-value: round(root.list-width / 1px);
-            accessible-action-increment => { self.wide(round(root.list-width / 1px) + 20); }
-            accessible-action-decrement => { self.wide(round(root.list-width / 1px) - 20); }
-            pointer-event(e) => {
-                if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { root.grabbed = chats.width; root.dragged = chats.width; root.dragging = true; }
-                if e.kind == PointerEventKind.up && root.dragging { self.wide(round(root.list-width / 1px)); }
-                if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel { root.dragging = false; }
-            }
-            moved => { if root.dragging { root.dragged = root.grabbed + self.mouse-x - self.pressed-x; } }
-            double-clicked => { self.wide(380); }
-            Rectangle {
-                property <bool> active: divider.has-hover || root.dragging;
-                x: chats.x + chats.width - divider.x - self.width / 2;
-                width: self.active ? 3px : 1px;
-                background: self.active ? Theme.accent : Theme.line;
-            }
-        }
-        if Bridge.info-open: Rectangle { x: root.width - root.side-width - 1px; width: 1px; background: Theme.line; }
-        if Bridge.info-open: InfoPage {
-            x: root.width - root.side-width;
-            width: root.side-width;
-            ask-clear(id) => { root.confirm-clear = id; }
-            ask-delete(id) => { root.confirm-delete = id; }
-            ask-leave => { root.confirm-leave = true; }
-            copy-text(t) => { root.copy(t); }
-        }
-        if Bridge.settings-open: SettingsPage {
-            list-width: root.list-width;
-            narrow: root.narrow;
-            x: root.narrow && Bridge.settings-page >= 0 ? 0px : root.rail-width;
-            width: root.width - self.x;
-            ask-log-out => { root.confirm-log-out = true; }
-            copy-text(t) => { root.copy(t); }
-        }
-        if Bridge.shortcuts-open: ShortcutsPage { }
-        if Bridge.sticker-open: StickerPeek { }
-        if Bridge.forwarding: Forward { }
-        if Bridge.members-open: MembersPage { }
-        if Bridge.rules-open: RulesPage { }
-        if Bridge.shared-open: SharedPage { }
-        if Bridge.pick-open && !root.filmed: PickPage { }
-        if Bridge.contact-open: ContactPage { }
-        if Bridge.making-poll: PollPage { }
-        if Bridge.votes-open: VotesPage { }
-        if Bridge.making-sticker: MakerPage { }
-        if Bridge.placing: PlacePage { }
-        if Bridge.making-event: EventPage { }
-        if Bridge.community-sheet: CommunitySheet { from: conversation.x; }
-        if Bridge.camera-open: CameraPage { }
+            if Bridge.shortcuts-open: ShortcutsPage { }
+            if Bridge.sticker-open: StickerPeek { }
+            if Bridge.forwarding: Forward { }
+            if Bridge.members-open: MembersPage { }
+            if Bridge.rules-open: RulesPage { }
+            if Bridge.shared-open: SharedPage { }
+            if Bridge.pick-open && !root.filmed: PickPage { }
+            if Bridge.contact-open: ContactPage { }
+            if Bridge.code-id != "": VerifyPage { copy-text(t) => { root.copy(t); } }
+            if Bridge.making-poll: PollPage { }
+            if Bridge.votes-open: VotesPage { }
+            if Bridge.making-sticker: MakerPage { }
+            if Bridge.placing: PlacePage { }
+            if Bridge.making-event: EventPage { }
+            if Bridge.community-sheet: CommunitySheet { from: conversation.x; }
+            if Bridge.camera-open: CameraPage { }
 
-        if Bridge.making-community: NewCommunityPage { }
-        if Bridge.start-open: StartPage { }
-        if Bridge.peek-open && !Bridge.peek-pinned && !root.narrow && chats.visible: PeekHint {
-            x: chats.x + chats.width + 10px;
-            y: clamp(Bridge.peek-y, 10px, root.height - self.height - 10px);
-            width: min(360px, root.width - self.x - 12px);
-            most: min(330px, root.height - 20px);
-        }
-        if Bridge.peek-open && Bridge.peek-pinned: PeekPage {
-            card-width: min(430px, root.width - 24px);
-            card-height: min(560px, root.height - 24px);
-            card-x: root.narrow ? (root.width - self.card-width) / 2 : min(chats.x + chats.width - 40px, root.width - self.card-width - 12px);
-            card-y: clamp(Bridge.peek-y - 20px, 12px, root.height - self.card-height - 12px);
-        }
-        // Above the pages: it can be opened from them.
-        if Bridge.paper-open: PaperPage { }
-        if Bridge.film-open: FilmPage { }
-        if Bridge.viewing: Viewer { ask-delete => { root.revoke-all = Bridge.viewer-mine; root.confirm-revoke = true; } }
-        if Bridge.story-writing: StatusWriter { }
-        if Bridge.story-files > 0: StatusFiles { }
-        if Bridge.story-open: StatusViewer { }
-        if Bridge.dropping: Rectangle {
-            background: Theme.canvas.with-alpha(0.9);
-            Text { text: Bridge.current-id == "" ? @tr("Lepas, lalu pilih chatnya") : @tr("Lepas untuk dikirim ke ") + Bridge.current-name; color: Theme.ink; font-size: 18px; font-weight: 600; }
-        }
-        if Bridge.digest-open: DigestPage { copy-text(t) => { root.copy(t); } }
-        if Bridge.folder-asks: FolderAsks { }
-        if Bridge.lock-form > 0: LockForm { }
-        if Bridge.link-sheet > 0: LinkSheet { copy-text(t) => { root.copy(t); } }
-        if root.filmed && !Bridge.call.group: CallPage { }
-        if root.filmed && Bridge.call.group: GroupPage { copy-text(t) => { root.copy(t); } }
-        if Bridge.calling && !root.filmed: CallCard { y: 12px; width: min(460px, root.width - 32px); }
-        // Others are added to the call from its page.
-        if Bridge.pick-open && root.filmed: PickPage { }
-        if Bridge.devices-open && Bridge.calling: DeviceSheet { }
-        if Bridge.screens-open && Bridge.calling: ScreenSheet { }
-        if root.urged: UpdatePage { left => { if root.chat-open { root.focus-composer(); } else { root.focus-window(); } } }
-        // Above a call: it can ask for the camera.
-        if Bridge.asking > 0: AskPage { }
-        if Bridge.error != "": Rectangle {
-            y: Bridge.calling ? 96px : 12px;
-            width: min(480px, root.width - 32px);
-            height: message.preferred-height + 24px;
-            border-radius: 12px;
-            background: Theme.ink;
-            accessible-role: text;
-            accessible-label: Bridge.error;
-            // It goes by itself, but not before it was seen, nor while the pointer is on it.
-            property <string> said: Bridge.error;
-            changed said => { going.restart(); }
-            going := Timer {
-                interval: max(5s, Bridge.error.character-count * 70ms);
-                running: Bridge.in-front && !over.has-hover;
-                triggered => { Bridge.dismiss-error(); }
+            if Bridge.making-community: NewCommunityPage { }
+            if Bridge.start-open: StartPage { }
+            if Bridge.peek-open && !Bridge.peek-pinned && !root.narrow && chats.visible: PeekHint {
+                x: chats.x + chats.width + 10px;
+                y: clamp(Bridge.peek-y, 10px, body.height - self.height - 10px);
+                width: min(360px, root.width - self.x - 12px);
+                most: min(330px, body.height - 20px);
             }
-            over := TouchArea { }
-            message := Text { x: 16px; width: parent.width - 64px; text: Bridge.error; color: Theme.panel; wrap: word-wrap; }
-            IconButton { x: parent.width - 42px; label: @tr("Tutup"); tint: Theme.panel; icon: "M 6 6 L 18 18 M 18 6 L 6 18"; clicked => { Bridge.dismiss-error(); } }
+            if Bridge.peek-open && Bridge.peek-pinned: PeekPage {
+                card-width: min(430px, root.width - 24px);
+                card-height: min(560px, body.height - 24px);
+                card-x: root.narrow ? (root.width - self.card-width) / 2 : min(chats.x + chats.width - 40px, root.width - self.card-width - 12px);
+                card-y: clamp(Bridge.peek-y - 20px, 12px, body.height - self.card-height - 12px);
+            }
+            // Above the pages: it can be opened from them.
+            if Bridge.paper-open: PaperPage { }
+            if Bridge.film-open: FilmPage { }
+            if Bridge.viewing: Viewer { ask-delete => { root.revoke-all = Bridge.viewer-mine; root.confirm-revoke = true; } }
+            if Bridge.story-writing: StatusWriter { }
+            if Bridge.story-files > 0: StatusFiles { }
+            if Bridge.story-open: StatusViewer { }
+            if Bridge.dropping: Rectangle {
+                background: Theme.canvas.with-alpha(0.9);
+                Text { text: Bridge.current-id == "" ? @tr("Lepas, lalu pilih chatnya") : @tr("Lepas untuk dikirim ke ") + Bridge.current-name; color: Theme.ink; font-size: 18px; font-weight: 600; }
+            }
+            if Bridge.digest-open: DigestPage { copy-text(t) => { root.copy(t); } }
+            if Bridge.folder-asks: FolderAsks { }
+            if Bridge.lock-form > 0: LockForm { }
+            if Bridge.link-sheet > 0: LinkSheet { copy-text(t) => { root.copy(t); } }
+            if root.filmed && !Bridge.call.group: CallPage { }
+            if root.filmed && Bridge.call.group: GroupPage { copy-text(t) => { root.copy(t); } }
+            if Bridge.calling && !root.filmed && !Bridge.call-popped: CallCard { y: 12px; width: min(520px, root.width - 32px); }
+            // Others are added to the call from its page.
+            if Bridge.pick-open && root.filmed: PickPage { }
+            if Bridge.devices-open && Bridge.calling: DeviceSheet { }
+            if Bridge.screens-open && Bridge.calling: ScreenSheet { }
+            if root.urged: UpdatePage { left => { if root.chat-open { root.focus-composer(); } else { root.focus-window(); } } }
+            // Above a call: it can ask for the camera.
+            if Bridge.asking > 0: AskPage { }
+            if Bridge.error != "": Rectangle {
+                y: Bridge.calling ? 96px : 12px;
+                width: min(480px, root.width - 32px);
+                height: message.preferred-height + 24px;
+                border-radius: 12px;
+                background: Theme.ink;
+                accessible-role: text;
+                accessible-label: Bridge.error;
+                // It goes by itself, but not before it was seen, nor while the pointer is on it.
+                property <string> said: Bridge.error;
+                changed said => { going.restart(); }
+                going := Timer {
+                    interval: max(5s, Bridge.error.character-count * 70ms);
+                    running: Bridge.in-front && !over.has-hover;
+                    triggered => { Bridge.dismiss-error(); }
+                }
+                over := TouchArea { }
+                message := Text { x: 16px; width: parent.width - 64px; text: Bridge.error; color: Theme.panel; wrap: word-wrap; }
+                IconButton { x: parent.width - 42px; label: @tr("Tutup"); tint: Theme.panel; icon: "M 6 6 L 18 18 M 18 6 L 6 18"; clicked => { Bridge.dismiss-error(); } }
+            }
+            if Bridge.linked-url != "": Confirm {
+                title: Bridge.linked-video ? @tr("Gabung ke panggilan video ini?") : @tr("Gabung ke panggilan suara ini?");
+                body: Bridge.linked-words;
+                calm: true;
+                more: Bridge.linked-video ? @tr("Tanpa kamera") : "";
+                action: Bridge.linked-video ? @tr("Dengan kamera") : @tr("Gabung");
+                chose-more => { Bridge.join-link(Bridge.linked-url, false); }
+                cancelled => { Bridge.linked-url = ""; }
+                confirmed => { Bridge.join-link(Bridge.linked-url, Bridge.linked-video); }
+            }
+            if root.confirm-revoke: Confirm {
+                title: @tr("Hapus pesan ini?");
+                body: root.revoke-all ? @tr("Hapus untuk saya: hilang dari semua perangkatmu. Hapus untuk semua: hilang juga dari HP penerima.") : @tr("Pesan hilang dari semua perangkatmu, tapi masih ada di HP orang lain.");
+                more: @tr("Hapus untuk saya");
+                action: root.revoke-all ? @tr("Untuk semua") : "";
+                chose-more => { root.confirm-revoke = false; Bridge.delete-for-me(); }
+                cancelled => { root.confirm-revoke = false; }
+                confirmed => { root.confirm-revoke = false; Bridge.revoke(); }
+            }
+            if root.confirm-selected: Confirm {
+                title: Bridge.selected-count == 1 ? @tr("Hapus pesan ini?") : @tr("Hapus ") + Bridge.selected-count + @tr(" pesan?");
+                body: @tr("Pesan hilang dari semua perangkatmu, tapi masih ada di HP orang lain.");
+                action: @tr("Hapus untuk saya");
+                cancelled => { root.confirm-selected = false; }
+                confirmed => { root.confirm-selected = false; Bridge.delete-selected(); }
+            }
+            if root.confirm-delete != "": Confirm {
+                title: @tr("Hapus chat ini?");
+                body: @tr("Semua pesannya dihapus dari PC ini dan dari HP kamu. Ini tidak bisa dibatalkan.");
+                action: @tr("Hapus chat");
+                cancelled => { root.confirm-delete = ""; }
+                confirmed => { Bridge.chat-action(root.confirm-delete, "delete"); root.confirm-delete = ""; }
+            }
+            if root.confirm-clear != "": Confirm {
+                title: @tr("Bersihkan chat ini?");
+                body: @tr("Semua pesannya, juga yang berbintang, dihapus dari PC ini dan dari HP kamu. Chatnya tetap ada di daftar.");
+                action: @tr("Bersihkan chat");
+                cancelled => { root.confirm-clear = ""; }
+                confirmed => { Bridge.chat-action(root.confirm-clear, "clear"); root.confirm-clear = ""; }
+            }
+            if root.confirm-leave: Confirm {
+                title: Bridge.read-only ? @tr("Berhenti mengikuti saluran ini?") : @tr("Keluar dari grup ini?");
+                body: Bridge.read-only ? @tr("Isinya dihapus dari PC ini.") : @tr("Kamu tidak menerima pesannya lagi. Untuk masuk lagi, kamu perlu diundang.");
+                action: Bridge.read-only ? @tr("Berhenti") : @tr("Keluar");
+                cancelled => { root.confirm-leave = false; }
+                confirmed => { root.confirm-leave = false; Bridge.leave-group(); }
+            }
+            if Bridge.doubt != Doubt.none: Confirm {
+                property <Doubt> what: Bridge.doubt;
+                // Only something unfinished of our own.
+                property <bool> unsent: self.what == Doubt.files || self.what == Doubt.recording || self.what == Doubt.poll || self.what == Doubt.event || self.what == Doubt.status-text || self.what == Doubt.status-files;
+                title: self.what == Doubt.files ? (Bridge.attachments.length == 1 ? @tr("Buang file ini?") : @tr("Buang {} file ini?", Bridge.attachments.length))
+                    : self.what == Doubt.recording ? @tr("Buang rekaman ini?")
+                    : self.what == Doubt.poll ? @tr("Buang polling ini?")
+                    : self.what == Doubt.event ? @tr("Buang acara ini?")
+                    : self.what == Doubt.status-text || self.what == Doubt.status-files ? @tr("Buang status ini?")
+                    : self.what == Doubt.own-status ? @tr("Hapus status ini?")
+                    : self.what == Doubt.member ? @tr("Keluarkan {} dari grup ini?", Bridge.doubt-name)
+                    : self.what == Doubt.group-photo ? @tr("Hapus foto grup ini?")
+                    : self.what == Doubt.own-photo ? @tr("Hapus foto profilmu?")
+                    : @tr("Blokir {}?", Bridge.doubt-name);
+                body: self.what == Doubt.files || self.what == Doubt.status-files ? @tr("Belum ada yang terkirim. Kalau dibuang, kamu perlu memilihnya lagi.")
+                    : self.what == Doubt.recording ? @tr("Rekamannya belum terkirim dan tidak bisa dikembalikan.")
+                    : self.unsent ? @tr("Belum terkirim. Yang sudah kamu tulis akan hilang.")
+                    : self.what == Doubt.own-status ? @tr("Statusnya hilang untuk semua orang. Ini tidak bisa dibatalkan.")
+                    : self.what == Doubt.member ? @tr("Untuk masuk lagi, orang ini perlu diundang.")
+                    : self.what == Doubt.group-photo ? @tr("Fotonya hilang untuk semua anggota.")
+                    : self.what == Doubt.own-photo ? @tr("Fotonya hilang juga dari WhatsApp di HP kamu.")
+                    : @tr("Orang ini tidak bisa lagi mengirim pesan atau meneleponmu. Blokirnya bisa kamu buka kapan saja.");
+                keep: self.unsent ? @tr("Kembali") : @tr("Batal");
+                action: self.unsent ? @tr("Buang") : self.what == Doubt.member ? @tr("Keluarkan") : self.what == Doubt.block ? @tr("Blokir") : @tr("Hapus");
+                cancelled => { root.keep(); }
+                confirmed => { root.lose(self.what); }
+            }
         }
-        if Bridge.linked-url != "": Confirm {
-            title: Bridge.linked-video ? @tr("Gabung ke panggilan video ini?") : @tr("Gabung ke panggilan suara ini?");
-            body: Bridge.linked-words;
-            calm: true;
-            more: Bridge.linked-video ? @tr("Tanpa kamera") : "";
-            action: Bridge.linked-video ? @tr("Dengan kamera") : @tr("Gabung");
-            chose-more => { Bridge.join-link(Bridge.linked-url, false); }
-            cancelled => { Bridge.linked-url = ""; }
-            confirmed => { Bridge.join-link(Bridge.linked-url, Bridge.linked-video); }
+        if Bridge.locked || !Bridge.lock-known: LockScreen { ask-log-out => { root.confirm-log-out = true; } }
+        if !Bridge.ready && Bridge.connection != Connection.logged-out: Loading { }
+        if root.confirm-log-out: Confirm {
+            title: @tr("Keluar dari Walrust?");
+            body: @tr("Perangkat ini dilepas dari WhatsApp, dan semua chat akun ini di PC ini dihapus. Chat di HP tetap ada, tapi kamu harus memindai kode QR lagi.");
+            promise: @tr("Aku mengerti, chat di PC ini dihapus.");
+            action: @tr("Keluar dan hapus");
+            cancelled => { root.confirm-log-out = false; }
+            confirmed => { root.confirm-log-out = false; Bridge.close-settings(); Bridge.log-out(); }
         }
-        if root.confirm-revoke: Confirm {
-            title: @tr("Hapus pesan ini?");
-            body: root.revoke-all ? @tr("Hapus untuk saya: hilang dari semua perangkatmu. Hapus untuk semua: hilang juga dari HP penerima.") : @tr("Pesan hilang dari semua perangkatmu, tapi masih ada di HP orang lain.");
-            more: @tr("Hapus untuk saya");
-            action: root.revoke-all ? @tr("Untuk semua") : "";
-            chose-more => { root.confirm-revoke = false; Bridge.delete-for-me(); }
-            cancelled => { root.confirm-revoke = false; }
-            confirmed => { root.confirm-revoke = false; Bridge.revoke(); }
-        }
-        if root.confirm-selected: Confirm {
-            title: Bridge.selected-count == 1 ? @tr("Hapus pesan ini?") : @tr("Hapus ") + Bridge.selected-count + @tr(" pesan?");
-            body: @tr("Pesan hilang dari semua perangkatmu, tapi masih ada di HP orang lain.");
-            action: @tr("Hapus untuk saya");
-            cancelled => { root.confirm-selected = false; }
-            confirmed => { root.confirm-selected = false; Bridge.delete-selected(); }
-        }
-        if root.confirm-delete != "": Confirm {
-            title: @tr("Hapus chat ini?");
-            body: @tr("Semua pesannya dihapus dari PC ini dan dari HP kamu. Ini tidak bisa dibatalkan.");
-            action: @tr("Hapus chat");
-            cancelled => { root.confirm-delete = ""; }
-            confirmed => { Bridge.chat-action(root.confirm-delete, "delete"); root.confirm-delete = ""; }
-        }
-        if root.confirm-clear != "": Confirm {
-            title: @tr("Bersihkan chat ini?");
-            body: @tr("Semua pesannya, juga yang berbintang, dihapus dari PC ini dan dari HP kamu. Chatnya tetap ada di daftar.");
-            action: @tr("Bersihkan chat");
-            cancelled => { root.confirm-clear = ""; }
-            confirmed => { Bridge.chat-action(root.confirm-clear, "clear"); root.confirm-clear = ""; }
-        }
-        if root.confirm-leave: Confirm {
-            title: Bridge.read-only ? @tr("Berhenti mengikuti saluran ini?") : @tr("Keluar dari grup ini?");
-            body: Bridge.read-only ? @tr("Isinya dihapus dari PC ini.") : @tr("Kamu tidak menerima pesannya lagi. Untuk masuk lagi, kamu perlu diundang.");
-            action: Bridge.read-only ? @tr("Berhenti") : @tr("Keluar");
-            cancelled => { root.confirm-leave = false; }
-            confirmed => { root.confirm-leave = false; Bridge.leave-group(); }
-        }
-        if Bridge.doubt != Doubt.none: Confirm {
-            property <Doubt> what: Bridge.doubt;
-            // Only something unfinished of our own.
-            property <bool> unsent: self.what == Doubt.files || self.what == Doubt.recording || self.what == Doubt.poll || self.what == Doubt.event || self.what == Doubt.status-text || self.what == Doubt.status-files;
-            title: self.what == Doubt.files ? (Bridge.attachments.length == 1 ? @tr("Buang file ini?") : @tr("Buang {} file ini?", Bridge.attachments.length))
-                : self.what == Doubt.recording ? @tr("Buang rekaman ini?")
-                : self.what == Doubt.poll ? @tr("Buang polling ini?")
-                : self.what == Doubt.event ? @tr("Buang acara ini?")
-                : self.what == Doubt.status-text || self.what == Doubt.status-files ? @tr("Buang status ini?")
-                : self.what == Doubt.own-status ? @tr("Hapus status ini?")
-                : self.what == Doubt.member ? @tr("Keluarkan {} dari grup ini?", Bridge.doubt-name)
-                : self.what == Doubt.group-photo ? @tr("Hapus foto grup ini?")
-                : self.what == Doubt.own-photo ? @tr("Hapus foto profilmu?")
-                : @tr("Blokir {}?", Bridge.doubt-name);
-            body: self.what == Doubt.files || self.what == Doubt.status-files ? @tr("Belum ada yang terkirim. Kalau dibuang, kamu perlu memilihnya lagi.")
-                : self.what == Doubt.recording ? @tr("Rekamannya belum terkirim dan tidak bisa dikembalikan.")
-                : self.unsent ? @tr("Belum terkirim. Yang sudah kamu tulis akan hilang.")
-                : self.what == Doubt.own-status ? @tr("Statusnya hilang untuk semua orang. Ini tidak bisa dibatalkan.")
-                : self.what == Doubt.member ? @tr("Untuk masuk lagi, orang ini perlu diundang.")
-                : self.what == Doubt.group-photo ? @tr("Fotonya hilang untuk semua anggota.")
-                : self.what == Doubt.own-photo ? @tr("Fotonya hilang juga dari WhatsApp di HP kamu.")
-                : @tr("Orang ini tidak bisa lagi mengirim pesan atau meneleponmu. Blokirnya bisa kamu buka kapan saja.");
-            keep: self.unsent ? @tr("Kembali") : @tr("Batal");
-            action: self.unsent ? @tr("Buang") : self.what == Doubt.member ? @tr("Keluarkan") : self.what == Doubt.block ? @tr("Blokir") : @tr("Hapus");
-            cancelled => { root.keep(); }
-            confirmed => { root.lose(self.what); }
-        }
+        if Bridge.moving: Moving { }
     }
-    if Bridge.locked || !Bridge.lock-known: LockScreen { ask-log-out => { root.confirm-log-out = true; } }
-    if !Bridge.ready && Bridge.connection != Connection.logged-out: Loading { }
-    if root.confirm-log-out: Confirm {
-        title: @tr("Keluar dari Walrust?");
-        body: @tr("Perangkat ini dilepas dari WhatsApp, dan semua chat akun ini di PC ini dihapus. Chat di HP tetap ada, tapi kamu harus memindai kode QR lagi.");
-        promise: @tr("Aku mengerti, chat di PC ini dihapus.");
-        action: @tr("Keluar dan hapus");
-        cancelled => { root.confirm-log-out = false; }
-        confirmed => { root.confirm-log-out = false; Bridge.close-settings(); Bridge.log-out(); }
-    }
-    if Bridge.moving: Moving { }
+    if root.barred: TitleBar { y: 0px; }
+    if root.barred && !Bridge.window-large: Edges { }
 }

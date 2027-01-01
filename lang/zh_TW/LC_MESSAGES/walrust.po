@@ -2089,9 +2089,6 @@ msgstr "儲存並傳送"
 msgid "Simpan info"
 msgstr "儲存「關於」"
 
-msgid "Simpan juga ke buku telepon HP"
-msgstr "一併儲存至手機通訊錄"
-
 msgid "Simpan ke Unduhan"
 msgstr "儲存至「下載」"
 
@@ -3531,3 +3528,48 @@ msgstr "移除選項 {}"
 
 msgid "+ Tambah pilihan"
 msgstr "+ 新增選項"
+
+msgid "Nama depan"
+msgstr "名字"
+
+msgid "Nama belakang"
+msgstr "姓氏"
+
+msgid "Sinkronkan nomor ke HP"
+msgstr "將號碼同步到手機"
+
+msgid "Minimalkan"
+msgstr "最小化"
+
+msgid "Maksimalkan"
+msgstr "最大化"
+
+msgid "Pulihkan ukuran"
+msgstr "還原大小"
+
+msgid "Verifikasi enkripsi"
+msgstr "驗證加密"
+
+msgid "Klik untuk verifikasi"
+msgstr "點擊以驗證"
+
+msgid "Mengambil kode…"
+msgstr "正在取得代碼…"
+
+msgid "Kodenya belum bisa diambil. Cek koneksimu, lalu coba lagi."
+msgstr "暫時無法取得代碼。請檢查連線後再試一次。"
+
+msgid "Bandingkan angka ini dengan yang ada di HP orang tersebut. Kalau sama, tidak ada pihak lain di antara kalian."
+msgstr "將這些數字與對方手機上的數字比對。如果相同，代表你們之間沒有其他人。"
+
+msgid "Kembali ke kode pertama"
+msgstr "回到第一組代碼"
+
+msgid "Angkanya beda? Lihat kode versi lain"
+msgstr "數字不同？查看另一版本的代碼"
+
+msgid "Salin kode"
+msgstr "複製代碼"
+
+msgid "Pelajari cara kerjanya"
+msgstr "瞭解運作方式"

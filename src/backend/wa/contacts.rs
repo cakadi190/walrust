@@ -1,5 +1,6 @@
 //! Sending contacts, and messages that WhatsApp accepted before they were stored here.
 use super::*;
+use whatsapp_rust::SecurityCodeVersion;
 use whatsapp_rust::waproto::protobuf::MessageField;
 
 /// A contact as phones write it into messages.
@@ -57,8 +58,15 @@ impl Engine<'_> {
     }
 
     /// `who` is an id, or a phone number as people write it.
-    pub(super) fn save_contact(&mut self, who: &str, name: String, on_phone: bool) -> Result<()> {
-        let name = name.trim().to_string();
+    pub(super) fn save_contact(
+        &mut self,
+        who: &str,
+        first: &str,
+        last: &str,
+        on_phone: bool,
+    ) -> Result<()> {
+        let first = first.trim().to_string();
+        let name = format!("{first} {}", last.trim()).trim().to_string();
         let id = match who.contains('@') {
             true => self.store.canonical(who)?,
             false => match full_number(who, &self.own_number()) {
@@ -84,7 +92,8 @@ impl Engine<'_> {
             return Ok(());
         }
         self.ask(move |client| async move {
-            let first = name.split_whitespace().next().map(str::to_string);
+            // With only a last name there is no first one to tell.
+            let first = Some(first).filter(|f| !f.is_empty());
             let actions = client.chat_actions();
             let saved = actions.save_contact(&jid, Some(name.clone()), first, on_phone);
             Some(match saved.await {
@@ -108,6 +117,24 @@ impl Engine<'_> {
             })
         });
         Ok(())
+    }
+
+    /// Asks for the numbers to compare. WhatsApp's library computes them from the keys of
+    /// every device of both; nothing is marked as verified.
+    pub(super) fn security_code(&mut self, id: String) {
+        let jid = id.parse::<Jid>().ok().filter(|_| self.connected_or_error());
+        let Some(jid) = jid else {
+            let codes = Default::default();
+            return (self.updates)(UiUpdate::SecurityCode { id, codes });
+        };
+        self.ask(move |client| async move {
+            let signal = client.signal();
+            // By phone number first, then by the id that hides it.
+            let by_number = signal.security_code(&jid, SecurityCodeVersion::V3).await;
+            let by_id = signal.security_code(&jid, SecurityCodeVersion::V4).await;
+            let codes = [by_number, by_id].map(Result::unwrap_or_default);
+            Some(From::SecurityCode(id, codes))
+        });
     }
 
     /// WhatsApp says which of its bots an account gets, if any.

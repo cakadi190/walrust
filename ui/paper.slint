@@ -9,7 +9,13 @@ export component PaperPage inherits Rectangle {
     property <length> sheet: max(120px, min(900px, list.visible-width - 32px) * root.zoom);
     property <int> count: Bridge.paper-pages.length;
     property <int> at: root.count == 0 ? 0 : clamp(floor((-list.content-y + list.visible-height / 2) / max(1px, list.content-height) * root.count) + 1, 1, root.count);
-    function scale(by: float) { root.zoom = clamp(root.zoom * by, 0.5, 3); }
+    function scale(by: float) {
+        // What is in the middle of the window stays there.
+        let before = root.sheet;
+        root.zoom = clamp(root.zoom * by, 0.5, 3);
+        list.content-y = min(0px, (list.content-y - list.visible-height / 2) * (root.sheet / before) + list.visible-height / 2);
+        list.content-x = min(0px, (list.visible-width - max(list.visible-width, root.sheet + 32px)) / 2);
+    }
     function move(by: length) { list.content-y = clamp(list.content-y - by, min(0px, list.visible-height - list.content-height), 0px); }
     background: Theme.canvas;
     accessible-role: groupbox;
@@ -63,6 +69,14 @@ export component PaperPage inherits Rectangle {
                     for shape[i] in Bridge.paper-pages: Rectangle {
                         width: list.content-width;
                         height: root.sheet * shape + 14px;
+                        // With Ctrl the wheel enlarges; without it the pages move as ever.
+                        TouchArea {
+                            scroll-event(e) => {
+                                if !e.modifiers.control || e.delta-y == 0px { return reject; }
+                                root.scale(e.delta-y > 0px ? 1.15 : 1 / 1.15);
+                                return accept;
+                            }
+                        }
                         Rectangle {
                             y: 14px;
                             width: root.sheet;

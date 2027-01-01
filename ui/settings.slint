@@ -1,3 +1,4 @@
+import { Blocks } from "blocks.slint";
 import { ScrollView } from "std-widgets.slint";
 import { Theme, Icon, IconButton, TextButton, Avatar, Field, Logo, Fine } from "theme.slint";
 import { Bridge, Doubt, Settings, ChangeRow } from "bridge.slint";
@@ -65,17 +66,13 @@ component Version inherits VerticalLayout {
             }
         }
     }
-    if root.open: HorizontalLayout {
+    if root.open: VerticalLayout {
         padding-left: 10px;
         padding-right: 10px;
-        padding-bottom: 8px;
-        StyledText {
-            text: root.change.body;
-            default-color: Theme.ink;
-            default-font-size: 13.5px;
-            link-color: Theme.link;
-            link-clicked(url) => { Bridge.open-link(url); }
-        }
+        padding-top: 4px;
+        padding-bottom: 14px;
+        spacing: 10px;
+        Blocks { blocks: root.change.blocks; }
     }
 }
 
@@ -1046,7 +1043,7 @@ export component SettingsPage inherits Rectangle {
                                     font-weight: 600;
                                     wrap: word-wrap;
                                 }
-                                if Bridge.update-state == 3 && Bridge.update-notes != "": Text { text: Bridge.update-notes; color: Theme.muted; font-size: 13.5px; wrap: word-wrap; }
+                                if Bridge.update-state == 3 && Bridge.update-notes.length > 0: Blocks { blocks: Bridge.update-notes; }
                                 if Bridge.update-state == 5: Note { text: @tr("Mulai ulang Walrust untuk memakainya. Chat dan akunmu tetap ada."); }
                                 if Bridge.update-state != 1 && Bridge.update-state != 4: HorizontalLayout {
                                     alignment: start;

@@ -20,7 +20,9 @@ export struct MenuRow { label: string, action: string, icon: string, danger: boo
     // In place of the icon, when there is one.
     photo: image }
 // What changed in one version.
-export struct ChangeRow { version: string, date: string, body: styled-text }
+// kind: 0 a paragraph, 1 the heading of a part, 2 a point of its list
+export struct ChangeBlock { kind: int, text: styled-text }
+export struct ChangeRow { version: string, date: string, blocks: [ChangeBlock] }
 // Somebody who is writing in the open chat; the name is empty outside groups.
 export struct Typist {
     id: string,
@@ -345,7 +347,7 @@ export global Bridge {
     // 4 installing, 5 installed, 6 failed
     in property <int> update-state;
     in property <string> update-version;
-    in property <string> update-notes;
+    in property <[ChangeBlock]> update-notes;
     in property <string> update-problem;
     // Asks in the middle of the window, until it is put off.
     in-out property <bool> update-popup;
@@ -519,7 +521,8 @@ export global Bridge {
     callback story-start();
     callback story-hold(held: bool);
     // Stays as it was chosen, from one update to the next.
-    in-out property <bool> story-muted;
+    // A video of a status begins without sound, until somebody asks for it.
+    in-out property <bool> story-muted: true;
     callback story-mute(muted: bool);
     callback story-save();
     callback story-tick();
@@ -545,6 +548,8 @@ export global Bridge {
     // A new line in a list; the cursor is -1 where there is none.
     pure callback list-break(text: string, cursor: int) -> string;
     pure callback list-cursor(text: string, cursor: int) -> int;
+    // Mentions, links, mail addresses and numbers in what is being written, in `color`.
+    pure callback highlight(text: string, color: color) -> styled-text;
     // Photos and videos before they are posted.
     callback pick-story-files();
     in property <int> story-files;
@@ -629,7 +634,6 @@ export global Bridge {
     in property <bool> info-saved;
     // Someone in the group that is open, whose page comes back after this one.
     in property <bool> info-from-group;
-    callback info-back();
     callback open-person(id: string, name: string);
     // A reaction to the update on screen; the same one again takes it back.
     callback story-react(emoji: string);
@@ -657,7 +661,7 @@ export global Bridge {
     in property <string> contact-name;
     callback open-contact-form(id: string, name: string);
     callback close-contact-form();
-    callback save-contact(who: string, name: string, on-phone: bool);
+    callback save-contact(who: string, first: string, last: string, on-phone: bool);
     callback forget-contact(id: string);
     callback open-meta();
     callback start-call(id: string, video: bool);
@@ -668,7 +672,28 @@ export global Bridge {
     callback look-for-devices();
     callback choose-device(kind: int, id: int);
     in-out property <bool> devices-open;
+    // The window draws its own bar and edges instead of those of the desktop.
+    in property <bool> own-frame;
+    in-out property <bool> window-large;
+    callback window-drag();
+    callback window-minimize();
+    callback window-maximize();
+    callback window-close();
+    callback window-resize(side: int);
+    // Verifying the encryption with one person: closed while `code-id` is empty.
+    in-out property <string> code-id;
+    in-out property <string> code-name;
+    // 0 being asked for, 1 shown, 2 there is none.
+    in-out property <int> code-state;
+    in property <[string]> code-rows;
+    in property <[string]> code-other;
+    callback open-code(id: string, name: string);
+    callback close-code();
     callback open-mini();
+    // The call has a window of its own now.
+    in property <bool> call-popped;
+    // Back to the large window, to choose devices (0), what to share (1), or to be asked (2).
+    callback leave-mini-for(what: int);
     callback answer-call(camera: bool);
     // Also declines one that rings.
     callback end-call();

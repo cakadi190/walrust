@@ -117,6 +117,7 @@ export component CallCard inherits Rectangle {
                 HorizontalLayout {
                     spacing: 8px;
                     if root.call.stage == 4 && !root.call.group && root.width >= 420px: VerticalLayout { alignment: center; IconButton { label: @tr("Tambah orang"); icon: Glyphs.add-person; clicked => { Bridge.call-more(); } } }
+                    if root.call.stage > 0: VerticalLayout { alignment: center; IconButton { label: @tr("Jendela kecil di atas aplikasi lain"); icon: Glyphs.small; clicked => { Bridge.open-mini(); } } }
                     if root.call.stage == 4: VerticalLayout { alignment: center; IconButton { label: @tr("Mikrofon, speaker, dan kamera"); icon: Glyphs.gear; clicked => { Bridge.devices-open = true; } } }
                     if root.call.stage == 4: Mute { fill: root.call.muted ? Theme.ink : Theme.field; ink: root.call.muted ? Theme.panel : Theme.ink; }
                     // One without video cannot get any once there are several people.

@@ -64,7 +64,9 @@ impl State {
                     b.set_update_popup(true);
                 }
                 b.set_update_version(release.version.as_str().into());
-                b.set_update_notes(view::one_text(&release.notes).into());
+                b.set_update_notes(super::actions::drawn(crate::changelog::notes(
+                    &release.notes,
+                )));
                 b.set_update_state(3);
                 self.release.replace(Some(release));
             }

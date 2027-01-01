@@ -1,7 +1,10 @@
 import { Round } from "call.slint";
+import { Icon, Logo } from "theme.slint";
+import { Key } from "titlebar.slint";
 import { Glyphs } from "menu.slint";
 
-// A video call in a small window above all others, while the large one is away.
+// A call in a window of its own, above all others, with what can be done with it. One with
+// video also opens by itself while the large window is away.
 export component MiniCall inherits Window {
     in property <string> name;
     in property <string> initials;
@@ -10,30 +13,45 @@ export component MiniCall inherits Window {
     in property <bool> muted;
     // Our own screen is seen by the others.
     in property <bool> shares;
+    in property <bool> video;
+    in property <bool> camera;
+    in property <bool> can-film;
+    in property <bool> can-share;
+    // Somebody has answered: from now on the time counts.
+    in property <bool> talking;
     callback stop-sharing();
+    callback film(on: bool);
+    callback devices();
+    callback share();
     in-out property <int> seconds;
     callback mute(on: bool);
     callback hang-up();
     callback back();
+    // Closes this window; the call goes on, and its card comes back.
+    callback dismiss();
+    callback minimize();
+    callback maximize();
     callback drag();
     callback stretch();
-    title: @tr("Panggilan video");
+    title: root.video ? @tr("Panggilan video") : @tr("Panggilan");
     icon: @image-url("../assets/logo.png");
     always-on-top: true;
     no-frame: true;
     background: #101214;
-    preferred-width: 300px;
-    preferred-height: 220px;
-    min-width: 220px;
-    min-height: 160px;
-    Timer { interval: 1s; running: true; triggered => { root.seconds += 1; } }
+    preferred-width: 340px;
+    preferred-height: 260px;
+    min-width: 280px;
+    min-height: 180px;
+    Timer { interval: 1s; running: root.talking; triggered => { root.seconds += 1; } }
     if root.sees: Image { width: 100%; height: 100%; source: root.theirs; image-fit: contain; accessible-role: none; }
     if !root.sees: Rectangle {
         width: 72px;
         height: 72px;
         border-radius: 36px;
         background: #3a4046;
-        Text { text: root.initials; color: white; font-size: 26px; font-weight: 600; }
+        if root.initials != "": Text { text: root.initials; color: white; font-size: 26px; font-weight: 600; }
+        // Nobody's picture and no letters: a person, as elsewhere.
+        if root.initials == "": Icon { width: 34px; height: 34px; stroke: white; commands: Glyphs.person; }
     }
     // Held anywhere, the window goes along.
     TouchArea {
@@ -41,29 +59,46 @@ export component MiniCall inherits Window {
         pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { root.drag(); } }
         double-clicked => { root.back(); }
     }
+    // The same bar as the large window has.
     Rectangle {
         y: 0px;
-        height: 30px;
-        background: #101214a0;
+        height: 32px;
+        background: #202428;
+        // Held here too, the window goes along.
+        TouchArea {
+            pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { root.drag(); } }
+            double-clicked => { root.maximize(); }
+        }
+        Logo { x: 10px; y: (parent.height - self.height) / 2; width: 18px; height: 18px; }
         Text {
-            x: 12px;
-            width: parent.width - 24px;
+            x: 36px;
+            width: parent.width - self.x - 142px;
             height: 100%;
             vertical-alignment: center;
-            text: root.name + "  " + floor(root.seconds / 60) + "." + (mod(root.seconds, 60) < 10 ? "0" : "") + mod(root.seconds, 60);
+            text: root.name + "  " + (root.talking ? floor(root.seconds / 60) + "." + (mod(root.seconds, 60) < 10 ? "0" : "") + mod(root.seconds, 60) : @tr("Menyambungkan…"));
             color: white;
             font-size: 12.5px;
             overflow: elide;
         }
+        HorizontalLayout {
+            x: parent.width - self.width;
+            width: 138px;
+            Key { ink: white; hover: #3a4046; label: @tr("Minimalkan"); icon: "M 0 5 H 10"; clicked => { root.minimize(); } }
+            Key { ink: white; hover: #3a4046; label: root.maximized ? @tr("Pulihkan ukuran") : @tr("Maksimalkan"); icon: root.maximized ? "M 0 2.5 H 7.5 V 10 H 0 Z M 2.5 2.5 V 0 H 10 V 7.5 H 7.5" : "M 0.5 0.5 H 9.5 V 9.5 H 0.5 Z"; clicked => { root.maximize(); } }
+            Key { ink: white; hover: #3a4046; closes: true; label: @tr("Tutup"); icon: "M 0 0 L 10 10 M 10 0 L 0 10"; clicked => { root.dismiss(); } }
+        }
     }
-    if root.shares: Rectangle { y: 30px; height: 22px; background: #8a5a00; Text { width: parent.width - 16px; text: @tr("Layarmu sedang dibagikan"); color: white; font-size: 12px; font-weight: 600; horizontal-alignment: center; overflow: elide; } }
+    if root.shares: Rectangle { y: 32px; height: 22px; background: #8a5a00; Text { width: parent.width - 16px; text: @tr("Layarmu sedang dibagikan"); color: white; font-size: 12px; font-weight: 600; horizontal-alignment: center; overflow: elide; } }
     HorizontalLayout {
         y: parent.height - 48px;
         height: 40px;
         alignment: center;
-        spacing: 12px;
+        spacing: 8px;
         Round { width: 40px; height: 40px; label: root.muted ? @tr("Nyalakan mikrofon") : @tr("Matikan mikrofon"); icon: root.muted ? Glyphs.mic-off : Glyphs.mic; fill: root.muted ? white : #3a4046; ink: root.muted ? #101214 : white; clicked => { root.mute(!root.muted); } }
+        if root.can-film && !root.shares: Round { width: 40px; height: 40px; label: root.camera ? @tr("Matikan kamera") : @tr("Nyalakan kamera"); icon: root.camera ? Glyphs.film : Glyphs.film + " M 2.5 3.5 L 21 20.5"; fill: root.camera ? #3a4046 : white; ink: root.camera ? white : #101214; clicked => { root.film(!root.camera); } }
         if root.shares: Round { width: 40px; height: 40px; label: @tr("Berhenti membagikan layar"); icon: Glyphs.screen; fill: white; ink: #101214; clicked => { root.stop-sharing(); } }
+        if root.can-share && !root.shares: Round { width: 40px; height: 40px; label: @tr("Bagikan layar"); icon: Glyphs.screen; fill: #3a4046; clicked => { root.share(); } }
+        Round { width: 40px; height: 40px; label: @tr("Mikrofon, speaker, dan kamera"); icon: Glyphs.gear; fill: #3a4046; clicked => { root.devices(); } }
         Round { width: 40px; height: 40px; label: @tr("Akhiri panggilan"); icon: Glyphs.hang-up; fill: #c4314b; clicked => { root.hang-up(); } }
         Round { width: 40px; height: 40px; label: @tr("Kembali ke Walrust"); icon: Glyphs.open; fill: #3a4046; clicked => { root.back(); } }
     }

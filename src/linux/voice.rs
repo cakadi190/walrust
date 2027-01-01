@@ -4,6 +4,7 @@ use crate::film::{Latest, fitting, within};
 use crate::model::{Picture, Voice};
 use crate::tool;
 use std::io::{self, BufReader, Read, Write};
+use std::os::fd::AsRawFd;
 use std::path::Path;
 use std::process::{Child, ChildStdin, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -88,6 +89,23 @@ fn speaker(device: &str, rate: u32, channels: u32) -> io::Result<(Child, ChildSt
     Ok((child, input))
 }
 
+/// Room in the pipe to the speaker of a call: a quarter of a second. Linux gives two
+/// seconds, which a speaker that is a little slow fills in a long call, and the voice then
+/// comes later and later. With little room the pieces wait in the channel, which drops them.
+const WAITING: i32 = 8192;
+
+fn narrow(pipe: &ChildStdin) {
+    unsafe extern "C" {
+        fn fcntl(fd: std::ffi::c_int, command: std::ffi::c_int, ...) -> std::ffi::c_int;
+    }
+    const F_SETPIPE_SZ: std::ffi::c_int = 1031;
+    // SAFETY: it takes a number for a pipe that stays open through the call. Where it is
+    // refused the pipe stays as large as it was.
+    unsafe {
+        fcntl(pipe.as_raw_fd(), F_SETPIPE_SZ, WAITING);
+    }
+}
+
 /// Silence put ahead of the sound of a call.
 const CUSHION_MS: usize = 80;
 
@@ -104,6 +122,7 @@ pub fn speak(
     let Ok((child, mut input)) = speaker else {
         return;
     };
+    narrow(&input);
     // The other side comes in pieces of 20 ms, as the network lets them through. With
     // nothing in hand every late one is heard as a gap, and the voice turns into a robot's.
     let cushion = vec![0u8; RATE as usize / 1000 * CUSHION_MS * 2];

@@ -1011,7 +1011,7 @@ fn a_saved_contact_gets_its_name_and_a_wrong_number_a_reason() {
             ("+62 812 3456 7890", "  "),
             (RANI_LID, "Dina"),
         ] {
-            e.save_contact(who, name.into(), true).unwrap();
+            e.save_contact(who, name, "", true).unwrap();
             let told = updates.try_iter().any(|u| matches!(u, UiUpdate::Error(_)));
             assert!(told, "{who}");
         }

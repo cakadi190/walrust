@@ -2089,9 +2089,6 @@ msgstr "Simpan dan hantar"
 msgid "Simpan info"
 msgstr "Simpan perihal"
 
-msgid "Simpan juga ke buku telepon HP"
-msgstr "Simpan juga ke buku telefon"
-
 msgid "Simpan ke Unduhan"
 msgstr "Simpan ke Muat Turun"
 
@@ -3531,3 +3528,48 @@ msgstr "Buang pilihan {}"
 
 msgid "+ Tambah pilihan"
 msgstr "+ Tambah pilihan"
+
+msgid "Nama depan"
+msgstr "Nama pertama"
+
+msgid "Nama belakang"
+msgstr "Nama akhir"
+
+msgid "Sinkronkan nomor ke HP"
+msgstr "Segerakkan nombor ke telefon"
+
+msgid "Minimalkan"
+msgstr "Minimumkan"
+
+msgid "Maksimalkan"
+msgstr "Maksimumkan"
+
+msgid "Pulihkan ukuran"
+msgstr "Pulihkan saiz"
+
+msgid "Verifikasi enkripsi"
+msgstr "Sahkan penyulitan"
+
+msgid "Klik untuk verifikasi"
+msgstr "Klik untuk mengesahkan"
+
+msgid "Mengambil kode…"
+msgstr "Mendapatkan kod…"
+
+msgid "Kodenya belum bisa diambil. Cek koneksimu, lalu coba lagi."
+msgstr "Kod belum dapat diperoleh. Semak sambungan anda, kemudian cuba lagi."
+
+msgid "Bandingkan angka ini dengan yang ada di HP orang tersebut. Kalau sama, tidak ada pihak lain di antara kalian."
+msgstr "Bandingkan nombor ini dengan yang ada di telefon mereka. Jika sama, tiada pihak lain di antara anda."
+
+msgid "Kembali ke kode pertama"
+msgstr "Kembali ke kod pertama"
+
+msgid "Angkanya beda? Lihat kode versi lain"
+msgstr "Nombor berbeza? Lihat versi kod yang lain"
+
+msgid "Salin kode"
+msgstr "Salin kod"
+
+msgid "Pelajari cara kerjanya"
+msgstr "Ketahui cara ia berfungsi"

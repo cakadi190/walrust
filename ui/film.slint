@@ -75,17 +75,23 @@ export component FilmPage inherits Rectangle {
                 changed across => { self.told(); }
                 changed down => { self.told(); }
                 Image { width: 100%; height: 100%; source: Bridge.viewer-image; image-fit: contain; accessible-role: none; }
-                TouchArea {
+                // Whether the pointer moved a moment ago: only then the pause button is in the way.
+                property <bool> stirred;
+                still := Timer { interval: 2s; running: room.stirred; triggered => { room.stirred = false; } }
+                touch := TouchArea {
+                    mouse-cursor: pointer;
                     clicked => { Bridge.toggle-film(); }
                     double-clicked => { Bridge.show-film-full(!Bridge.film-full); }
+                    pointer-event(e) => { if e.kind == PointerEventKind.move { room.stirred = true; still.restart(); } }
                 }
                 if Bridge.film-state == 0: Rectangle { width: 66px; height: 66px; border-radius: 33px; background: #00000070; Spinner { } }
-                if root.usable && !root.plays: Rectangle {
+                // Takes no clicks of its own: they reach the area below, which pauses and goes on.
+                if root.usable && (!root.plays || (touch.has-hover && room.stirred)): Rectangle {
                     width: 72px;
                     height: 72px;
                     border-radius: 36px;
                     background: #00000090;
-                    Icon { width: 30px; height: 30px; stroke: white; commands: Bridge.film-state == 3 ? Glyphs.again : "M 7 4.5 L 19 12 L 7 19.5 Z"; }
+                    Icon { width: 30px; height: 30px; stroke: white; commands: root.plays ? "M 8.5 5 V 19 M 15.5 5 V 19" : Bridge.film-state == 3 ? Glyphs.again : "M 7 4.5 L 19 12 L 7 19.5 Z"; }
                 }
                 if Bridge.film-state == 2: VerticalLayout {
                     alignment: center;

@@ -2089,9 +2089,6 @@ msgstr "Guardar y enviar"
 msgid "Simpan info"
 msgstr "Guardar info"
 
-msgid "Simpan juga ke buku telepon HP"
-msgstr "Guardar también en la agenda del teléfono"
-
 msgid "Simpan ke Unduhan"
 msgstr "Guardar en Descargas"
 
@@ -3531,3 +3528,48 @@ msgstr "Quitar la opción {}"
 
 msgid "+ Tambah pilihan"
 msgstr "+ Añadir opción"
+
+msgid "Nama depan"
+msgstr "Nombre"
+
+msgid "Nama belakang"
+msgstr "Apellido"
+
+msgid "Sinkronkan nomor ke HP"
+msgstr "Sincronizar número con el teléfono"
+
+msgid "Minimalkan"
+msgstr "Minimizar"
+
+msgid "Maksimalkan"
+msgstr "Maximizar"
+
+msgid "Pulihkan ukuran"
+msgstr "Restaurar tamaño"
+
+msgid "Verifikasi enkripsi"
+msgstr "Verificar cifrado"
+
+msgid "Klik untuk verifikasi"
+msgstr "Haz clic para verificar"
+
+msgid "Mengambil kode…"
+msgstr "Obteniendo el código…"
+
+msgid "Kodenya belum bisa diambil. Cek koneksimu, lalu coba lagi."
+msgstr "Aún no se puede obtener el código. Revisa tu conexión e inténtalo de nuevo."
+
+msgid "Bandingkan angka ini dengan yang ada di HP orang tersebut. Kalau sama, tidak ada pihak lain di antara kalian."
+msgstr "Compara estos números con los de su teléfono. Si coinciden, no hay nadie más entre ustedes."
+
+msgid "Kembali ke kode pertama"
+msgstr "Volver al primer código"
+
+msgid "Angkanya beda? Lihat kode versi lain"
+msgstr "¿Los números no coinciden? Ver la otra versión del código"
+
+msgid "Salin kode"
+msgstr "Copiar código"
+
+msgid "Pelajari cara kerjanya"
+msgstr "Cómo funciona"

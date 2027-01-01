@@ -1,6 +1,7 @@
 import { ListView, ScrollView } from "std-widgets.slint";
 import { Theme, Icon, IconButton, TextButton, Avatar, StackedAvatar, Field, Sheet, Fine } from "theme.slint";
 import { Bridge, Doubt, CommonRow, FactRow, MenuRow, PictureView, ShelfRow } from "bridge.slint";
+import { Switch } from "settings.slint";
 import { ActionMenu, Glyphs } from "menu.slint";
 
 component Choice inherits Rectangle {
@@ -162,7 +163,6 @@ export component InfoPage inherits Rectangle {
     // Another person starts at the top.
     property <string> shown: Bridge.info-id;
     changed shown => { scroll.content-y = 0px; root.whole-about = false; root.editing = false; }
-    function leave() { if Bridge.info-from-group { Bridge.info-back(); } else { Bridge.close-info(); } }
     property <string> title: root.group ? @tr("Info grup") : root.person ? @tr("Info kontak") : @tr("Info saluran");
     background: Theme.panel;
     accessible-role: groupbox;
@@ -171,7 +171,7 @@ export component InfoPage inherits Rectangle {
     TouchArea { }
     FocusScope {
         capture-key-pressed(e) => {
-            if e.text == Key.Escape { root.leave(); return accept; }
+            if e.text == Key.Escape { Bridge.close-info(); return accept; }
             return reject;
         }
         VerticalLayout {
@@ -179,7 +179,7 @@ export component InfoPage inherits Rectangle {
                 height: 60px;
                 padding: 12px;
                 spacing: 14px;
-                close := IconButton { label: root.own ? @tr("Tutup") : @tr("Kembali"); tint: Theme.ink; icon: root.own ? Glyphs.close : Glyphs.back; clicked => { root.leave(); } init => { self.focus(); } }
+                close := IconButton { label: @tr("Tutup"); tint: Theme.ink; icon: Glyphs.close; clicked => { Bridge.close-info(); } init => { self.focus(); } }
                 Text { horizontal-stretch: 1; text: root.title; color: Theme.ink; font-size: 16px; vertical-alignment: center; overflow: elide; }
                 if root.person && Bridge.info-number != "": IconButton { label: Bridge.info-saved ? @tr("Edit nama") : @tr("Simpan kontak"); tint: Theme.ink; icon: Glyphs.edit; clicked => { Bridge.open-contact-form(Bridge.info-id, Bridge.info-saved ? Bridge.info-name : ""); } }
                 if root.group && Bridge.info-can-edit: IconButton { label: @tr("Edit nama dan deskripsi"); tint: Theme.ink; icon: Glyphs.edit; clicked => { root.editing = !root.editing; } }
@@ -371,16 +371,35 @@ export component InfoPage inherits Rectangle {
                         icon: Glyphs.lock;
                         clicked => { Bridge.lock-chat(Bridge.info-id, !Bridge.info-locked); }
                     }
-                    if !Bridge.read-only: HorizontalLayout {
-                        padding-left: 14px;
-                        padding-right: 14px;
-                        spacing: 15px;
-                        VerticalLayout { alignment: start; Icon { width: 21px; height: 21px; commands: Glyphs.shield; } }
-                        VerticalLayout {
-                            horizontal-stretch: 1;
-                            spacing: 2px;
-                            Text { text: @tr("Enkripsi"); color: Theme.ink; font-size: 14.5px; }
-                            Text { text: @tr("Pesan dan panggilan terenkripsi dari ujung ke ujung. WhatsApp dan pembuat Walrust tidak bisa membacanya."); color: Theme.muted; font-size: 13px; wrap: word-wrap; }
+                    if !Bridge.read-only: Rectangle {
+                        // With one person there is something to compare.
+                        property <bool> opens: root.person;
+                        height: words-of-safety.preferred-height;
+                        border-radius: 12px;
+                        background: self.opens && safety.has-hover ? Theme.hover : transparent;
+                        accessible-role: button;
+                        accessible-label: @tr("Enkripsi");
+                        accessible-enabled: self.opens;
+                        accessible-action-default => { if self.opens { Bridge.open-code(Bridge.info-id, Bridge.info-name); } }
+                        safety := TouchArea {
+                            enabled: parent.opens;
+                            mouse-cursor: self.enabled ? pointer : default;
+                            clicked => { Bridge.open-code(Bridge.info-id, Bridge.info-name); }
+                        }
+                        words-of-safety := HorizontalLayout {
+                            padding-left: 14px;
+                            padding-right: 14px;
+                            padding-top: 6px;
+                            padding-bottom: 6px;
+                            spacing: 15px;
+                            VerticalLayout { alignment: start; Icon { width: 21px; height: 21px; commands: Glyphs.shield; } }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                spacing: 2px;
+                                Text { text: @tr("Enkripsi"); color: Theme.ink; font-size: 14.5px; }
+                                Text { text: @tr("Pesan dan panggilan terenkripsi dari ujung ke ujung. WhatsApp dan pembuat Walrust tidak bisa membacanya."); color: Theme.muted; font-size: 13px; wrap: word-wrap; }
+                                if root.person: Text { text: @tr("Klik untuk verifikasi"); color: Theme.link; font-size: 13px; }
+                            }
                         }
                     }
                     if root.person && Bridge.info-common.length > 0: Break { }
@@ -565,31 +584,13 @@ export component ContactPage inherits Sheet {
         padding: 24px;
         padding-top: 4px;
         spacing: 14px;
-        name := Field { hint: @tr("Nama"); text: Bridge.contact-name; init => { self.take-focus(); } accepted => { root.save(); } }
+        // A saved name comes as one: it stands whole in the first field until it is changed.
+        first := Field { hint: @tr("Nama depan"); text: Bridge.contact-name; init => { self.take-focus(); } accepted => { root.save(); } }
+        last := Field { hint: @tr("Nama belakang"); accepted => { root.save(); } }
         number := Field { visible: Bridge.contact-id == ""; height: Bridge.contact-id == "" ? 40px : 0px; hint: @tr("Nomor HP, misalnya +62 812 3456 7890"); accepted => { root.save(); } }
+        if Bridge.contact-id != "" && Bridge.contact-id == Bridge.info-id && Bridge.info-number != "": Text { text: Bridge.info-number; color: Theme.ink; font-size: 15px; }
+        Switch { title: @tr("Sinkronkan nomor ke HP"); on: root.on-phone; toggled(on) => { root.on-phone = on; } }
         Text { text: @tr("Nama ini langsung sama di WhatsApp di HP dan perangkatmu yang lain."); color: Theme.muted; font-size: 13px; wrap: word-wrap; }
-        Rectangle {
-            height: 44px;
-            border-radius: 12px;
-            background: toggle.has-hover ? Theme.hover : transparent;
-            accessible-role: checkbox;
-            accessible-label: @tr("Simpan juga ke buku telepon HP");
-            accessible-checkable: true;
-            accessible-checked: root.on-phone;
-            accessible-action-default => { toggle.clicked(); }
-            toggle := TouchArea { mouse-cursor: pointer; clicked => { root.on-phone = !root.on-phone; } }
-            Rectangle {
-                x: 4px;
-                width: 22px;
-                height: 22px;
-                border-radius: 7px;
-                border-width: root.on-phone ? 0px : 1.5px;
-                border-color: Theme.muted;
-                background: root.on-phone ? Theme.accent : transparent;
-                if root.on-phone: Path { width: 12px; height: 9px; viewbox-width: 12; viewbox-height: 9; stroke: Theme.on-accent; stroke-width: 2px; commands: "M 1 4.5 L 4.5 8 L 11 1"; }
-            }
-            Text { x: 38px; text: @tr("Simpan juga ke buku telepon HP"); color: Theme.ink; font-size: 14.5px; accessible-role: none; }
-        }
         HorizontalLayout {
             alignment: start;
             spacing: 8px;
@@ -597,5 +598,39 @@ export component ContactPage inherits Sheet {
             if Bridge.contact-name != "": TextButton { label: @tr("Hapus kontak"); ink: Theme.danger; clicked => { Bridge.forget-contact(Bridge.contact-id); } }
         }
     }
-    function save() { Bridge.save-contact(Bridge.contact-id == "" ? number.text : Bridge.contact-id, name.text, root.on-phone); }
+    function save() { Bridge.save-contact(Bridge.contact-id == "" ? number.text : Bridge.contact-id, first.text, last.text, root.on-phone); }
+}
+
+// The numbers both see if nobody sits between them.
+export component VerifyPage inherits Sheet {
+    title: @tr("Verifikasi enkripsi");
+    property <bool> other;
+    callback copy-text(t: string);
+    closed => { Bridge.close-code(); }
+    VerticalLayout {
+        vertical-stretch: 1;
+        alignment: start;
+        padding: 24px;
+        padding-top: 4px;
+        spacing: 14px;
+        Text { text: Bridge.code-name; color: Theme.ink; font-size: 16px; font-weight: 600; horizontal-alignment: center; overflow: elide; }
+        if Bridge.code-state == 0: Text { text: @tr("Mengambil kode…"); color: Theme.muted; font-size: 14px; horizontal-alignment: center; }
+        if Bridge.code-state == 2: Text { text: @tr("Kodenya belum bisa diambil. Cek koneksimu, lalu coba lagi."); color: Theme.ink; font-size: 14px; wrap: word-wrap; horizontal-alignment: center; }
+        if Bridge.code-state == 1: VerticalLayout {
+            spacing: 8px;
+            for row in root.other ? Bridge.code-other : Bridge.code-rows: Text { text: row; color: Theme.ink; font-size: 18px; horizontal-alignment: center; }
+        }
+        if Bridge.code-state == 1: Text { text: @tr("Bandingkan angka ini dengan yang ada di HP orang tersebut. Kalau sama, tidak ada pihak lain di antara kalian."); color: Theme.muted; font-size: 13px; wrap: word-wrap; horizontal-alignment: center; }
+        if Bridge.code-state == 1 && Bridge.code-other.length > 0: HorizontalLayout { alignment: center; TextButton { label: root.other ? @tr("Kembali ke kode pertama") : @tr("Angkanya beda? Lihat kode versi lain"); clicked => { root.other = !root.other; } } }
+        if Bridge.code-state == 1: HorizontalLayout { alignment: center; TextButton {
+            label: @tr("Salin kode");
+            fill: Theme.accent;
+            ink: Theme.on-accent;
+            clicked => {
+                // As it is shown, row by row.
+                root.copy-text(root.other ? Bridge.code-other[0] + "\n" + Bridge.code-other[1] + "\n" + Bridge.code-other[2] : Bridge.code-rows[0] + "\n" + Bridge.code-rows[1] + "\n" + Bridge.code-rows[2]);
+            }
+        } }
+        HorizontalLayout { alignment: center; TextButton { label: @tr("Pelajari cara kerjanya"); clicked => { Bridge.open-link("https://www.whatsapp.com/security"); } } }
+    }
 }

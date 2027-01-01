@@ -722,6 +722,8 @@ pub fn start(backend: Box<dyn Backend>, desktop: bool) -> Result<App, Box<dyn st
     bridge.set_story_fonts(ModelRc::new(VecModel::from(crate::story::FONTS.to_vec())));
     let fonts = extras::FONTS.map(slint::SharedString::from);
     bridge.set_linux(cfg!(target_os = "linux"));
+    // Windows has its bar already. Not for tests and screenshots, which have no desktop.
+    bridge.set_own_frame(desktop && cfg!(target_os = "linux"));
     bridge.set_platform(crate::lang::platform().into());
     state.borrow().show_accounts();
     bridge.set_fonts(ModelRc::new(VecModel::from(fonts.to_vec())));

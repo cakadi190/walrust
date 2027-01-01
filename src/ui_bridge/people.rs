@@ -7,7 +7,6 @@ use crate::lang::t;
 #[derive(Default)]
 pub(super) struct Page {
     id: String,
-    from_group: bool,
 }
 
 /// How many members the page of a group lists by itself.
@@ -83,10 +82,7 @@ impl State {
             b.set_shared_open(false);
             b.set_info_open(true);
         });
-        self.page = Page {
-            id: id.clone(),
-            from_group,
-        };
+        self.page = Page { id: id.clone() };
         if self.face(&id).is_none() {
             self.send(Command::ViewAvatar {
                 id: id.clone(),
@@ -223,13 +219,6 @@ impl State {
     pub(super) fn blocked(&self, id: &str, blocked: bool) {
         if id == self.page.id {
             self.bridge(|b| b.set_info_blocked(blocked));
-        }
-    }
-
-    /// Back from a member to the group.
-    pub(super) fn info_back(&mut self) {
-        if self.page.from_group {
-            self.open_info();
         }
     }
 

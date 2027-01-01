@@ -949,13 +949,22 @@ impl DemoBackend {
                 });
                 return Ok(());
             }
-            Command::SaveContact { who, name, .. } => {
+            Command::SaveContact {
+                who, first, last, ..
+            } => {
+                let name = format!("{first} {last}").trim().to_string();
                 let id = match who.contains('@') {
                     true => who,
                     false => format!("{who}@s.whatsapp.net"),
                 };
                 self.store.set_person(&id, &name)?;
                 updates(UiUpdate::ContactSaved);
+                return Ok(());
+            }
+            Command::SecurityCode(id) => {
+                // Made up, and plainly so.
+                let codes = ["1234567890".repeat(6), "0987654321".repeat(6)];
+                updates(UiUpdate::SecurityCode { id, codes });
                 return Ok(());
             }
             Command::ForgetContact(id) => {

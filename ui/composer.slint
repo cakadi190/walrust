@@ -275,6 +275,20 @@ export component Composer inherits Rectangle {
                             return reject;
                         }
                     }
+                    // Over the field: only what stands out is seen, the rest is clear. Not
+                    // while something is selected, which has colours of its own.
+                    StyledText {
+                        x: input.x;
+                        y: input.y;
+                        width: input.width;
+                        height: input.height;
+                        visible: input.cursor-position-byte-offset == input.anchor-position-byte-offset;
+                        text: Bridge.highlight(input.text, Theme.link);
+                        default-color: transparent;
+                        default-font-size: 14.5px;
+                        vertical-alignment: top;
+                        accessible-role: none;
+                    }
                 }
                 // How far down, while there is more than fits.
                 if field.most > 0px: Rectangle {
