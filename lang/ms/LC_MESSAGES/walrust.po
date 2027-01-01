@@ -3406,9 +3406,6 @@ msgstr "Buka {}"
 msgid "Samarkan chat"
 msgstr "Samarkan sembang"
 
-msgid "Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana."
-msgstr "Nama, foto dan mesej ditutup sehingga penuding diarahkan padanya."
-
 msgid "Tulis paling sedikit 2 pilihan."
 msgstr "Tulis sekurang-kurangnya 2 pilihan."
 

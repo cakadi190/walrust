@@ -3406,9 +3406,6 @@ msgstr "Abrir {}"
 msgid "Samarkan chat"
 msgstr "Difuminar chats"
 
-msgid "Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana."
-msgstr "Los nombres, fotos y mensajes quedan cubiertos hasta que pases el puntero por encima."
-
 msgid "Tulis paling sedikit 2 pilihan."
 msgstr "Escribe al menos 2 opciones."
 
