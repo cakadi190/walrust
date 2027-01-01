@@ -195,8 +195,10 @@ fn wipe_leaves_no_text_on_disk() {
     s.upsert_chat("a", "Ayu", false).unwrap();
     s.insert_message(&msg("x", "1", 1, "rahasiabanget"))
         .unwrap();
+    s.queue_view("1", "628000@s.whatsapp.net").unwrap();
     s.wipe().unwrap();
     assert!(s.chats().unwrap().is_empty());
+    assert!(s.unsent_views().unwrap().is_empty());
     let wal = std::fs::read(path.with_extension("db-wal")).unwrap_or_default();
     let db = std::fs::read(&path).unwrap();
     drop(s);

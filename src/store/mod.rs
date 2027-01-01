@@ -2464,7 +2464,7 @@ impl Store {
         self.db.execute_batch(
             "DELETE FROM chats; DELETE FROM lock; DELETE FROM people; DELETE FROM aliases; DELETE FROM trash;
              DELETE FROM todo; DELETE FROM avatars; DELETE FROM emoji; DELETE FROM stars;
-             DELETE FROM abouts; DELETE FROM calls;
+             DELETE FROM abouts; DELETE FROM calls; DELETE FROM reads; DELETE FROM views;
              DELETE FROM favorites; INSERT INTO messages_fts(messages_fts) VALUES ('rebuild');
              VACUUM; PRAGMA wal_checkpoint(TRUNCATE);",
         )
