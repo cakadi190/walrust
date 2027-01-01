@@ -270,7 +270,8 @@ pub(crate) mod sealed {
         Ok(take(out))
     }
 
-    pub fn open(data: &[u8]) -> Result<Vec<u8>> {
+    /// The same kind of error as on Linux, so that callers can treat both alike.
+    pub fn open(data: &[u8]) -> std::io::Result<Vec<u8>> {
         let mut out = CRYPT_INTEGER_BLOB::default();
         let flags = CRYPTPROTECT_UI_FORBIDDEN;
         // SAFETY: both blobs outlive the call.
