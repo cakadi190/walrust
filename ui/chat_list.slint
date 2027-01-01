@@ -1,6 +1,7 @@
 import { ListView, ScrollView } from "std-widgets.slint";
 import { Theme, Icon, IconButton, TextButton, Avatar, StackedAvatar, Spinner, Fine, Veil } from "theme.slint";
 import { StatusMark } from "status_mark.slint";
+import { Stars } from "stars.slint";
 import { ActionMenu, Glyphs, Signs } from "menu.slint";
 import { Bridge, ChatRow, Connection, MenuRow, PictureView, ResultRow } from "bridge.slint";
 
@@ -375,7 +376,7 @@ export component Offline inherits Rectangle {
             horizontal-stretch: 1;
             alignment: center;
             Text { text: root.trying ? @tr("Menyambungkan…") : @tr("Tidak tersambung"); color: Theme.ink; font-size: 13.5px; font-weight: 600; overflow: elide; }
-            if !root.trying: Text { text: Bridge.trouble; color: Theme.muted; font-size: 12.5px; wrap: word-wrap; }
+            if !root.trying && Bridge.trouble != "": Text { text: Bridge.trouble; color: Theme.muted; font-size: 12.5px; wrap: word-wrap; }
         }
         if !root.trying: VerticalLayout { alignment: center; TextButton { height: 34px; label: @tr("Sambungkan"); fill: Theme.accent; ink: Theme.on-accent; clicked => { Bridge.reconnect(); } } }
     }
@@ -582,6 +583,24 @@ export component ChatList inherits Rectangle {
             }
         }
         if Bridge.connection != Connection.online: Offline { }
+        // Once, and only when there is nothing more important to say.
+        if Bridge.asks-stars && Bridge.update-state != 3 && Bridge.update-state != 5 && Bridge.connection == Connection.online && !Bridge.calling && !Bridge.locked && Bridge.filter == 0 && search.text == "": Rectangle {
+            height: 88px;
+            background: Theme.field;
+            accessible-role: groupbox;
+            accessible-label: @tr("Suka Walrust? Kasih bintang, yuk");
+            VerticalLayout {
+                padding-left: 16px;
+                padding-right: 8px;
+                padding-top: 6px;
+                padding-bottom: 6px;
+                HorizontalLayout {
+                    Text { horizontal-stretch: 1; min-width: 0px; text: @tr("Suka Walrust? Kasih bintang, yuk"); color: Theme.ink; font-size: 14px; font-weight: 700; overflow: elide; vertical-alignment: center; }
+                    IconButton { label: @tr("Tutup"); icon: Glyphs.close; clicked => { Bridge.stars-answered(); } }
+                }
+                HorizontalLayout { padding-left: -5px; Stars { } }
+            }
+        }
         // What is in there is not told.
         if Bridge.filter == 0 && search.text == "" && Bridge.locked-chats > 0: Rectangle {
             height: 50px;

@@ -1,4 +1,5 @@
 //! What every click and key of the window does.
+use super::actions::Away;
 use super::more::Ask;
 use super::*;
 use crate::lang::t;
@@ -36,7 +37,12 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
             s.open(&chat, Some(target));
         }
     });
-    on!(on_close_chat, |s| s.close_chat());
+    on!(on_close_chat, |s| {
+        if !s.keeps_unsent(Away::Nowhere) {
+            s.close_chat();
+        }
+    });
+    on!(on_stay, |s| s.away = None);
     on!(on_open_settings, |s| s.open_settings());
     on!(on_close_settings, |s| {
         s.bridge(|b| {
@@ -166,6 +172,10 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
     on!(on_finish_maker, |s, send| s.finish_maker(send));
     on!(on_look_for_update, |s| s.look_for_update(true));
     on!(on_install_update, |s| s.install_update());
+    on!(on_stars_answered, |s| {
+        s.bridge(|b| b.set_asks_stars(false));
+        crate::invite::done();
+    });
     on!(on_switch_account, |s, id| {
         let id = u32::try_from(id).unwrap_or(0);
         s.change_account(Some(id));
@@ -490,7 +500,7 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
             "remove" => A::Remove(id),
             _ => {
                 s.bridge(|b| b.set_info_open(false));
-                return s.send(Command::StartChat { who: id });
+                return s.write_to(&id);
             }
         };
         s.act(action);
@@ -565,7 +575,10 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
     });
     on!(on_forget_contact, |s, id| s
         .send(Command::ForgetContact(id.into())));
-    on!(on_open_meta, |s| s.send(Command::StartMeta));
+    on!(on_open_meta, |s| {
+        s.start_for = 0;
+        s.send(Command::StartMeta);
+    });
     on!(on_start_call, |s, id, video| {
         if !s.may_call(video) {
             return;
@@ -840,6 +853,8 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
     });
     on!(on_close_start, |s| {
         s.start_first = None;
+        // Whoever is written to later must not be called instead.
+        s.start_for = 0;
         s.bridge(|b| b.set_start_open(false));
         s.focus_back();
     });
@@ -880,6 +895,7 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
         s.recorder = None;
         s.show_playing();
         s.focus_back();
+        s.go_away();
     });
     on!(on_record_send, |s| s.send_voice());
     on!(on_step_chat, |s, delta| s.step(delta));
@@ -991,6 +1007,7 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
         s.show_attachments();
         if s.attachments.is_empty() {
             s.focus_back();
+            s.go_away();
         }
     });
     on!(on_open_media, |s, row| {

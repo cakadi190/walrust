@@ -199,6 +199,7 @@ export component AppWindow inherits Window {
     function keep() {
         let files = Bridge.doubt == Doubt.files;
         Bridge.doubt = Doubt.none;
+        Bridge.stay();
         if files { root.focus-composer(); } else { Theme.refocus += 1; }
     }
     function lose(what: Doubt) {

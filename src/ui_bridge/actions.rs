@@ -11,6 +11,15 @@ const ALONE: std::time::Duration = std::time::Duration::from_secs(60);
 /// Tenths of a second that are drawn while something is recorded.
 const BARS: usize = 60;
 
+/// Where the user wants to go from a chat with something in it that is not sent yet.
+pub(super) enum Away {
+    Chat(String, Option<Cursor>),
+    Nowhere,
+    Filter(i32),
+    /// `None` for a new one.
+    Account(Option<u32>),
+}
+
 /// Large profile photos: as WhatsApp keeps them.
 pub(super) const FACE_SIDE: u32 = 640;
 
@@ -128,6 +137,7 @@ impl State {
 
     /// Everything about one chat that lies over the window.
     pub(super) fn close_pages(&mut self) {
+        self.away = None;
         self.picking = None;
         (self.votes_of, self.reactions_of) = (None, None);
         self.camera = None;
@@ -988,6 +998,11 @@ impl State {
     /// What the list on the left shows.
     pub(super) fn choose_filter(&mut self, filter: i32) {
         self.leave_hovered();
+        // The updates of others take the place of the chat.
+        let closes = view::Filter::from_index(filter) == view::Filter::Status;
+        if closes && self.keeps_unsent(Away::Filter(filter)) {
+            return;
+        }
         self.filter = view::Filter::from_index(filter);
         if self.filter != view::Filter::Locked {
             self.close_folder();
@@ -1253,6 +1268,33 @@ impl State {
         }
     }
 
+    /// Whether something here was not sent yet and leaving would throw it away. Then the
+    /// user is asked first, and `away` happens if they do not want it anymore.
+    pub(super) fn keeps_unsent(&mut self, away: Away) -> bool {
+        let spoken = |r: &Recorder| r.seconds() >= 5 && !r.hears_nothing();
+        let doubt = if !self.attachments.is_empty() {
+            ui::Doubt::Files
+        } else if self.recorder.as_ref().is_some_and(spoken) {
+            ui::Doubt::Recording
+        } else {
+            return false;
+        };
+        self.away = Some(away);
+        self.bridge(|b| b.set_doubt(doubt));
+        true
+    }
+
+    /// It was thrown away: goes where the user wanted to go, if anywhere.
+    pub(super) fn go_away(&mut self) {
+        match self.away.take() {
+            Some(Away::Chat(id, target)) => self.open(&id, target),
+            Some(Away::Nowhere) => self.close_chat(),
+            Some(Away::Filter(filter)) => self.choose_filter(filter),
+            Some(Away::Account(id)) => self.change_account(id),
+            None => {}
+        }
+    }
+
     pub(super) fn close_chat(&mut self) {
         self.recorder = None;
         self.player = None;
@@ -1281,6 +1323,7 @@ impl State {
         if b.get_doubt() != ui::Doubt::None {
             // Nothing is lost without an answer.
             b.set_doubt(ui::Doubt::None);
+            self.away = None;
             self.focus_back();
         } else if b.get_viewing() {
             self.close_viewer();
@@ -1689,6 +1732,12 @@ impl State {
         self.chats.iter().find(|c| c.id == self.current)
     }
 
+    /// Opens the chat with a person, which may be new.
+    pub(super) fn write_to(&mut self, id: &str) {
+        self.start_for = 0;
+        self.send(Command::StartChat { who: id.into() });
+    }
+
     pub(super) fn open(&mut self, id: &str, target: Option<Cursor>) {
         if self.is_hidden(id) {
             return self.open_folder(Some((id.into(), target)));
@@ -1696,7 +1745,18 @@ impl State {
         // Closed for good: it would take the keys.
         self.peek.stays = false;
         self.leave_hovered();
+        if !self.chats.iter().any(|c| c.id == id) {
+            // Somebody who called, but with whom nobody wrote yet. What is open stays until
+            // there is a chat: what is written must never go to another one than is shown.
+            return match id.ends_with("@g.us") || view::is_channel(id) {
+                true => self.error("Chat ini sudah tidak ada di Walrust."),
+                false => self.write_to(id),
+            };
+        }
         let same = self.current == id;
+        if !same && self.keeps_unsent(Away::Chat(id.into(), target)) {
+            return;
+        }
         if !same {
             // Neither belongs to the chat that is opened.
             self.recorder = None;
@@ -1706,7 +1766,7 @@ impl State {
         }
         self.current = id.into();
         let Some(chat) = self.chat().cloned() else {
-            return;
+            return self.close_chat();
         };
         self.take_back(id);
         self.marks.focus = target;
@@ -1876,7 +1936,8 @@ impl State {
         self.leave_mode();
     }
 
-    /// Photos first, then videos and documents; the text and the quote go with the first file.
+    /// Photos first, then videos, documents and sounds; the text and the quote go with the
+    /// first file.
     pub(super) fn send_files(
         &self,
         files: Vec<(PathBuf, model::Kind)>,
@@ -1892,13 +1953,23 @@ impl State {
             model::Kind::Image,
             model::Kind::Video,
             model::Kind::Document,
+            model::Kind::Audio,
         ] {
             let same = files.iter().filter(|f| f.1 == kind);
             let files: Vec<_> = same.map(|f| f.0.clone()).collect();
             if files.is_empty() {
                 continue;
             }
-            let (caption, quoted, mentions) = first.take().unwrap_or_default();
+            let (mut caption, mut quoted, mut mentions) = first.take().unwrap_or_default();
+            // Nothing can be written below a sound, so the words go on their own.
+            if kind == model::Kind::Audio && !caption.is_empty() {
+                self.send(Command::SendText {
+                    chat: self.current.clone(),
+                    text: std::mem::take(&mut caption),
+                    quoted: quoted.take(),
+                    mentions: std::mem::take(&mut mentions),
+                });
+            }
             self.send(Command::SendFiles {
                 chat: self.current.clone(),
                 files,

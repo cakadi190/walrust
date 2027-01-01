@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://bahyra26.github.io/walrust/light.png">
 <link rel="icon" href="logo.png">
 <style>
-:root{color-scheme:light dark;--sky1:light-dark(#0d5b40,#06231a);--sky2:light-dark(#13805a,#0d5a40);--w1:light-dark(#1c9a6d,#127251);--w2:light-dark(#0f6a4a,#0c4e38);--bg:light-dark(#fbfaf7,#0f1413);--ink:light-dark(#10201a,#edf4f0);--soft:light-dark(#47584f,#a9bab1);--line:light-dark(#d9e0da,#26332d);--ice:light-dark(#e3f1ea,#14231d);--rust:light-dark(#a5441f,#f0915f);--sea:light-dark(#0a4a34,#08331f);--go:light-dark(#157347,#34c77b)}
+:root{color-scheme:light dark;--sky1:light-dark(#0d5b40,#06231a);--sky2:light-dark(#13805a,#0d5a40);--w1:light-dark(#1c9a6d,#127251);--w2:light-dark(#0f6a4a,#0c4e38);--bg:light-dark(#fbfaf7,#0f1413);--ink:light-dark(#10201a,#edf4f0);--soft:light-dark(#47584f,#a9bab1);--line:light-dark(#d9e0da,#26332d);--ice:light-dark(#e3f1ea,#14231d);--rust:light-dark(#a5441f,#f0915f);--sea:light-dark(#0a4a34,#08331f);--go:light-dark(#157347,#34c77b);--star:light-dark(#d98e04,#ffc93c)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow-x:clip}
@@ -41,7 +41,7 @@ nav .set{display:flex;gap:8px}
 nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
 /* On a wide screen the menu is only its links, in the bar. */
 .menu{display:contents;color:inherit}.menu .top,nav .burger{display:none}
-@media(max-width:760px){
+@media(max-width:940px){
   nav .burger{display:grid;place-items:center;padding:0;width:44px;height:44px;border-radius:14px}
   .burger i,.burger i::before,.burger i::after{display:block;width:20px;height:2px;border-radius:2px;background:currentColor;content:""}
   .burger i::before{transform:translateY(-6px)}.burger i::after{transform:translateY(4px)}
@@ -51,7 +51,7 @@ nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
   .menu a{padding:13px 14px;border-radius:14px;font-size:18px;font-weight:600}.menu a:hover{background:#ffffff1c;text-decoration:none}
   nav .menu .set{margin-top:auto;padding-top:16px;border-top:1px solid #ffffff26}.menu .set button{flex:1;min-height:48px;border-radius:24px}
 }
-@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+@media(max-width:940px) and (prefers-reduced-motion:no-preference){
   .menu{translate:100%;transition:translate .28s cubic-bezier(.2,.8,.2,1),overlay .28s allow-discrete,display .28s allow-discrete}
   .menu:popover-open{translate:0}@starting-style{.menu:popover-open{translate:100%}}
 }
@@ -130,6 +130,39 @@ pre{margin:0;background:#0b2219;color:#d9f3e6;border-radius:12px;padding:20px;ov
 .safe code{overflow-wrap:anywhere}
 .steps{display:block}.steps ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 36px}
 .warn{margin-top:30px;max-width:none;padding-top:22px;border-top:1px solid var(--line);color:var(--soft)}.warn b{color:var(--ink)}
+/* Reviews */
+#ulasan [hidden]{display:none}
+.five{position:relative;display:inline-flex;color:var(--line)}.five svg{width:1.1em;height:1.1em;flex:none}
+.five span{position:absolute;inset:0;display:flex;color:var(--star);clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}
+.rated{display:inline-flex;align-items:center;gap:8px;margin-top:22px;color:#fff;font-weight:600;text-decoration:none}.rated:hover{text-decoration:underline}.rated svg{width:20px;height:20px;color:#ffc93c}.rated[hidden]{display:none}
+.opinions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:start;margin-top:36px}
+.score b{display:block;font-size:clamp(64px,9vw,112px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.score .five{font-size:26px;margin:10px 0 6px}.score p{color:var(--soft)}
+.score.none{align-self:center}.score.none b,.score.none .spread{display:none}.score.none .five{font-size:clamp(36px,4.4vw,54px);margin:0 0 14px}.score.none p{color:var(--ink);font-size:clamp(20px,2.2vw,26px);font-weight:600;max-width:22ch;text-wrap:balance}
+.spread{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:9px;max-width:380px}
+.spread li{display:grid;grid-template-columns:34px minmax(0,1fr) 38px;gap:12px;align-items:center;font-variant-numeric:tabular-nums;color:var(--soft);font-size:15px}
+.spread li>span:first-child{display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-weight:600}.spread svg{width:14px;height:14px;color:var(--star)}
+.spread i{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.spread i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--go);border-radius:5px}
+.say{display:grid;gap:18px;padding:clamp(20px,3vw,32px);border-radius:20px;background:var(--ice)}
+.say h3{font-size:22px;margin:0}.say label,.say legend{font-weight:600;padding:0}.say fieldset{border:0;margin:0;padding:0}
+.say .pick{display:flex;margin:4px 0 0 -7px}.pick label{position:relative;display:grid;place-items:center;width:48px;height:48px;color:light-dark(#b9c9bf,#3b4f45);cursor:pointer}
+.pick svg{width:34px;height:34px}.pick input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.pick label:has(input:focus-visible){outline:3px solid var(--rust);border-radius:12px}
+.pick label:has(input:checked),.pick label:has(~label input:checked){color:var(--star)}
+.say .box{display:block;width:100%;margin-top:6px;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid light-dark(#8fa398,#5a6f65);border-radius:12px;padding:11px 14px}textarea.box{resize:vertical;min-height:104px}
+.say .under{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:14px;font-weight:400}
+.under span+span{flex:none}.say .row button{min-height:48px}.say .row .btn{border:0;padding:0 26px}.say button:disabled{opacity:.6;cursor:default}
+.say .tell{font-weight:600;margin:0}.say .tell:empty{display:none}.say .tell.bad{color:light-dark(#a32a1c,#ff9d86)}.say .tell:not(.bad){color:var(--go)}
+.say .fine{font-size:14px;color:var(--soft)}
+.voices{margin:48px 0 0;padding:0;list-style:none;columns:3;column-gap:44px}
+.voices li{break-inside:avoid;padding:20px 0;border-top:1px solid var(--line)}
+.voices .five{font-size:17px}.voices p{margin:8px 0 10px;overflow-wrap:anywhere}
+.voices b{overflow-wrap:anywhere}.voices small{color:var(--soft);font-size:14px}.voices em{font-style:normal;font-size:13px;font-weight:650;color:var(--go)}
+.starred{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-top:36px;padding-top:28px;border-top:1px solid var(--line)}
+.btn.plain{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px light-dark(#8fa398,#5a6f65)}.btn svg{width:18px;height:18px;margin-right:9px}
+@media(max-width:1000px){.voices{columns:2}}
+@media(max-width:820px){.opinions{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.voices{columns:1}}
 footer{background:var(--sea);color:#e3f5ec}
 footer .in{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center}
 footer img{width:64px}footer p{flex:1 1 320px;font-size:15px}
@@ -180,6 +213,10 @@ header.still *{animation-play-state:paused}
 .btn:hover,.dots button:hover{transform:translateY(-2px)}.btn:active,.dots button:active,.row button:active{transform:scale(.95)}
 .bars i{transform-origin:left;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}.bars.wait i{transform:scaleX(0)}
 .win,.win *{transition:background-color .3s,color .3s,stroke .3s}
+@media(hover:hover){.pick:hover label{color:light-dark(#b9c9bf,#3b4f45)}.pick label:hover,.pick label:has(~label:hover){color:var(--star)!important}}
+.pick svg{transition:transform .16s}.pick label:active svg{transform:scale(.86)}
+.spread i::before{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.voices .fresh{animation:pop .45s cubic-bezier(.2,1.1,.4,1);transform-origin:0 0}
 .win .sent{animation:pop .35s cubic-bezier(.2,1.3,.4,1);transform-origin:100% 100%}
 }
 @keyframes drift{to{transform:translateX(var(--by,300px))}}
@@ -195,17 +232,19 @@ header.still *{animation-play-state:paused}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
   <symbol id="b" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.5"/><path d="M10 18a10.500 10.500 0 0 1 7-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
   <symbol id="f" viewBox="0 0 120 60"><path d="M4 30C22 4 62 2 86 26l26-18c-6 14-6 30 0 44L86 34C62 58 22 56 4 30Z" fill="currentColor"/><circle cx="26" cy="25" r="4" fill="var(--bg)"/><path d="M44 14c7 10 7 22 0 32" fill="none" stroke="var(--bg)" stroke-width="3"/></symbol>
   <symbol id="k" viewBox="0 0 120 300" preserveAspectRatio="xMidYMax meet"><g fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"><path d="M60 300c-30-50 26-90 0-140s22-84 2-150"/><path d="M28 300c-22-40 14-66-4-104s10-52 0-84"/><path d="M94 300c22-34-16-62 4-96s-10-42 2-70"/></g></symbol>
 </defs></svg>
 <header>
-  <nav><b>Walrust</b><button class="burger" popovertarget="menu" aria-label="Menu"><i></i></button><div class="menu" id="menu" popover><div class="top"><b>Walrust</b><button popovertarget="menu" popovertargetaction="hide"><span class="hide" data-t="shutmenu">Tutup menu</span><span aria-hidden="true">✕</span></button></div><a class="x" href="#fitur" data-t="nav1">Fitur</a><a class="x" href="#intip" data-t="nav4">Intip</a><a class="x" href="#tema" data-t="nav2">Tema</a><a class="x" href="#privasi" data-t="nav3">Privasi</a><a class="x" href="#ikut" data-t="nav5">Ikut bangun</a><a href="https://github.com/bahyra26/walrust">GitHub</a><span class="set"><button id="lang" aria-label="Switch to English">EN</button><button id="night" aria-pressed="false" data-t="night">Mode malam</button></span></div></nav>
+  <nav><b>Walrust</b><button class="burger" popovertarget="menu" aria-label="Menu"><i></i></button><div class="menu" id="menu" popover><div class="top"><b>Walrust</b><button popovertarget="menu" popovertargetaction="hide"><span class="hide" data-t="shutmenu">Tutup menu</span><span aria-hidden="true">✕</span></button></div><a class="x" href="#fitur" data-t="nav1">Fitur</a><a class="x" href="#intip" data-t="nav4">Intip</a><a class="x" href="#tema" data-t="nav2">Tema</a><a class="x" href="#privasi" data-t="nav3">Privasi</a><a class="x" href="#ulasan" data-t="nav6">Ulasan</a><a class="x" href="#ikut" data-t="nav5">Ikut bangun</a><a href="https://github.com/bahyra26/walrust">GitHub</a><span class="set"><button id="lang" aria-label="Switch to English">EN</button><button id="night" aria-pressed="false" data-t="night">Mode malam</button></span></div></nav>
   <div class="hero">
     <div>
       <h1 data-t="h1">Chat jalan terus, laptop tetap enteng</h1>
       <p data-t="sub">Walrust adalah aplikasi WhatsApp tidak resmi untuk Windows dan Linux. Ukurannya kecil, hemat memori, gratis, dan kodenya terbuka.</p>
       <div class="go"><div class="split"><a class="btn dl" href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-setup.exe" data-t="get">Unduh untuk Windows</a><details class="more"><summary class="btn"><span class="hide" data-t="other">Pilihan unduhan lain</span></summary><div class="drop"><ul id="os-win" aria-label="Windows"><li class="head">Windows · x64</li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-setup.exe" data-t="m1">Installer .exe, Windows 10 dan 11</a></li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-windows-x64.zip" data-t="m2">Zip tanpa dipasang, Windows 10 dan 11</a></li><li class="head">Windows · x86 (32-bit)</li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-windows7-x86.zip" data-t="m3">Zip, Windows 7, 8, dan 32-bit</a></li></ul><p class="sep" data-t="os">Sistem lain</p><ul id="os-linux" aria-label="Linux"><li class="head">Linux · x64 (amd64)</li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-linux-amd64.deb" data-t="m4">.deb, Debian, Ubuntu, dan turunannya</a></li><li><a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-linux-x86_64.AppImage" data-t="m5">AppImage, distribusi lain</a></li></ul></div></details></div><a class="btn ghost" href="https://github.com/bahyra26/walrust" data-t="code">Lihat kodenya</a></div>
+      <a class="rated" id="rated" href="#ulasan" hidden><svg aria-hidden="true"><use href="#star"/></svg><span></span></a>
       <p class="small req" data-t="req">Satu installer untuk Windows 10 dan 11, juga percobaan untuk Windows 7 dan 8. 30,9 MB, tidak butuh admin. Lebih suka tanpa dipasang? Ambil zip untuk <a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-windows-x64.zip">Windows 10 dan 11</a> atau <a href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-windows7-x86.zip">Windows 7, 8, dan 32-bit</a>.</p>
     </div>
     <div class="walrus" id="walrus"><canvas aria-hidden="true"></canvas>
@@ -371,7 +410,26 @@ cargo run --profile quick -- --demo</code></pre></div>
   <pre><code>sudo apt install ./walrust-linux-amd64.deb</code></pre>
   <p class="go" style="margin-top:20px"><a class="btn solid" href="https://github.com/bahyra26/walrust/releases/latest/download/walrust-linux-amd64.deb" data-t="lb">Ambil paket .deb</a></p>
 </div></section>
-<section class="band" id="ikut"><div class="deep" aria-hidden="true"><svg viewBox="0 0 40 40" data-p="-220" style="--x:3%;--y:22%;--s:48px;--w:48px"><g><use href="#b"/></g></svg><svg viewBox="0 0 40 40" data-p="-340" style="--x:56%;--y:10%;--s:88px;--w:88px;--o:0.12"><g><use href="#b"/></g></svg><svg viewBox="0 0 120 60" data-p="-200" style="--x:88%;--y:76%;--s:104px;--w:104px;--o:0.17"><g class="swim"><use href="#f"/></g></svg></div><div class="in">
+<section class="band" id="ulasan"><div class="deep" aria-hidden="true"><svg viewBox="0 0 120 60" data-p="-210" style="--x:86%;--y:7%;--s:100px;--w:100px;--o:0.16"><g class="swim"><use href="#f"/></g></svg><svg viewBox="0 0 40 40" data-p="-300" style="--x:95%;--y:46%;--s:54px;--w:54px;--o:0.14"><g><use href="#b"/></g></svg></div><div class="in">
+  <h2 data-t="u">Kata yang sudah pakai</h2>
+  <p class="lead" id="said" role="status"></p>
+  <div class="opinions" id="opinions" hidden>
+    <div class="score" id="score"><b></b><span class="five" aria-hidden="true"></span><p></p><ul class="spread"></ul></div>
+    <form class="say" id="say" novalidate>
+      <h3 id="asks"></h3>
+      <fieldset><legend data-t="us">Bintang</legend><div class="pick"><label><input type="radio" name="stars" value="1" data-n="1"><svg aria-hidden="true"><use href="#star"/></svg></label><label><input type="radio" name="stars" value="2" data-n="2"><svg aria-hidden="true"><use href="#star"/></svg></label><label><input type="radio" name="stars" value="3" data-n="3"><svg aria-hidden="true"><use href="#star"/></svg></label><label><input type="radio" name="stars" value="4" data-n="4"><svg aria-hidden="true"><use href="#star"/></svg></label><label><input type="radio" name="stars" value="5" data-n="5"><svg aria-hidden="true"><use href="#star"/></svg></label></div></fieldset>
+      <label><span data-t="un">Nama</span><input class="box" name="name" maxlength="40" autocomplete="nickname" required></label>
+      <label><span data-t="uw">Ceritakan pengalamanmu (boleh dikosongkan)</span><textarea class="box" name="words" maxlength="500" rows="4"></textarea><span class="under"><span data-t="uh">Jangan tulis nomor HP atau link, semua orang bisa membacanya.</span><span id="left">0/500</span></span></label>
+      <p class="tell" id="tell" role="status"></p>
+      <div class="row"><button class="btn solid" id="send"></button><button type="button" id="drop" hidden></button></div>
+      <p class="fine" data-t="up">Nama, bintang, dan tulisanmu disimpan di Supabase. Alamat IP disimpan teracak cuma untuk menahan spam, lalu dihapus setelah sehari.</p>
+    </form>
+  </div>
+  <ul class="voices" id="voices"></ul>
+  <p class="row"><button id="older" data-t="um" hidden>Tampilkan lagi</button></p>
+  <div class="starred"><p data-t="ug">Punya akun GitHub? Bintangmu membantu orang lain menemukan Walrust.</p><a class="btn plain" href="https://github.com/bahyra26/walrust"><svg aria-hidden="true"><use href="#star"/></svg><span data-t="ugb">Beri bintang di GitHub</span></a></div>
+</div></section>
+<section class="band ice" id="ikut"><div class="deep" aria-hidden="true"><svg viewBox="0 0 40 40" data-p="-220" style="--x:3%;--y:22%;--s:48px;--w:48px"><g><use href="#b"/></g></svg><svg viewBox="0 0 40 40" data-p="-340" style="--x:56%;--y:10%;--s:88px;--w:88px;--o:0.12"><g><use href="#b"/></g></svg><svg viewBox="0 0 120 60" data-p="-200" style="--x:88%;--y:76%;--s:104px;--w:104px;--o:0.17"><g class="swim"><use href="#f"/></g></svg></div><div class="in">
   <h2 data-t="i">Ayo bangun Walrust bareng</h2>
   <p class="lead" data-t="ip">Kodenya terbuka, dan siapa saja boleh ikut. Caranya cuma empat langkah.</p>
   <div class="safe steps">
@@ -386,7 +444,7 @@ cargo run --profile quick -- --demo</code></pre></div>
   <p class="go" style="margin-top:20px"><a class="btn solid" href="https://github.com/bahyra26/walrust/blob/main/CONTRIBUTING.md" data-t="ib">Cara ikut membangun</a></p>
 </div></section>
 </main>
-<footer class="band"><div class="deep" aria-hidden="true"><svg viewBox="0 0 120 300" data-p="-60" style="--x:86%;--y:10%;--s:170px;--w:170px;--o:0.2"><g class="sway"><use href="#k"/></g></svg><svg viewBox="0 0 40 40" data-p="-150" style="--x:62%;--y:30%;--s:40px;--w:40px"><g><use href="#b"/></g></svg><svg viewBox="0 0 40 40" data-p="-90" style="--x:70%;--y:64%;--s:22px;--w:22px"><g><use href="#b"/></g></svg><svg viewBox="0 0 120 300" data-p="-120" style="--x:74%;--y:40%;--s:110px;--w:110px;--o:0.14"><g class="sway"><use href="#k"/></g></svg></div><div class="in"><img src="logo.png" alt=""><p data-t="foot">Walrust berlisensi GPL-3.0. Tidak dibuat oleh dan tidak berafiliasi dengan WhatsApp atau Meta. WhatsApp adalah merek dagang pemiliknya.</p><a href="https://github.com/bahyra26/walrust">github.com/bahyra26/walrust</a></div></footer>
+<footer class="band"><div class="deep" aria-hidden="true"><svg viewBox="0 0 120 300" data-p="-60" style="--x:86%;--y:10%;--s:170px;--w:170px;--o:0.2"><g class="sway"><use href="#k"/></g></svg><svg viewBox="0 0 40 40" data-p="-150" style="--x:62%;--y:30%;--s:40px;--w:40px"><g><use href="#b"/></g></svg><svg viewBox="0 0 40 40" data-p="-90" style="--x:70%;--y:64%;--s:22px;--w:22px"><g><use href="#b"/></g></svg><svg viewBox="0 0 120 300" data-p="-120" style="--x:74%;--y:40%;--s:110px;--w:110px;--o:0.14"><g class="sway"><use href="#k"/></g></svg></div><div class="in"><img src="logo.png" alt=""><p data-t="foot">Walrust berlisensi GPL-3.0. Tidak dibuat oleh dan tidak berafiliasi dengan WhatsApp atau Meta. WhatsApp adalah merek dagang pemiliknya.</p><p style="flex:none"><span data-t="by">Dibuat oleh <a href="https://www.instagram.com/enteng.dev/">enteng.dev</a> bersama <a href="https://github.com/bahyra26/walrust/graphs/contributors">para kontributor</a></span><br><a href="https://github.com/bahyra26/walrust">github.com/bahyra26/walrust</a></p></div></footer>
 <script>
 {
 // The same sums as src/look.rs.
@@ -398,7 +456,12 @@ const light=c=>{const [r,g,b]=c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
 const contrast=(a,b)=>{const x=light(a),y=light(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const until=(c,to,from,n)=>{for(let i=0;i<=20;i++){const m=mix(to,c,i/20);if(contrast(m,from)>=n)return m}return to};
 // Indonesian is written in the page itself.
-const id={getlin:'Unduh untuk Linux',reqlin:'Paket .deb untuk Debian 13, Ubuntu, dan turunannya, di PC 64-bit Intel atau AMD. Memakai sistem lain? Buka panah di samping tombol.',light:'Terang',dark:'Gelap',copied:'Tersalin',press:'Tekan Ctrl+C',day:'Mode terang'};
+const id={getlin:'Unduh untuk Linux',reqlin:'Paket .deb untuk Debian 13, Ubuntu, dan turunannya, di PC 64-bit Intel atau AMD. Memakai sistem lain? Buka panah di samping tombol.',light:'Terang',dark:'Gelap',copied:'Tersalin',press:'Tekan Ctrl+C',day:'Mode terang',
+none:'Belum ada ulasan. Jadi yang pertama, yuk!',some:'Ulasan asli dari orang yang memakai Walrust. Yang baru muncul di sini dengan sendirinya.',lost:'Ulasan sedang tidak bisa dimuat. Coba lagi nanti, ya.',
+count:n=>`${n} ulasan`,from:(a,n)=>`${a} dari ${n} ulasan`,outof:n=>`${n} dari 5 bintang`,
+ask:'Gimana Walrust menurutmu?',yours:'Ulasanmu',post:'Kirim ulasan',change:'Simpan perubahan',sending:'Mengirim…',drop:'Hapus ulasanku',sure:'Yakin dihapus? Klik lagi',
+thanks:'Makasih! Ulasanmu sudah tampil.',changed:'Perubahannya sudah tampil.',gone:'Ulasanmu sudah dihapus.',mine:'Ulasanmu',
+refused:{stars:'Pilih bintangnya dulu, ya.',name:'Tulis nama 2 sampai 40 huruf.',taken:'Nama itu tidak bisa dipakai. Coba nama lain.',long:'Tulisannya paling panjang 500 huruf.',link:'Link tidak bisa dikirim di sini. Coba hapus dulu.',number:'Ada nomor HP di tulisanmu. Hapus dulu biar aman.',rude:'Ada kata yang kurang sopan. Coba diubah sedikit.',often:'Kiriman dari jaringanmu sudah terlalu banyak. Coba lagi nanti.',busy:'Sedang ramai sekali. Coba lagi sebentar lagi.',closed:'Ulasan baru sedang ditutup sementara.',net:'Tidak terkirim. Cek internetmu, lalu coba lagi.'}};
 const en={
 getlin:'Download for Linux',reqlin:'A .deb package for Debian 13, Ubuntu and their derivatives, on 64-bit Intel or AMD PCs. On something else? Open the arrow beside the button.',
 shutmenu:'Close menu',other:'Other downloads',os:'Other systems',m1:'.exe installer, Windows 10 and 11',m2:'Zip without installing, Windows 10 and 11',m3:'Zip, Windows 7, 8, and 32-bit',m4:'.deb, Debian, Ubuntu and derivatives',m5:'AppImage, other distributions',
@@ -457,6 +520,15 @@ j1:'Fork it on GitHub',j1p:'Copy the code to your account, then to your PC.',
 j2:'Change the code',j2p:'Try it with made-up chats, without a WhatsApp account.',
 j3:'Send a pull request',j3p:'Say what changes.',
 j4:'Be a contributor',j4p:'Once we have read and approved it, your code is in and your name is listed.',
+nav6:'Reviews',u:'What people say',us:'Stars',un:'Name',uw:'Tell us how it went (may stay empty)',uh:'Leave out phone numbers and links, everybody can read this.',
+up:'Your name, stars and words are kept at Supabase. Your IP address is scrambled, only used against spam, and deleted after a day.',um:'Show more',
+ug:'On GitHub? A star helps others find Walrust.',ugb:'Star it on GitHub',
+by:'Made by <a href="https://www.instagram.com/enteng.dev/">enteng.dev</a> together with <a href="https://github.com/bahyra26/walrust/graphs/contributors">the contributors</a>',
+none:'No reviews yet. Be the first!',some:'Real reviews by people who use Walrust. New ones show up here by themselves.',lost:'The reviews cannot be loaded right now. Please try again later.',
+count:n=>n==1?'1 review':`${n} reviews`,from:(a,n)=>`${a} from ${n==1?'1 review':`${n} reviews`}`,outof:n=>`${n} of 5 stars`,
+ask:'How do you like Walrust?',yours:'Your review',post:'Send review',change:'Save changes',sending:'Sending…',drop:'Delete my review',sure:'Really delete? Click again',
+thanks:'Thank you! Your review is up.',changed:'Your changes are up.',gone:'Your review is deleted.',mine:'Your review',
+refused:{stars:'Please choose the stars first.',name:'Please write a name with 2 to 40 letters.',taken:'This name cannot be used. Please try another.',long:'Please stay within 500 letters.',link:'Links cannot be sent here. Please remove it.',number:'There is a phone number in your text. Please remove it to be safe.',rude:'A word in there is not very kind. Please change it a little.',often:'Too much was sent from your network. Please try again later.',busy:'It is very busy right now. Please try again in a moment.',closed:'New reviews are closed for a while.',net:'Not sent. Check your internet and try again.'},
 nav5:'Join in',i:'Build Walrust with us',ip:'The code is open, and anybody can join in. It takes four steps.',ib:'How to join in',iy:'Thank you, <a href="https://github.com/cakadi190">cakadi190</a>! The Linux version, several accounts and the new sign-in page began with that pull request.',
 dev:'Like to tinker? Build it yourself with <a href="https://rustup.rs">Rust</a>, then <a href="https://github.com/bahyra26/walrust/blob/main/CONTRIBUTING.md">help make it better</a>.',
 foot:'Walrust is licensed under GPL-3.0. It is not made by or affiliated with WhatsApp or Meta. WhatsApp is a trademark of its owner.'};
@@ -534,6 +606,116 @@ people[0].click();
 $('shut').onclick=()=>shut()?.focus();
 $('read').onclick=()=>{const b=shut();b?.querySelector('em')?.remove();b?.focus();$('quiet').textContent=quiet[root.lang=='en'?'en':'id'][1]};
 $('app').onkeydown=e=>{if(e.key=='Escape'&&seen>=0){e.preventDefault();shut()?.focus()}};
+
+// The reviews are in a database of their own, scripts/reviews.sql, which only lets this key read
+// and send them. Walrust itself never talks to it.
+const api='https://wcuqbdsrqhwwpckqlfnh.supabase.co/rest/v1/rpc/',key='sb_publishable_gYvQm4cdQk_zouzZT9gB8g_bR5cOpb3';
+const ask=async(what,send)=>{
+  const answer=await fetch(api+what,{signal:AbortSignal.timeout(12000),headers:{apikey:key,...send&&{'Content-Type':'application/json'}},...send&&{method:'POST',body:JSON.stringify(send)}});
+  if(!answer.ok)throw Error(answer.status);
+  return answer.json();
+};
+const say=$('say'),field=say.elements,voices=$('voices');
+let sum=null,list=[],lost=false,told=null,doubt=0,sending=false;
+const mine=()=>{try{return JSON.parse(kept('review'))}catch{return null}};
+const five=n=>{const e=document.createElement('span');e.className='five';e.setAttribute('role','img');e.setAttribute('aria-label',word('outof')(n));stars(e,n);return e};
+const stars=(e,n)=>{const row='<svg aria-hidden="true"><use href="#star"/></svg>'.repeat(5);e.innerHTML=`${row}<span>${row}</span>`;e.style.setProperty('--p',`${n*20}%`)};
+const number=(n,digits=0)=>n.toLocaleString(root.lang=='en'?'en':'id',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+const shown=new Map;
+function draw(){
+  $('said').textContent=word(lost?'lost':'some');$('said').hidden=!lost&&!sum?.count;
+  $('opinions').hidden=!sum;$('rated').hidden=!sum?.count;
+  for(const i of document.querySelectorAll('.pick input'))i.setAttribute('aria-label',word('outof')(i.value));
+  const my=mine();
+  $('asks').textContent=word(my?'yours':'ask');$('send').textContent=word(sending?'sending':my?'change':'post');$('send').disabled=sending;
+  $('drop').hidden=!my;$('drop').disabled=sending;$('drop').textContent=word(doubt?'sure':'drop');
+  $('tell').className=told&&told in id.refused?'tell bad':'tell';$('tell').textContent=told?word('refused')[told]??word(told):'';
+  $('left').textContent=`${field.words.value.length}/500`;
+  if(!sum)return;
+  say.hidden=!sum.open&&!my;$('score').classList.toggle('none',!sum.count);
+  const [big,row,text,spread]=$('score').children;
+  if(!sum.count){stars(row,0);text.textContent=word('none')}
+  else{
+    const a=number(+sum.average,1);
+    big.textContent=a;stars(row,sum.average);text.textContent=word('count')(number(sum.count));
+    $('rated').lastChild.textContent=word('from')(a,number(sum.count));
+    if(!spread.children.length)spread.innerHTML=[5,4,3,2,1].map(n=>`<li><span>${n}<svg aria-hidden="true"><use href="#star"/></svg></span><i></i><span></span></li>`).join('');
+    [5,4,3,2,1].forEach((n,i)=>{const [,bar,many]=spread.children[i].children;bar.style.setProperty('--p',`${sum.stars[n-1]/sum.count*100}%`);many.textContent=number(sum.stars[n-1])});
+  }
+  // What others wrote is only ever text, never part of the page.
+  const first=!shown.size;
+  const rows=list.map(r=>{
+    const e=document.createElement('li'),p=document.createElement('p'),b=document.createElement('b'),s=document.createElement('small');
+    e.append(five(r.stars));
+    if(r.words){p.textContent=r.words;e.append(p)}else e.append(document.createElement('br'));
+    b.textContent=r.name;s.textContent=' · '+new Date(r.written).toLocaleDateString(root.lang=='en'?'en-GB':'id',{day:'numeric',month:'short',year:'numeric'});
+    e.append(b,s);
+    if(my?.id==r.id){const m=document.createElement('em');m.textContent=' · '+word('mine');e.append(m)}
+    if(!first&&shown.get(r.id)!=r.written)e.className='fresh';
+    return e;
+  });
+  shown.clear();for(const r of list)shown.set(r.id,r.written);
+  voices.replaceChildren(...rows);
+  $('older').hidden=list.length>=sum.count;
+}
+const page=12;
+// All of it is only asked for when something changed.
+async function look(){
+  try{
+    const now=await ask('reviews_summary');
+    if(!lost&&sum?.change==now.change&&sum.open==now.open)return;
+    const top=now.count?await ask(`read_reviews?amount=${Math.min(60,Math.max(page,list.length))}`):[];
+    const last=top.at(-1)?.id??Infinity;
+    list=[...top,...top.length<60?[]:list.filter(r=>r.id<last)];
+    sum=now;lost=false;
+  }catch{
+    // What is there already stays.
+    if(sum)return;
+    lost=true;
+  }
+  draw();
+}
+$('older').onclick=async()=>{
+  try{const more=await ask(`read_reviews?amount=${page}&before=${list.at(-1).id}`),at=list.length;for(const r of more)shown.set(r.id,r.written);list.push(...more);draw();const e=voices.children[at];if(e){e.tabIndex=-1;e.focus({preventScroll:true})}}catch{}
+};
+// Every ten seconds, while the reviews are in view.
+let near=false,clock=0;
+const watch=()=>{clearInterval(clock);if(near&&!document.hidden){look();clock=setInterval(look,1e4)}};
+new IntersectionObserver(([e])=>{near=e.isIntersecting;watch()}).observe($('ulasan'));
+document.addEventListener('visibilitychange',watch);
+$('app').addEventListener('speak',draw);
+const fill=()=>{const my=mine();field.name.value=my?.name??'';field.words.value=my?.words??'';for(const i of field.stars)i.checked=i.value==my?.stars};
+const sure=on=>{clearTimeout(doubt);doubt=on?setTimeout(()=>{doubt=0;draw()},5e3):0};
+field.words.oninput=()=>{$('left').textContent=`${field.words.value.length}/500`};
+say.onsubmit=async e=>{
+  e.preventDefault();if(sending)return;
+  const review={name:field.name.value.trim(),stars:+field.stars.value,words:field.words.value.trim()};
+  sure(false);told=!review.stars?'stars':review.name.length<2?'name':null;
+  if(told){draw();(told=='stars'?field.stars[0]:field.name).focus();return}
+  const my=mine();let device=kept('device');
+  if(!device)keep('device',device=crypto.randomUUID());
+  sending=true;draw();
+  try{
+    const answer=await ask('send_review',{...review,device});
+    told=answer.problem??(my?'changed':'thanks');
+    if(!answer.problem)keep('review',JSON.stringify({...review,id:answer.id}));
+    if(['name','taken'].includes(told))field.name.focus();
+  }catch{told='net'}
+  sending=false;draw();look();
+};
+$('drop').onclick=async()=>{
+  if(!doubt){sure(true);draw();return}
+  sure(false);sending=true;draw();
+  try{await ask('delete_review',{device:kept('device')});localStorage.removeItem('review');fill();told='gone'}catch{told='net'}
+  sending=false;draw();look();
+};
+// Walrust opens #ulasan-4 when somebody clicks its fourth star.
+const chosen=()=>{
+  const n=location.hash.match(/^#ulasan-([1-5])$/)?.[1];
+  if(!n)return;
+  field.stars[n-1].checked=true;$('ulasan').scrollIntoView();
+};
+fill();draw();look().then(chosen);addEventListener('hashchange',chosen);
 
 // Near things pass by faster than far ones, with the page and a little with the pointer.
 const calm=matchMedia('(prefers-reduced-motion:reduce)');

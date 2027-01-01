@@ -1527,6 +1527,9 @@ fn inline(line: &str, out: &mut String, markdown: bool, mentions: &[Mention]) ->
     let mut formatted = false;
     let mut rest = line;
     let mut before = ' ';
+    // Marks that have no twin anymore. Looking for it at each of them would take very long
+    // in a long text that is full of them.
+    let mut alone = String::new();
     while let Some(c) = rest.chars().next() {
         if !before.is_alphanumeric() {
             if let Some(url) = link_at(rest) {
@@ -1580,9 +1583,11 @@ fn inline(line: &str, out: &mut String, markdown: bool, mentions: &[Mention]) ->
                 '`' => "`",
                 _ => "",
             };
-            if !mark.is_empty()
-                && let Some(inner) = delimited(rest, c)
-            {
+            let inner = (!mark.is_empty() && !alone.contains(c)).then(|| delimited(rest, c));
+            if inner == Some(None) && !rest[1..].starts_with(' ') {
+                alone.push(c);
+            }
+            if let Some(Some(inner)) = inner {
                 if !markdown {
                     mark = "";
                 }
@@ -1609,10 +1614,13 @@ fn inline(line: &str, out: &mut String, markdown: bool, mentions: &[Mention]) ->
 /// Text between `mark` at the start of `s` and its closing twin.
 fn delimited(s: &str, mark: char) -> Option<&str> {
     let body = &s[1..];
+    if body.starts_with(' ') {
+        return None;
+    }
     body.match_indices(mark)
         .map(|(end, _)| (&body[..end], &body[end + 1..]))
         .find_map(|(inner, after)| {
-            let tight = !inner.is_empty() && !inner.starts_with(' ') && !inner.ends_with(' ');
+            let tight = !inner.is_empty() && !inner.ends_with(' ');
             let closed = !after.starts_with(char::is_alphanumeric);
             (tight && closed).then_some(inner)
         })
@@ -1635,6 +1643,20 @@ mod tests {
     use crate::model::{MessageKey, Status};
     use chrono::FixedOffset;
     use slint::Model as _;
+
+    #[test]
+    fn a_long_text_full_of_marks_does_not_hold_up_the_window() {
+        let begun = std::time::Instant::now();
+        for bit in ["@~Yoga", "*a", " _b", "~ ", "`x ", "*a _b ~c "] {
+            let text = bit.repeat(65_000 / bit.len());
+            assert_eq!(one_line(Kind::Text, &text), text.trim());
+        }
+        assert!(begun.elapsed().as_secs() < 5, "{:?}", begun.elapsed());
+        // A mark without a twin says nothing about those before it, or about other marks.
+        let plain = |text| one_line(Kind::Text, text);
+        assert_eq!(plain("* a* *b* _c *d* ~e~ *f"), "* a* b _c d e *f");
+        assert_eq!(plain("~a *b* _c_ ~"), "~a b c ~");
+    }
 
     fn jakarta(timestamp: i64) -> DateTime<FixedOffset> {
         FixedOffset::east_opt(7 * 3600)

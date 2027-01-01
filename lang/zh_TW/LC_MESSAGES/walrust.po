@@ -313,6 +313,9 @@ msgstr "要取消追蹤此頻道嗎？"
 msgid "Beri bintang"
 msgstr "加上星號"
 
+msgid "Beri bintang di GitHub"
+msgstr "在 GitHub 上給星星"
+
 msgid "Beri reaksi"
 msgstr "回應"
 
@@ -508,6 +511,9 @@ msgstr "聊天只儲存在此電腦的 AppData\\Local\\Walrust 資料夾中。�
 msgid "Chat hanya disimpan di PC ini. Walrust adalah aplikasi tidak resmi dan tidak berafiliasi dengan WhatsApp."
 msgstr "聊天只儲存在此電腦上。Walrust 是非官方應用程式，與 WhatsApp 無關。"
 
+msgid "Chat ini sudah tidak ada di Walrust."
+msgstr "此聊天已不在 Walrust 中。"
+
 msgid "Chat ke "
 msgstr "聊天對象： "
 
@@ -591,6 +597,9 @@ msgstr "已靜音"
 
 msgid "Diblokir"
 msgstr "已封鎖"
+
+msgid "Dibuat oleh enteng.dev bersama para kontributor."
+msgstr "由 enteng.dev 與貢獻者們共同製作。"
 
 msgid "Dilihat"
 msgstr "已查看"
@@ -1183,6 +1192,9 @@ msgstr "不含預覽傳送"
 msgid "Kirim ulang"
 msgstr "重新傳送"
 
+msgid "Klik bintangnya, lalu tulis ulasanmu di web. Walrust sendiri tidak mengirim apa pun."
+msgstr "點選星星，然後在網站上寫下評論。Walrust 本身不會傳送任何資料。"
+
 msgid "Klik untuk membuat status"
 msgstr "點擊以發布限時動態"
 
@@ -1668,6 +1680,9 @@ msgstr "視訊來電"
 
 msgid "Panggilan video tak terjawab"
 msgstr "未接視訊通話"
+
+msgid "Para kontributor"
+msgstr "貢獻者"
 
 msgid "Pasir"
 msgstr "沙色"
@@ -2179,6 +2194,12 @@ msgstr "無法傳送您的投票，請再試一次。"
 msgid "Sudah tersimpan: {to}"
 msgstr "已儲存過：{to}"
 
+msgid "Suka Walrust?"
+msgstr "喜歡 Walrust 嗎？"
+
+msgid "Suka Walrust? Kasih bintang, yuk"
+msgstr "喜歡 Walrust 嗎？給幾顆星吧"
+
 msgid "Sunda"
 msgstr "巽他文"
 
@@ -2658,6 +2679,9 @@ msgstr "{which}（{count} 人）"
 
 msgid "{who} bereaksi"
 msgstr "{who} 做出回應"
+
+msgid "{} dari 5 bintang"
+msgstr "{} 顆星，滿分 5 顆"
 
 msgid "{} grup"
 msgstr "{} 個群組"

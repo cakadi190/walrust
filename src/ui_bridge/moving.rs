@@ -123,6 +123,9 @@ impl State {
         if self.talking {
             return self.error("Tutup teleponnya dulu, lalu ganti akun.");
         }
+        if self.keeps_unsent(super::actions::Away::Account(to)) {
+            return;
+        }
         let (before, accounts) = (accounts::in_use(), accounts::list());
         let chosen = match to {
             Some(id) => accounts::choose(id),

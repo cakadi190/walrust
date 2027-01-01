@@ -979,6 +979,30 @@ mod tests {
         fixture.shutdown().await.unwrap();
     }
 
+    #[tokio::test(flavor = "multi_thread")]
+    async fn the_microphone_can_be_off_before_whatsapp_takes_the_call_on() {
+        let Bench {
+            fixture,
+            network,
+            answers: _later,
+        } = bench().await;
+        let (out, updates) = std::sync::mpsc::channel();
+        let send: Updates = Arc::new(move |u| drop(out.send(u)));
+        let mut store = store();
+        let mut e = Engine::new(&mut store, &send);
+        (e.me, e.online, e.network) = (vec![ME.into()], true, Some(network));
+        e.start_call(RANI, false).unwrap();
+        for on in [true, false, true] {
+            e.command(Command::MuteCall(on)).unwrap();
+            let mut last = None;
+            shown(&updates, &mut last);
+            assert_eq!(last.map(|c| c.muted), Some(on));
+            assert!(e.talk.as_ref().unwrap().handle.is_none());
+        }
+        e.command(Command::HangUp).unwrap();
+        fixture.shutdown().await.unwrap();
+    }
+
     /// What was sent to WhatsApp and holds `tag`, once it is.
     async fn sent(fixture: &CallFixture, tag: &str) -> Node {
         let end = Instant::now() + Duration::from_secs(20);

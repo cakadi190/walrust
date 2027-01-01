@@ -435,6 +435,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             71 => {
                 assert_eq!(b.get_attachments().row_count(), 1);
                 save(&w, dir.join("13-attach.ppm"));
+                // Going elsewhere would throw the file away, so that is asked first.
+                for leave in [0, 1, 2] {
+                    match leave {
+                        0 => b.invoke_open_chat("demo-2".into()),
+                        1 => b.invoke_close_chat(),
+                        _ => b.invoke_set_filter(6),
+                    }
+                    assert_eq!(b.get_doubt(), Doubt::Files);
+                    assert_eq!((b.get_current_id().as_str(), b.get_filter()), ("demo-1", 0));
+                    b.set_doubt(Doubt::None);
+                    b.invoke_stay();
+                    assert_eq!(b.get_attachments().row_count(), 1);
+                }
+                // Once it is clear, it goes on to where it was to go.
+                b.invoke_open_chat("demo-2".into());
+                b.set_doubt(Doubt::None);
+                b.invoke_detach(-1);
+                assert_eq!(b.get_current_id(), "demo-2");
+                assert_eq!(b.get_attachments().row_count(), 0);
+                b.invoke_open_chat("demo-1".into());
+                walrust::ui_bridge::attach_for_test(&w, vec!["assets/logo.png".into()]);
                 w.invoke_focus_composer();
                 type_text(&w, "logo baru\n");
             }
@@ -444,6 +465,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 assert_eq!(b.get_attachments().row_count(), 0);
                 assert!(w.get_at_bottom());
                 save(&w, dir.join("14-sent-photo.ppm"));
+                let song = dir.join("lagu.mp3");
+                std::fs::write(&song, [0xff, 0xfb, 0x90, 0x64]).unwrap();
+                walrust::ui_bridge::attach_for_test(&w, vec![song]);
+                w.invoke_focus_composer();
+                type_text(&w, "dengar ini\n");
+            }
+            73 => {
+                // A sound has no room for words, so they go before it.
+                let rows: Vec<_> = b.get_rows().iter().collect();
+                let [.., words, song] = &rows[..] else {
+                    panic!("nothing was sent");
+                };
+                assert!(words.media == 0 && words.mine && words.spoken.contains("dengar ini"));
+                assert!(song.media == 4 && song.mine, "{}", song.media);
+                assert_eq!(b.get_attachments().row_count(), 0);
                 b.invoke_open_chat("demo-2".into());
                 step = 79;
             }
@@ -1168,9 +1204,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             204 => {
                 assert!(b.get_calls().row_count() > 0);
                 save(&w, dir.join("73-calls.ppm"));
+                // Somebody who called, and with whom there is no chat yet, gets one.
+                let chats = b.get_chats();
+                let called = b.get_calls();
+                let new = |c: &CallRow| c.kind == 0 && !chats.iter().any(|o| o.id == c.chat);
+                let who = called.iter().find(new).expect("a stranger").chat;
+                b.invoke_open_chat("demo-1".into());
+                // Nor does it become a favourite, for which the list was opened before.
+                b.invoke_open_start_for(2);
+                b.invoke_close_start();
+                b.invoke_open_chat(who);
+                assert_eq!(b.get_current_id(), "demo-1", "until the other is there");
                 b.invoke_set_filter(4);
             }
             205 => {
+                let open = b.get_current_id();
+                assert!(open.contains("person"), "{open}");
+                assert!(b.get_chats().iter().any(|c| c.id == open) || b.get_filter() == 4);
+                b.invoke_close_chat();
                 assert!(b.get_results().row_count() > 0);
                 save(&w, dir.join("74-starred.ppm"));
                 b.invoke_set_filter(0);
@@ -1672,6 +1723,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             429 => {
                 save(&w, dir.join("425-not-started.ppm"));
+                b.set_not_started("".into());
                 b.set_connection(walrust::ui_bridge::ui::Connection::LoggedOut);
                 b.set_has_qr(false);
                 b.set_qr_trouble("WhatsApp tidak bisa dihubungi.".into());
@@ -2099,7 +2151,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             663 => {
                 save(&w, dir.join("650-missed-call.ppm"));
+                // The question is above the chats, not above the calls.
+                b.invoke_set_filter(0);
                 b.invoke_open_chat("demo-2".into());
+                assert!(!b.get_asks_stars(), "the demo is not asked");
+                b.set_asks_stars(true);
             }
             664 => {
                 b.invoke_send("> Besok jadi?\nJadi. Tolong bawa:\n- air minum\n- kabel\n\n1. Kumpul jam 7\n2. Berangkat".into());
@@ -2108,6 +2164,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 assert_eq!(b.invoke_list_cursor("air".into(), 3), -1);
             }
             665 => {
+                save(&w, dir.join("650-stars.ppm"));
                 let names = vec!["Rani".into(), "Bagas".into()];
                 tell(UiUpdate::Typing { chat: "demo-2".into(), names });
             }
@@ -2171,7 +2228,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 b.set_update_popup(false);
             }
             674 => {
+                // The question for stars is still there, and has to wait.
+                assert!(b.get_asks_stars());
                 save(&w, dir.join("659-update-bar.ppm"));
+                b.invoke_stars_answered();
+                assert!(!b.get_asks_stars());
                 b.invoke_open_chat("demo-7".into());
                 b.invoke_open_info();
             }

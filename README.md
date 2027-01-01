@@ -2,7 +2,7 @@
 <h1 align="center">Walrust</h1>
 <p align="center">A small, native WhatsApp client for Windows and Linux, written in Rust.</p>
 <p align="center"><b>English</b> · <a href="README.id.md">Bahasa Indonesia</a></p>
-<p align="center"><a href="https://github.com/bahyra26/walrust/releases/latest">Download</a> · <a href="https://bahyra26.github.io/walrust/">Website</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="SECURITY.md">Security</a></p>
+<p align="center"><a href="https://github.com/bahyra26/walrust/releases/latest">Download</a> · <a href="https://bahyra26.github.io/walrust/">Website</a> · <a href="https://bahyra26.github.io/walrust/#ulasan">Reviews</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="SECURITY.md">Security</a></p>
 
 WhatsApp Desktop runs a website inside a browser engine. Walrust draws its own window and talks to WhatsApp directly, so it needs a fraction of the memory.
 
@@ -70,6 +70,7 @@ Something odd, or something missing? [Tell us](https://github.com/bahyra26/walru
 - Microphone, camera, location and screen are used only after you say so. Calls are end-to-end encrypted and never recorded.
 - Nothing goes to Google unless you add your own Gemini key and press the button.
 - Once a day Walrust asks GitHub for a new version. You can turn that off.
+- Reviews are written on the website, in your browser. Walrust sends nothing for them.
 
 [Everything in detail](guide/privacy.md): what is stored where, and who sees your IP address.
 

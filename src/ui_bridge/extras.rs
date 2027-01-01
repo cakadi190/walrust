@@ -333,6 +333,9 @@ pub(super) fn look_daily(state: &Rc<RefCell<State>>) -> [Timer; 2] {
                 if state.settings.check_updates {
                     state.look_for_update(false);
                 }
+                if crate::invite::is_due() {
+                    state.bridge(|b| b.set_asks_stars(true));
+                }
             }
         }
     };

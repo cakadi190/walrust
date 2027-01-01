@@ -352,6 +352,9 @@ export global Bridge {
     callback look-for-update();
     callback install-update();
     callback restart();
+    // Once, after some days: how do you like it?
+    in-out property <bool> asks-stars;
+    callback stars-answered();
 
     // Taking a photo. state: 0 starting, 1 on, 2 there is none
     in property <bool> camera-open;
@@ -911,6 +914,8 @@ export global Bridge {
     callback tick();
     callback record();
     callback record-cancel();
+    // What is not sent yet is kept after all.
+    callback stay();
     callback record-send();
 
     // Files are held over the window.
