@@ -36,7 +36,7 @@ It takes more while you use it, and gives most of that back a minute after you l
 
 [The whole list](guide/features.md), and in short:
 
-**Chats.** Reply, react, mention, forward, edit and delete. Photos, videos, voice messages, documents, contacts, places, polls and events. Search in all messages, drafts, pinned and disappearing messages. Peek at a chat without the sender knowing.
+**Chats.** Reply, react, mention, forward, edit and delete. Photos, videos, voice messages, documents, contacts, places, polls and events. Business profiles, and their goods and orders in the chat. Search in all messages, drafts, pinned and disappearing messages. Peek at a chat without the sender knowing.
 
 **Groups and communities.** Create them, manage people, admins, permissions and invite links. Mention everyone with `@all`.
 
@@ -58,7 +58,7 @@ It takes more while you use it, and gives most of that back a minute after you l
 
 - **Used with a real account:** signing in, messages and history. Most of the rest was tested with made-up chats and calls only.
 - **Still experimental:** all calls (use headphones, there is no echo cancellation), stickers with sound, the camera, creating communities and events, sending places, previews on links you send, Meta AI, and saving contacts to your phone.
-- **Not there yet:** several accounts connected at the same time, live locations, separate chat windows, `whatsapp:` links, and answering messages with buttons from businesses.
+- **Not there yet:** several accounts connected at the same time, live locations, separate chat windows, `whatsapp:` links, catalogs inside Walrust, and answering messages with buttons from businesses.
 - **Only on your phone:** photos, videos and voice messages that can be viewed once.
 
 Something odd, or something missing? [Tell us](https://github.com/bahyra26/walrust/issues/new/choose), in English or Indonesian.

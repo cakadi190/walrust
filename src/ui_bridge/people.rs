@@ -74,6 +74,10 @@ impl State {
             b.set_info_blocked(false);
             b.set_info_admin(false);
             b.set_info_timer(0);
+            b.set_info_business(false);
+            b.set_info_trade("".into());
+            b.set_info_catalog("".into());
+            b.set_info_facts(Default::default());
             b.set_info_members(Default::default());
             b.set_info_common(Default::default());
             b.set_shared_open(false);
@@ -131,6 +135,13 @@ impl State {
             b.set_info_about(info.about.into());
             b.set_info_blocked(info.blocked);
             b.set_info_timer(info.timer as i32);
+            b.set_info_business(info.business.is_some());
+            let business = info.business.unwrap_or_default();
+            replace(b.get_info_facts(), view::facts(&business), |m| {
+                b.set_info_facts(m)
+            });
+            b.set_info_trade(business.kind.into());
+            b.set_info_catalog(business.catalog.into());
             b.set_info_is_group(!info.members.is_empty() || info.id.ends_with("@g.us"));
             let admin = info.members.iter().any(|m| m.me && m.admin);
             let inside = info.members.iter().any(|m| m.me);

@@ -1,7 +1,7 @@
 import { Palette } from "std-widgets.slint";
 import { Theme, TextButton, IconButton, Logo, Check, Icon } from "theme.slint";
 import { Glyphs } from "menu.slint";
-import { Bridge, Connection, Voter, PollRow, StickerRow, StickerLine, BranchRow, ChatRow, ResultRow, MessageRow, AlbumTile, ForwardRow, ComposerMode, PictureView, Settings, AccountRow, PersonRow, MemberRow, PrivacyRow, VoteRow, Look, Preset, EmojiRow, StoryRow, StoryView, Typist, MenuRow, ShelfRow, ShelfItem, SharedItem, CallView, CallerRow, SourceRow, DeviceRow } from "bridge.slint";
+import { Bridge, Connection, Voter, PollRow, StickerRow, StickerLine, BranchRow, ChatRow, ResultRow, MessageRow, AlbumTile, ForwardRow, ComposerMode, PictureView, Settings, AccountRow, PersonRow, MemberRow, PrivacyRow, VoteRow, Look, Preset, EmojiRow, StoryRow, StoryView, Typist, MenuRow, ShelfRow, ShelfItem, SharedItem, CallView, CallerRow, SourceRow, DeviceRow, Doubt } from "bridge.slint";
 import { StatusList, StatusHome, StatusWriter, StatusFiles, StatusViewer } from "status.slint";
 import { CallCard, CallPage, CallList, CallTime } from "call.slint";
 import { DeviceSheet } from "devices.slint";
@@ -77,6 +77,7 @@ component Confirm inherits Rectangle {
     in property <string> title;
     in property <string> body;
     in property <string> action;
+    in property <string> keep: @tr("Batal");
     // A second, wider choice; not shown when empty.
     in property <string> more;
     // Nothing is lost by it, so it needs no warning colour.
@@ -129,7 +130,7 @@ component Confirm inherits Rectangle {
                     alignment: end;
                     spacing: 8px;
                     padding-top: 10px;
-                    cancel := TextButton { label: @tr("Batal"); clicked => { root.cancelled(); } }
+                    cancel := TextButton { label: root.keep; clicked => { root.cancelled(); } }
                     if root.more != "": TextButton { label: root.more; fill: root.fill; ink: root.ink; clicked => { root.chose-more(); } }
                     if root.action != "" && (root.promise == "" || root.promised): TextButton { label: root.action; fill: root.fill; ink: root.ink; clicked => { root.confirmed(); } }
                 }
@@ -152,6 +153,8 @@ export component AppWindow inherits Window {
     // One thing at a time, as on a phone: in a small window, and in one that stands upright.
     property <bool> narrow: root.width < 720px || (root.width < root.height && root.width < 1100px);
     property <bool> chat-open: Bridge.current-id != "";
+    // Something else lies over the chat, or takes its place.
+    property <bool> overlaid: Bridge.doubt != Doubt.none || Bridge.locked || !Bridge.lock-known || root.filmed || root.urged || Bridge.peek-pinned || (Bridge.info-open && !root.beside) || Bridge.shared-open || Bridge.pick-open || Bridge.viewing || Bridge.paper-open || Bridge.film-open || Bridge.forwarding || Bridge.settings-open || Bridge.start-open || Bridge.digest-open || Bridge.votes-open || Bridge.making-poll || Bridge.making-sticker || Bridge.placing || Bridge.camera-open || Bridge.making-community || Bridge.contact-open || Bridge.community-sheet || Bridge.members-open || Bridge.rules-open || Bridge.making-event || Bridge.asking > 0 || Bridge.folder-asks || Bridge.devices-open || Bridge.screens-open || Bridge.link-sheet > 0 || Bridge.linked-url != "" || Bridge.lock-form > 0 || Bridge.sticker-open;
     property <bool> confirm-revoke;
     property <bool> revoke-all;
     property <string> confirm-delete;
@@ -193,6 +196,26 @@ export component AppWindow inherits Window {
     Timer { interval: Bridge.recording ? 100ms : 200ms; running: Bridge.recording || (Bridge.playing-id >= 0 && !Bridge.paused); triggered => { Bridge.tick(); } }
     clipboard := TextInput { x: -100px; width: 1px; height: 1px; opacity: 0; single-line: false; accessible-role: none; }
 
+    function keep() {
+        let files = Bridge.doubt == Doubt.files;
+        Bridge.doubt = Doubt.none;
+        if files { root.focus-composer(); } else { Theme.refocus += 1; }
+    }
+    function lose(what: Doubt) {
+        Bridge.doubt = Doubt.none;
+        if what == Doubt.files { Bridge.detach(-1); }
+        if what == Doubt.recording { Bridge.record-cancel(); }
+        if what == Doubt.poll { Bridge.making-poll = false; root.focus-composer(); }
+        if what == Doubt.event { Bridge.close-event(); }
+        if what == Doubt.status-text { Bridge.story-writing = false; Bridge.story-closed(); }
+        if what == Doubt.status-files { Bridge.drop-story-files(); }
+        if what == Doubt.own-status { Bridge.story-delete(); }
+        if what == Doubt.member { Bridge.member-action(Bridge.doubt-id, "remove"); }
+        if what == Doubt.group-photo { Bridge.remove-photo(Bridge.doubt-id); }
+        if what == Doubt.own-photo { Bridge.remove-photo(""); }
+        if what == Doubt.block { Bridge.chat-action(Bridge.doubt-id, "block"); }
+        if what == Doubt.own-status || what == Doubt.member || what == Doubt.group-photo || what == Doubt.own-photo || what == Doubt.block { Theme.refocus += 1; }
+    }
     function search() { if Bridge.filter == 6 || Bridge.filter == 8 { Bridge.set-filter(0); } Bridge.close-settings(); Bridge.close-community(); chats.focus-search(); }
     function panel(stickers: bool) { Bridge.sticker-tab = stickers; Bridge.emoji-open = !Bridge.emoji-open; }
 
@@ -204,6 +227,9 @@ export component AppWindow inherits Window {
         key-pressed(e) => {
             // Only while nothing is being written.
             if Bridge.playing-id >= 0 && (e.text == ">" || e.text == "<") { Bridge.step-speed(e.text == ">"); return accept; }
+            // A picture goes to the open chat, also when its text field does not have the keys.
+            if e.modifiers.control && !e.modifiers.alt && (e.text == "v" || e.text == "V") && root.chat-open
+                && !root.overlaid && !conversation.closed && !Bridge.recording && !Bridge.selecting && Bridge.paste() { return accept; }
             if e.text == Key.Escape && Bridge.info-open { Bridge.close-info(); return accept; }
             if e.text == Key.Escape && Bridge.selecting { Bridge.stop-select(); return accept; }
             if e.text == Key.Escape && Bridge.finding { Bridge.close-find(); return accept; }
@@ -267,7 +293,7 @@ export component AppWindow inherits Window {
             x: root.narrow ? 0px : chats.x + chats.width + 1px;
             width: root.width - self.x - (Bridge.info-open && root.beside ? root.side-width : 0px);
             show-back: root.narrow;
-            covered: Bridge.locked || !Bridge.lock-known || root.filmed || root.urged || Bridge.peek-pinned || (Bridge.info-open && !root.beside) || Bridge.shared-open || Bridge.pick-open || Bridge.viewing || Bridge.paper-open || Bridge.film-open || Bridge.forwarding || Bridge.settings-open || Bridge.start-open || Bridge.digest-open || Bridge.votes-open || Bridge.making-poll || Bridge.making-sticker || Bridge.placing || Bridge.camera-open || Bridge.making-community || Bridge.contact-open || Bridge.emoji-open || Bridge.community-sheet || Bridge.members-open || Bridge.rules-open || Bridge.making-event || Bridge.asking > 0 || Bridge.folder-asks || Bridge.devices-open || Bridge.screens-open || Bridge.link-sheet > 0 || Bridge.linked-url != "" || Bridge.lock-form > 0 || Bridge.attachments.length > 0 || Bridge.sticker-open;
+            covered: root.overlaid || Bridge.emoji-open || Bridge.attachments.length > 0;
             ask-revoke(r) => { root.revoke-all = Bridge.rows[r].mine; Bridge.ask-revoke(r); root.confirm-revoke = true; }
             copy-text(t) => { root.copy(t); }
             ask-delete-selected => { root.confirm-selected = true; }
@@ -461,6 +487,33 @@ export component AppWindow inherits Window {
             action: Bridge.read-only ? @tr("Berhenti") : @tr("Keluar");
             cancelled => { root.confirm-leave = false; }
             confirmed => { root.confirm-leave = false; Bridge.leave-group(); }
+        }
+        if Bridge.doubt != Doubt.none: Confirm {
+            property <Doubt> what: Bridge.doubt;
+            // Only something unfinished of our own.
+            property <bool> unsent: self.what == Doubt.files || self.what == Doubt.recording || self.what == Doubt.poll || self.what == Doubt.event || self.what == Doubt.status-text || self.what == Doubt.status-files;
+            title: self.what == Doubt.files ? (Bridge.attachments.length == 1 ? @tr("Buang file ini?") : @tr("Buang {} file ini?", Bridge.attachments.length))
+                : self.what == Doubt.recording ? @tr("Buang rekaman ini?")
+                : self.what == Doubt.poll ? @tr("Buang polling ini?")
+                : self.what == Doubt.event ? @tr("Buang acara ini?")
+                : self.what == Doubt.status-text || self.what == Doubt.status-files ? @tr("Buang status ini?")
+                : self.what == Doubt.own-status ? @tr("Hapus status ini?")
+                : self.what == Doubt.member ? @tr("Keluarkan {} dari grup ini?", Bridge.doubt-name)
+                : self.what == Doubt.group-photo ? @tr("Hapus foto grup ini?")
+                : self.what == Doubt.own-photo ? @tr("Hapus foto profilmu?")
+                : @tr("Blokir {}?", Bridge.doubt-name);
+            body: self.what == Doubt.files || self.what == Doubt.status-files ? @tr("Belum ada yang terkirim. Kalau dibuang, kamu perlu memilihnya lagi.")
+                : self.what == Doubt.recording ? @tr("Rekamannya belum terkirim dan tidak bisa dikembalikan.")
+                : self.unsent ? @tr("Belum terkirim. Yang sudah kamu tulis akan hilang.")
+                : self.what == Doubt.own-status ? @tr("Statusnya hilang untuk semua orang. Ini tidak bisa dibatalkan.")
+                : self.what == Doubt.member ? @tr("Untuk masuk lagi, orang ini perlu diundang.")
+                : self.what == Doubt.group-photo ? @tr("Fotonya hilang untuk semua anggota.")
+                : self.what == Doubt.own-photo ? @tr("Fotonya hilang juga dari WhatsApp di HP kamu.")
+                : @tr("Orang ini tidak bisa lagi mengirim pesan atau meneleponmu. Blokirnya bisa kamu buka kapan saja.");
+            keep: self.unsent ? @tr("Kembali") : @tr("Batal");
+            action: self.unsent ? @tr("Buang") : self.what == Doubt.member ? @tr("Keluarkan") : self.what == Doubt.block ? @tr("Blokir") : @tr("Hapus");
+            cancelled => { root.keep(); }
+            confirmed => { root.lose(self.what); }
         }
     }
     if Bridge.locked || !Bridge.lock-known: LockScreen { ask-log-out => { root.confirm-log-out = true; } }

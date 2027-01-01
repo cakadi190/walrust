@@ -150,22 +150,6 @@ pub fn card(m: &wa::Message) -> Option<String> {
     Some(lines(&[&say!("Undangan grup: {name}", name), caption, how]))
 }
 
-/// The words of messages from businesses, such as codes and receipts. Their buttons work
-/// only on the phone.
-pub fn business_text(m: &wa::Message) -> Option<&str> {
-    let interactive = m.interactive_message.as_option();
-    let template = m.template_message.as_option();
-    let hydrated = template.and_then(|t| t.hydrated_template.as_option());
-    let buttons = m.buttons_message.as_option();
-    let list = m.list_message.as_option();
-    let found = interactive
-        .and_then(|i| i.body.as_option()?.text.as_deref())
-        .or_else(|| hydrated?.hydrated_content_text.as_deref())
-        .or_else(|| buttons?.content_text.as_deref())
-        .or_else(|| list?.description.as_deref());
-    found.filter(|t| !t.is_empty())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

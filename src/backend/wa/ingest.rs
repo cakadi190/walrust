@@ -249,8 +249,18 @@ fn content(message: &wa::Message) -> Content<'_> {
     if let Some(words) = super::cards::card(base) {
         return new(Kind::Card, &words, context);
     }
-    if let Some(words) = super::cards::business_text(base) {
-        return new(Kind::Text, words, context);
+    if let Some(words) = super::business::words(base) {
+        let top = super::business::file(base).unwrap_or_default();
+        if let Some(d) = top.document_message.as_option() {
+            let name = d.file_name.as_deref().unwrap_or_default();
+            return new(Kind::Document, &with_name(name, &words), context);
+        }
+        let kind = match (top.image_message.is_set(), top.video_message.is_set()) {
+            (true, _) => Kind::Image,
+            (_, true) => Kind::Video,
+            _ => Kind::Text,
+        };
+        return new(kind, &words, context);
     }
     if let Some(d) = base.document_message.as_option() {
         let caption = text(base);

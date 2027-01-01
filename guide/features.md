@@ -13,6 +13,7 @@ Messages, history and signing in have been used with a real account. Most of the
 - Link previews with picture, title and description, for links you get and links you send *(experimental)*
 - Places: search, move the map or use where this PC is, with a small map in the chat *(experimental)*
 - Polls: create, vote with one click, see who voted for what. Events: create *(experimental)*
+- Messages from businesses: goods with their picture and price, orders, and what the buttons of a message lead to, in words *(experimental)*
 - Peek at a chat without opening it: rest the pointer on it for its last messages, or Alt + click to scroll through all of it. The sender is not told
 - Select several messages to copy, star, delete, forward or sum up
 - Search in all messages or in one chat, drafts, emoji (also by typing `:smile`), typing and read receipts
@@ -27,7 +28,7 @@ Messages, history and signing in have been used with a real account. Most of the
 - Permissions: who may write, change the group info and add people, and who asked to join
 - Mention everyone with `@all`, see who mentioned you in the chat list, and jump to those messages
 - Communities: see their groups, folded under them in the chat list, move between them and join them. Creating one is *experimental*
-- Info pages for people and groups, with their media, documents, links and the groups you share
+- Info pages for people and groups, with their media, documents, links and the groups you share. Business accounts also show what they are, address, opening hours, e-mail and website, and a button to their catalog. It opens in WhatsApp Web or the WhatsApp app, because WhatsApp shows the catalog of others only there *(experimental)*
 
 ## Calls *(experimental)*
 
@@ -79,5 +80,5 @@ What they cannot do: a voice call cannot become a video call when there are seve
 
 ## Not there yet
 
-- Several accounts connected at the same time, live locations, separate chat windows, `whatsapp:` links, and answering messages with buttons from businesses
+- Several accounts connected at the same time, live locations, separate chat windows, `whatsapp:` links, catalogs inside Walrust, and answering messages with buttons from businesses
 - Messages Walrust cannot show say to open them on your phone. So do photos, videos and voice messages that can be viewed only once: their content is never kept here

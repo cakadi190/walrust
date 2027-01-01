@@ -139,6 +139,7 @@ impl State {
         self.stop_select();
         self.close_find();
         self.bridge(|b| {
+            b.set_doubt(ui::Doubt::None);
             b.set_digest_open(false);
             b.set_emoji_open(false);
             b.set_info_open(false);
@@ -518,6 +519,7 @@ impl State {
             .as_ref()
             .map(|(id, p)| (*id, p.paused(), p.progress()));
         let recorded = self.recorder.as_ref().map(|r| view::length(r.seconds()));
+        let long = self.recorder.as_ref().is_some_and(|r| r.seconds() >= 5);
         let nothing = self.recorder.as_ref().is_some_and(Recorder::hears_nothing);
         let levels = self.recorder.as_ref().map(|r| r.levels(BARS));
         self.bridge(|b| {
@@ -530,6 +532,7 @@ impl State {
             b.set_recording(recorded.is_some());
             b.set_recorded_time(recorded.unwrap_or_default().into());
             b.set_recorded_nothing(nothing);
+            b.set_recorded_long(long && !nothing);
             let levels = levels.unwrap_or_default();
             replace(b.get_recorded_levels(), levels, |m| {
                 b.set_recorded_levels(m)
@@ -1275,7 +1278,11 @@ impl State {
             return false;
         };
         let b = w.global::<Bridge>();
-        if b.get_viewing() {
+        if b.get_doubt() != ui::Doubt::None {
+            // Nothing is lost without an answer.
+            b.set_doubt(ui::Doubt::None);
+            self.focus_back();
+        } else if b.get_viewing() {
             self.close_viewer();
         } else if b.get_film_open() {
             self.close_film();

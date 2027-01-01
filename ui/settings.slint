@@ -1,6 +1,6 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme, Icon, IconButton, TextButton, Avatar, Field, Logo, Fine } from "theme.slint";
-import { Bridge, Settings, ChangeRow } from "bridge.slint";
+import { Bridge, Doubt, Settings, ChangeRow } from "bridge.slint";
 import { DeviceLists } from "devices.slint";
 import { Glyphs } from "menu.slint";
 
@@ -636,7 +636,7 @@ export component SettingsPage inherits Rectangle {
                                 Text { text: Bridge.me-name; color: Theme.ink; font-size: 20px; font-weight: 700; horizontal-alignment: center; overflow: elide; }
                                 HorizontalLayout {
                                     alignment: center;
-                                    TextButton { label: @tr("Hapus foto"); ink: Theme.danger; clicked => { Bridge.remove-photo(""); } }
+                                    TextButton { label: @tr("Hapus foto"); ink: Theme.danger; clicked => { Bridge.doubt = Doubt.own-photo; } }
                                 }
                             }
                             Card {

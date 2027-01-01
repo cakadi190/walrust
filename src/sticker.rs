@@ -7,6 +7,7 @@ use crate::say;
 use crate::{video, voice};
 use image::codecs::{gif::GifDecoder, webp::WebPDecoder};
 use image::{AnimationDecoder, ImageDecoder, RgbaImage, imageops};
+use std::borrow::Cow;
 use std::io::{Cursor, Read};
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -146,6 +147,7 @@ fn premultiply(image: &mut RgbaImage) {
 
 /// The pictures of an animation until `longest`, or the single one of anything else.
 fn pictures<T: Still>(bytes: &[u8], side: u32, budget: usize, longest: u32) -> Option<Reel<T>> {
+    let bytes = &*honest(bytes);
     let mut reel = Reel::new(side, budget);
     let frames = if bytes.starts_with(b"GIF8") {
         let mut decoder = GifDecoder::new(Cursor::new(bytes)).ok()?;
@@ -185,6 +187,36 @@ fn fits((width, height): (u32, u32)) -> Option<()> {
 fn read(path: &Path) -> Option<Vec<u8>> {
     let size = std::fs::metadata(path).ok()?.len();
     (size <= MAX_FILE).then(|| std::fs::read(path).ok())?
+}
+
+/// Makes the header of a WebP file say whether it has transparent parts. Some makers of
+/// stickers get this wrong. Phones look at the picture itself, but our decoder believes the
+/// header: it then paints holes black, or refuses the file.
+fn honest(bytes: &[u8]) -> Cow<'_, [u8]> {
+    const HOLES: u8 = 0x10;
+    if bytes.len() < 30 || !bytes.starts_with(b"RIFF") || &bytes[12..16] != b"VP8X" {
+        return bytes.into();
+    }
+    // Moving ones are put together with holes either way.
+    let holes = bytes[20] & 2 != 0 || {
+        let mut at = 30;
+        loop {
+            match bytes.get(at..at + 8) {
+                Some(part) if matches!(&part[..4], b"ALPH" | b"VP8L") => break true,
+                Some(part) if &part[..4] != b"VP8 " => {
+                    let size = u32::from_le_bytes([part[4], part[5], part[6], part[7]]) as usize;
+                    at = at.saturating_add(8 + size + size % 2);
+                }
+                _ => break false,
+            }
+        }
+    };
+    if (bytes[20] & HOLES != 0) == holes {
+        return bytes.into();
+    }
+    let mut bytes = bytes.to_vec();
+    bytes[20] ^= HOLES;
+    bytes.into()
 }
 
 /// A received sticker with sides of at most `side`.
@@ -732,5 +764,40 @@ mod tests {
         let sound = made.sound.unwrap();
         println!("{} kB in {:?}", made.webp.len() >> 10, started.elapsed());
         assert!(made.moves && sound.seconds > 0 && sound.ogg.starts_with(b"OggS"));
+    }
+
+    #[test]
+    fn holes_are_found_whatever_the_header_says() {
+        let whole = RgbaImage::from_pixel(SIDE, SIDE, Rgba([9, 9, 200, 255]));
+        let mut holed = whole.clone();
+        for (x, y) in (0..90).flat_map(|x| (0..90).map(move |y| (x, y))) {
+            holed.put_pixel(x, y, Rgba([0; 4]));
+        }
+        let corner = |file: &[u8]| {
+            let found = show(file, SIDE).unwrap();
+            let mut rgba = vec![0; (SIDE * SIDE * 4) as usize];
+            assert!(found.frames[0].unpack(&mut rgba));
+            rgba[3]
+        };
+        let moving = [(holed.clone(), 100), (whole.clone(), 200)];
+        for frames in [&moving[..], &moving[..1]] {
+            let mut file = encode(frames, 80.).unwrap();
+            assert_eq!((&file[12..16], file[20] & 0x10), (&b"VP8X"[..], 0x10));
+            assert_eq!(corner(&file), 0);
+            file[20] ^= 0x10;
+            assert_eq!(corner(&file), 0, "{} pictures", frames.len());
+        }
+        // One without holes that claims to have some.
+        let file = encode(&[(whole, 0)], 80.).unwrap();
+        assert_eq!(&file[12..16], b"VP8 ");
+        let mut claims = b"RIFF\0\0\0\0WEBPVP8X\x0a\0\0\0\x10\0\0\0".to_vec();
+        claims.extend([0xff, 1, 0, 0xff, 1, 0]);
+        claims.extend(&file[12..]);
+        let size = claims.len() as u32 - 8;
+        claims[4..8].copy_from_slice(&size.to_le_bytes());
+        assert_eq!(corner(&claims), 255);
+        for end in 0..60 {
+            let _ = show(&claims[..end], SIDE);
+        }
     }
 }

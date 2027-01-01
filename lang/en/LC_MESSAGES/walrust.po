@@ -3391,6 +3391,114 @@ msgstr "Names, photos and messages are covered until the pointer is on them."
 msgid "Tulis paling sedikit 2 pilihan."
 msgstr "Write at least 2 options."
 
+msgid "Buang file ini?"
+msgstr "Discard this file?"
+
+msgid "Buang {} file ini?"
+msgstr "Discard these {} files?"
+
+msgid "Buang rekaman ini?"
+msgstr "Discard this recording?"
+
+msgid "Buang polling ini?"
+msgstr "Discard this poll?"
+
+msgid "Buang acara ini?"
+msgstr "Discard this event?"
+
+msgid "Buang status ini?"
+msgstr "Discard this status?"
+
+msgid "Hapus status ini?"
+msgstr "Delete this status?"
+
+msgid "Keluarkan {} dari grup ini?"
+msgstr "Remove {} from this group?"
+
+msgid "Hapus foto grup ini?"
+msgstr "Delete the photo of this group?"
+
+msgid "Hapus foto profilmu?"
+msgstr "Delete your profile photo?"
+
+msgid "Blokir {}?"
+msgstr "Block {}?"
+
+msgid "Belum ada yang terkirim. Kalau dibuang, kamu perlu memilihnya lagi."
+msgstr "Nothing has been sent yet. If you discard it, you have to choose it again."
+
+msgid "Rekamannya belum terkirim dan tidak bisa dikembalikan."
+msgstr "The recording has not been sent and cannot be brought back."
+
+msgid "Belum terkirim. Yang sudah kamu tulis akan hilang."
+msgstr "Not sent yet. What you have written will be lost."
+
+msgid "Statusnya hilang untuk semua orang. Ini tidak bisa dibatalkan."
+msgstr "The status disappears for everybody. This cannot be undone."
+
+msgid "Untuk masuk lagi, orang ini perlu diundang."
+msgstr "To come back, this person has to be invited."
+
+msgid "Fotonya hilang untuk semua anggota."
+msgstr "The photo disappears for all members."
+
+msgid "Fotonya hilang juga dari WhatsApp di HP kamu."
+msgstr "The photo disappears from WhatsApp on your phone too."
+
+msgid "Orang ini tidak bisa lagi mengirim pesan atau meneleponmu. Blokirnya bisa kamu buka kapan saja."
+msgstr "This person can no longer message or call you. You can unblock them at any time."
+
+msgid "Buang"
+msgstr "Discard"
+
+msgid "Keluarkan"
+msgstr "Remove"
+
+msgid "Hapus"
+msgstr "Delete"
+
+msgid "Produk: {name}"
+msgstr "Product: {name}"
+
+msgid "Katalog: {name}"
+msgstr "Catalog: {name}"
+
+msgid "{now} (harga biasa {usual})"
+msgstr "{now} (usually {usual})"
+
+msgid "Pesanan: {name}"
+msgstr "Order: {name}"
+
+msgid "{n} barang"
+msgstr "Items: {n}"
+
+msgid "Total: {total}"
+msgstr "Total: {total}"
+
+msgid "Isi pesanannya bisa dilihat di HP."
+msgstr "What was ordered can be seen on your phone."
+
+msgid "Untuk memilih, buka di HP."
+msgstr "Open it on your phone to choose."
+
+msgid "Buka 24 jam"
+msgstr "Open 24 hours"
+
+msgid "Dengan janji"
+msgstr "By appointment"
+
+msgid "Libur"
+msgstr "Closed"
+
+msgid "Akun bisnis"
+msgstr "Business account"
+
+msgid "Katalog"
+msgstr "Catalog"
+
+msgid "Dibuka di WhatsApp Web atau aplikasi WhatsApp"
+msgstr "Opens in WhatsApp Web or the WhatsApp app"
+
 msgid "Pilihan {}"
 msgstr "Option {}"
 

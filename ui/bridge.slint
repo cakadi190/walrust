@@ -88,6 +88,8 @@ export struct CallRow { kind: int, chat: string, name: string, initials: string,
 export struct AttachRow { name: string, detail: string, kind: int, picture: image }
 // A group that someone else is in too, with its community if it has one.
 export struct CommonRow { id: string, name: string, initials: string, tint: int, people: string, parent: string, parent-name: string, parent-initials: string, parent-tint: int }
+// What a business tells about itself: 0 in words, 1 address, 2 when it is open, 3 e-mail, 4 website.
+export struct FactRow { kind: int, words: styled-text, plain: string }
 export struct SpotRow { name: string, address: string }
 // One photo or video of an album.
 export struct AlbumTile { id: int, video: bool, info: string }
@@ -163,7 +165,14 @@ export struct Preset { name: string, color: color }
 export struct EmojiRow { items: [string] }
 export enum ComposerMode { new, reply, edit }
 
+// What would be lost, or cannot be taken back, and is asked about first.
+export enum Doubt { none, files, recording, poll, event, status-text, status-files, own-status, member, group-photo, own-photo, block }
+
 export global Bridge {
+    in-out property <Doubt> doubt;
+    // Who it is about.
+    in-out property <string> doubt-id;
+    in-out property <string> doubt-name;
     in property <[ChatRow]> chats;
     in property <float> chats-height;
     in property <[CallRow]> calls;
@@ -634,6 +643,11 @@ export global Bridge {
     callback view-photo-of(id: string, name: string);
     in property <string> info-about;
     in property <styled-text> info-about-styled;
+    // Of a business, with what kind it is, and where WhatsApp shows what it sells.
+    in property <bool> info-business;
+    in property <string> info-trade;
+    in property <string> info-catalog;
+    in property <[FactRow]> info-facts;
     // Of an existing chat, or with "" a new one.
     in property <bool> contact-open;
     in property <string> contact-id;
@@ -888,6 +902,8 @@ export global Bridge {
     // How loud the last moments were, from 0 to 1, and whether nothing was heard at all.
     in property <[float]> recorded-levels;
     in property <bool> recorded-nothing;
+    // Long enough to be missed.
+    in property <bool> recorded-long;
     callback play(row: int);
     callback seek(part: float);
     callback next-speed();
@@ -919,6 +935,8 @@ export global Bridge {
     callback attach-files(paths: [string]);
     callback detach(index: int);
     callback open-media(row: int);
+    // The same in the program that this PC opens such files with.
+    callback open-outside(row: int);
     callback save-media(row: int);
     callback save-viewed();
     callback close-viewer();

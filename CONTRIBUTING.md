@@ -34,7 +34,7 @@ Small pull requests are read sooner. If a check fails or you are stuck, open it 
 | Trying it on Windows 7, 8, 8.1, 10 or a 32-bit PC | Install it, then [tell us](https://github.com/bahyra26/walrust/issues/new/choose) what works and what does not | small |
 | Using it with a screen reader or only the keyboard | `accessible-*` in `ui/` | small to medium |
 | `whatsapp:` links that open the right chat | `src/single.rs`, `src/main.rs` | medium |
-| Answering messages with buttons and lists from businesses | `src/backend/wa/ingest.rs`, `ui/conversation.slint` | medium |
+| Answering messages with buttons and lists from businesses | `src/backend/wa/business.rs`, `ui/conversation.slint` | medium |
 | Echo cancellation in calls | `Line` in `src/voice.rs` | large |
 | Trying the Linux port on Debian, Ubuntu and others | `make demo`, `src/linux/` | small |
 | Several accounts connected at once; now it is one at a time ([#1](https://github.com/bahyra26/walrust/issues/1)) | `src/accounts.rs`, `src/backend/wa/mod.rs` | large |

@@ -7,7 +7,7 @@ use ring::rand::{SecureRandom, SystemRandom};
 use std::collections::HashMap;
 use std::io::{self, Write};
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 const SIZE: usize = 32;
 /// The first byte of what is sealed says where the key is.
@@ -21,7 +21,7 @@ pub fn seal(data: &[u8]) -> io::Result<Vec<u8>> {
     let kept = if cfg!(test) { None } else { keyring(true)? };
     let (place, key) = match kept {
         Some(key) => (IN_KEYRING, key),
-        None => (IN_FILE, file(true)?),
+        None => (IN_FILE, file(&key_path()?, true)?),
     };
     let mut nonce = [0; NONCE_LEN];
     random(&mut nonce)?;
@@ -42,7 +42,7 @@ pub fn open(data: &[u8]) -> io::Result<Vec<u8>> {
     let (nonce, sealed) = rest.split_first_chunk::<NONCE_LEN>().ok_or_else(lost)?;
     let key = match place {
         IN_KEYRING => keyring(false)?.ok_or_else(lost)?,
-        IN_FILE => file(false)?,
+        IN_FILE => file(&key_path()?, false)?,
         _ => return Err(lost()),
     };
     let mut sealed = sealed.to_vec();
@@ -123,10 +123,9 @@ fn key_path() -> io::Result<PathBuf> {
     Ok(config.join("walrust/master.key"))
 }
 
-fn file(make: bool) -> io::Result<Key> {
-    let path = key_path()?;
+fn file(path: &Path, make: bool) -> io::Result<Key> {
     let read = || {
-        let key = std::fs::read(&path)?;
+        let key = std::fs::read(path)?;
         key.try_into()
             .map_err(|_| io::Error::other("the key file is damaged"))
     };
@@ -141,20 +140,35 @@ fn file(make: bool) -> io::Result<Key> {
     }
     let mut key = [0; SIZE];
     random(&mut key)?;
-    let new = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(&path);
-    match new {
-        Ok(mut f) => {
-            f.write_all(&key)?;
-            f.sync_all()?;
-            Ok(key)
-        }
+    // Written elsewhere first: whoever finds the key finds all of it, also after a power cut.
+    let mut name = [0; 8];
+    random(&mut name)?;
+    let new = path.with_extension(format!("{:016x}", u64::from_ne_bytes(name)));
+    let kept = keep(&key, &new, path);
+    let _ = std::fs::remove_file(&new);
+    match kept {
+        Ok(()) => Ok(key),
         // Another thread was quicker.
         Err(e) if e.kind() == io::ErrorKind::AlreadyExists => read(),
         Err(e) => Err(e),
+    }
+}
+
+/// Puts the key at `path` if there is none yet, by way of `new`.
+fn keep(key: &Key, new: &Path, path: &Path) -> io::Result<()> {
+    let mut f = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(new)?;
+    f.write_all(key)?;
+    f.sync_all()?;
+    match std::fs::hard_link(new, path) {
+        // A disk without links, such as a FAT one.
+        Err(e) if e.kind() != io::ErrorKind::AlreadyExists && !path.exists() => {
+            std::fs::rename(new, path)
+        }
+        linked => linked,
     }
 }
 
@@ -171,5 +185,27 @@ mod tests {
         *changed.last_mut().unwrap() ^= 1;
         assert!(open(&changed).is_err());
         assert!(open(&[]).is_err());
+    }
+
+    /// The first start asks for it from several threads.
+    #[test]
+    fn everybody_gets_the_same_new_key() {
+        let folder = std::env::temp_dir().join(format!("walrust-new-key-{}", std::process::id()));
+        for round in 0..50 {
+            let path = folder.join(round.to_string()).join("master.key");
+            let together = std::sync::Barrier::new(8);
+            let ask = || {
+                together.wait();
+                file(&path, true).unwrap()
+            };
+            let keys: Vec<Key> = std::thread::scope(|s| {
+                let asked: Vec<_> = (0..8).map(|_| s.spawn(ask)).collect();
+                asked.into_iter().map(|a| a.join().unwrap()).collect()
+            });
+            assert!(keys.iter().all(|k| *k == file(&path, false).unwrap()));
+            let left = std::fs::read_dir(path.parent().unwrap()).unwrap();
+            assert_eq!(left.count(), 1, "nothing else stays");
+        }
+        let _ = std::fs::remove_dir_all(folder);
     }
 }

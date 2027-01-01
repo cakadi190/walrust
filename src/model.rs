@@ -824,6 +824,33 @@ pub struct Info {
     /// Groups that both of us are in.
     pub common: Vec<Common>,
     pub rules: Rules,
+    /// `None` for everybody who has no business account.
+    pub business: Option<Business>,
+}
+
+/// What a business tells about itself. What it leaves out is empty.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Business {
+    /// Such as "Bakery".
+    pub kind: String,
+    pub about: String,
+    pub address: String,
+    pub email: String,
+    pub sites: Vec<String>,
+    /// In words, one line for days that are alike.
+    pub hours: String,
+    /// Where WhatsApp shows what it sells.
+    pub catalog: String,
+}
+
+/// When a business is open on a day.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Open {
+    Always,
+    /// By appointment.
+    Asked,
+    /// Minutes after midnight, where the business is.
+    Between(u32, u32),
 }
 
 /// A group that someone else is in too.

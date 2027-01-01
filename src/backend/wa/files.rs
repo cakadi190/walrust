@@ -32,6 +32,9 @@ pub fn describe_channel(base: &wa::Message) -> Option<Media> {
 }
 
 fn described(base: &wa::Message, plain: bool) -> Option<Media> {
+    if let Some(top) = super::business::file(base) {
+        return described(&top, plain);
+    }
     let mut kept = wa::Message::default();
     let video = [&base.video_message, &base.ptv_message];
     let mut media = if let Some(i) = base.image_message.as_option() {

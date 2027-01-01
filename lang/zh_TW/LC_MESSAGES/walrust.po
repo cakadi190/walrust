@@ -3391,6 +3391,114 @@ msgstr "名稱、相片和訊息會被遮住，直到游標移到上面。"
 msgid "Tulis paling sedikit 2 pilihan."
 msgstr "請至少填寫 2 個選項。"
 
+msgid "Buang file ini?"
+msgstr "要捨棄這個檔案嗎？"
+
+msgid "Buang {} file ini?"
+msgstr "要捨棄這 {} 個檔案嗎？"
+
+msgid "Buang rekaman ini?"
+msgstr "要捨棄這段錄音嗎？"
+
+msgid "Buang polling ini?"
+msgstr "要捨棄這個投票嗎？"
+
+msgid "Buang acara ini?"
+msgstr "要捨棄這個活動嗎？"
+
+msgid "Buang status ini?"
+msgstr "要捨棄這則限時動態嗎？"
+
+msgid "Hapus status ini?"
+msgstr "要刪除這則限時動態嗎？"
+
+msgid "Keluarkan {} dari grup ini?"
+msgstr "要將 {} 移出這個群組嗎？"
+
+msgid "Hapus foto grup ini?"
+msgstr "要刪除這個群組的相片嗎？"
+
+msgid "Hapus foto profilmu?"
+msgstr "要刪除您的個人檔案相片嗎？"
+
+msgid "Blokir {}?"
+msgstr "要封鎖 {} 嗎？"
+
+msgid "Belum ada yang terkirim. Kalau dibuang, kamu perlu memilihnya lagi."
+msgstr "尚未傳送任何內容。捨棄後，您需要重新選擇。"
+
+msgid "Rekamannya belum terkirim dan tidak bisa dikembalikan."
+msgstr "錄音尚未傳送，捨棄後無法復原。"
+
+msgid "Belum terkirim. Yang sudah kamu tulis akan hilang."
+msgstr "尚未傳送。您輸入的內容將會遺失。"
+
+msgid "Statusnya hilang untuk semua orang. Ini tidak bisa dibatalkan."
+msgstr "所有人都將無法再看到這則限時動態。此動作無法復原。"
+
+msgid "Untuk masuk lagi, orang ini perlu diundang."
+msgstr "此人需要再次受邀才能重新加入。"
+
+msgid "Fotonya hilang untuk semua anggota."
+msgstr "所有成員都將無法再看到這張相片。"
+
+msgid "Fotonya hilang juga dari WhatsApp di HP kamu."
+msgstr "您手機上 WhatsApp 的相片也會一併消失。"
+
+msgid "Orang ini tidak bisa lagi mengirim pesan atau meneleponmu. Blokirnya bisa kamu buka kapan saja."
+msgstr "此人將無法再傳送訊息或致電給您。您可以隨時解除封鎖。"
+
+msgid "Buang"
+msgstr "捨棄"
+
+msgid "Keluarkan"
+msgstr "移除"
+
+msgid "Hapus"
+msgstr "刪除"
+
+msgid "Produk: {name}"
+msgstr "商品：{name}"
+
+msgid "Katalog: {name}"
+msgstr "型錄：{name}"
+
+msgid "{now} (harga biasa {usual})"
+msgstr "{now}（原價 {usual}）"
+
+msgid "Pesanan: {name}"
+msgstr "訂單：{name}"
+
+msgid "{n} barang"
+msgstr "{n} 件商品"
+
+msgid "Total: {total}"
+msgstr "總計：{total}"
+
+msgid "Isi pesanannya bisa dilihat di HP."
+msgstr "訂單內容可在手機上查看。"
+
+msgid "Untuk memilih, buka di HP."
+msgstr "若要選擇，請在手機上開啟。"
+
+msgid "Buka 24 jam"
+msgstr "24 小時營業"
+
+msgid "Dengan janji"
+msgstr "需預約"
+
+msgid "Libur"
+msgstr "休息"
+
+msgid "Akun bisnis"
+msgstr "商業帳號"
+
+msgid "Katalog"
+msgstr "商品型錄"
+
+msgid "Dibuka di WhatsApp Web atau aplikasi WhatsApp"
+msgstr "在 WhatsApp Web 或 WhatsApp 應用程式開啟"
+
 msgid "Pilihan {}"
 msgstr "選項 {}"
 

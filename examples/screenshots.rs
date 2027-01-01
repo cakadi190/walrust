@@ -2170,7 +2170,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 w.window().set_size(LogicalSize::new(1080., 720.));
                 b.set_update_popup(false);
             }
-            674 => save(&w, dir.join("659-update-bar.ppm")),
+            674 => {
+                save(&w, dir.join("659-update-bar.ppm"));
+                b.invoke_open_chat("demo-7".into());
+                b.invoke_open_info();
+            }
+            675 => {
+                assert!(b.get_info_business() && b.get_info_facts().row_count() == 5);
+                assert!(b.get_info_catalog().starts_with("https://wa.me/c/"));
+                save(&w, dir.join("660-business.ppm"));
+                let mut new = b.get_settings();
+                new.shown_in = 2;
+                b.invoke_change_settings(new);
+                b.invoke_open_chat("demo-1".into());
+                b.invoke_open_info();
+            }
+            676 => {
+                assert!(!b.get_info_business() && b.get_info_facts().row_count() == 0);
+                save(&w, dir.join("661-no-business.ppm"));
+                b.invoke_open_chat("demo-7".into());
+                b.invoke_open_info();
+                w.window().set_size(LogicalSize::new(420., 700.));
+            }
+            677 => save(&w, dir.join("662-business-small.ppm")),
             606 | 609 | 612 | 646..=650 | 652 | 654..=658 => {}
             424 | 425 | 427 | 432 | 436 | 438 | 450 | 452 | 453 | 458 => {}
             _ => slint::quit_event_loop().expect("event loop is running"),

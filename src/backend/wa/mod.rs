@@ -2,6 +2,7 @@
 //! library is inside this folder. Message text, numbers and pairing codes are never logged.
 mod account;
 mod avatars;
+mod business;
 mod calls;
 mod cards;
 mod communities;
@@ -24,8 +25,9 @@ use super::{Backend, Updates, handle_local};
 use crate::lang::t;
 use crate::media;
 use crate::model::{
-    ChatAction, Command, Connection, HistoryPart, Info, Kind, Look, Media, Member, Mention,
-    Message, MessageKey, NewMessage, Picture, Preview, STATUS, Status, Trouble, UiUpdate, Update,
+    Business, ChatAction, Command, Connection, HistoryPart, Info, Kind, Look, Media, Member,
+    Mention, Message, MessageKey, NewMessage, Picture, Preview, STATUS, Status, Trouble, UiUpdate,
+    Update,
 };
 use crate::say;
 use crate::store::{Avatar, Store, mention_token, replace_word};
@@ -42,6 +44,7 @@ use tokio::sync::{Semaphore, mpsc, oneshot};
 use tokio::time::{Instant, timeout};
 use whatsapp_rust::prelude::*;
 use whatsapp_rust::types::events::ConnectFailureReason;
+use whatsapp_rust::wacore::iq::business::BusinessProfile;
 use whatsapp_rust::wacore::store::device::DevicePropsOverride;
 use whatsapp_rust::wacore::types::presence::{ChatActivity, ReceiptType};
 use whatsapp_rust::wacore_binary::JidExt;
@@ -412,8 +415,9 @@ pub(crate) enum From {
     ChatChanged(String, ChatAction),
     Starred(MessageKey, bool),
     DeletedForMe(MessageKey),
-    /// What someone writes about themselves, if it was found out, and whether we blocked them.
-    About(String, Option<String>, bool),
+    /// What someone writes about themselves, if it was found out, whether we blocked them,
+    /// and what they tell if they are a business.
+    About(String, Option<String>, bool, Option<Box<BusinessProfile>>),
     /// A number that is on WhatsApp, and the other id of that account.
     Found(Jid, Option<Jid>),
     /// The phone took over a new name; empty if it was removed.
@@ -822,6 +826,8 @@ struct Engine<'a> {
     listed: Option<Instant>,
     /// Whose page is open or was last.
     about: String,
+    /// What the businesses told whose page was opened since the start.
+    businesses: HashMap<String, Business>,
     blocked: HashSet<String>,
     maps: Arc<crate::map::Maps>,
     /// The list of calls is out of date on screen.
@@ -893,6 +899,7 @@ impl<'a> Engine<'a> {
             regroup_at: now,
             listed: None,
             about: String::new(),
+            businesses: HashMap::new(),
             blocked: HashSet::new(),
             maps: Default::default(),
             calls_changed: false,
@@ -1347,10 +1354,14 @@ impl<'a> Engine<'a> {
                     self.changed.insert(key.chat);
                 }
             }
-            From::About(id, about, blocked) => {
+            From::About(id, about, blocked, business) => {
                 let id = self.store.canonical(&id)?;
                 if let Some(about) = about {
                     self.store.set_about(&id, &about)?;
+                }
+                if let Some(business) = business {
+                    let told = business::profile(&id, *business);
+                    self.businesses.insert(id.clone(), told);
                 }
                 match blocked {
                     true => self.blocked.insert(id.clone()),
@@ -2124,8 +2135,17 @@ impl<'a> Engine<'a> {
                     blocking.is_blocked(&jid).await.unwrap_or(false)
                 },);
             let found = found.ok().and_then(|all| all.into_values().next());
+            // Nobody else is asked for a page that only businesses have.
+            let business = match found.as_ref().is_some_and(|f| f.is_business) {
+                true => {
+                    let asked = client.get_business_profile(&jid);
+                    let told = timeout(Duration::from_secs(10), asked).await;
+                    told.ok().and_then(Result::ok).flatten()
+                }
+                false => None,
+            };
             let about = found.map(|f| f.status.unwrap_or_default());
-            Some(From::About(id, about, blocked))
+            Some(From::About(id, about, blocked, business.map(Box::new)))
         });
         Ok(())
     }
@@ -2147,6 +2167,7 @@ impl<'a> Engine<'a> {
             },
             timer: self.store.expiration(id)?,
             rules: self.store.rules(id)?,
+            business: self.businesses.get(id).cloned(),
             id: id.into(),
         }));
         Ok(())

@@ -1,7 +1,7 @@
 import { ListView, ScrollView } from "std-widgets.slint";
 import { Theme, Icon, IconButton, TextButton, Avatar, Spinner, Fine, Field } from "theme.slint";
 import { EmojiPanel, CodeBar } from "emoji.slint";
-import { Bridge, StoryRow, PictureView } from "bridge.slint";
+import { Bridge, Doubt, StoryRow, PictureView } from "bridge.slint";
 import { ActionMenu, Glyphs } from "menu.slint";
 
 global Shapes {
@@ -310,11 +310,15 @@ export component StatusWriter inherits Rectangle {
     accessible-label: @tr("Tulis status");
     function leave() { Bridge.emoji-open = false; Bridge.story-writing = false; Bridge.story-closed(); }
     function post() { if root.ready && Bridge.post-story(words.text, root.color-index, root.font-index) { root.leave(); } }
+    // Unless it is empty, not without asking.
+    function stop() { if root.ready { Bridge.doubt = Doubt.status-text; } else { root.leave(); } }
     init => { words.focus(); }
+    property <int> refocus: Theme.refocus;
+    changed refocus => { words.focus(); }
     TouchArea { clicked => { words.focus(); } }
     FocusScope {
         capture-key-pressed(e) => {
-            if e.text == Key.Escape && !Bridge.emoji-open { root.leave(); return accept; }
+            if e.text == Key.Escape && !Bridge.emoji-open { root.stop(); return accept; }
             if e.text == Key.Return && e.modifiers.control { root.post(); return accept; }
             return reject;
         }
@@ -335,7 +339,7 @@ export component StatusWriter inherits Rectangle {
             accessible-label: @tr("Tulis status");
         }
         Text { x: 0px; y: words.y; width: parent.width; height: words.height; visible: words.text == ""; text: @tr("Tulis status"); color: #ffffff90; font-size: words.font-size; font-family: words.font-family; font-weight: words.font-weight; horizontal-alignment: center; accessible-role: none; }
-        Round { x: 20px; y: 18px; label: @tr("Tutup"); icon: Shapes.close; fill: transparent; clicked => { root.leave(); } }
+        Round { x: 20px; y: 18px; label: @tr("Tutup"); icon: Shapes.close; fill: transparent; clicked => { root.stop(); } }
         HorizontalLayout {
             x: parent.width - self.preferred-width - 20px;
             y: 18px;
@@ -376,14 +380,16 @@ export component StatusFiles inherits Rectangle {
     accessible-role: groupbox;
     accessible-label: @tr("Status foto dan video");
     init => { caption.focus(); }
+    property <int> refocus: Theme.refocus;
+    changed refocus => { caption.focus(); }
     function step(delta: int) { Bridge.story-file-step(delta, caption.text); caption.text = Bridge.story-caption; }
     TouchArea { }
     FocusScope {
         capture-key-pressed(e) => {
-            if e.text == Key.Escape { Bridge.drop-story-files(); return accept; }
+            if e.text == Key.Escape { Bridge.doubt = Doubt.status-files; return accept; }
             return reject;
         }
-        Round { x: 20px; y: 18px; label: @tr("Batal"); icon: Shapes.close; clicked => { Bridge.drop-story-files(); } }
+        Round { x: 20px; y: 18px; label: @tr("Batal"); icon: Shapes.close; clicked => { Bridge.doubt = Doubt.status-files; } }
         if Bridge.story-files > 1: Text { y: 28px; text: (Bridge.story-file + 1) + @tr(" dari ") + Bridge.story-files; color: white; font-size: 15px; font-weight: 600; }
         Rectangle {
             y: 72px;
@@ -434,7 +440,7 @@ export component StatusViewer inherits Rectangle {
     property <bool> show-views;
     property <float> done;
     // Nothing runs on while it loads, or while someone is writing.
-    property <bool> waits: root.choosing || root.held || root.show-views || reply-text != "" || Bridge.error != "" || (root.has-picture && root.small.state == 0);
+    property <bool> waits: Bridge.doubt != Doubt.none || root.choosing || root.held || root.show-views || reply-text != "" || Bridge.error != "" || (root.has-picture && root.small.state == 0);
     in-out property <string> reply-text;
     property <int> reply-text-cursor;
     property <bool> writing;
@@ -451,7 +457,7 @@ export component StatusViewer inherits Rectangle {
     property <duration> lasts: Bridge.story.kind == 0 ? 6s : 8s;
     // It takes as long as it is itself.
     property <bool> plays: Bridge.story.kind == 3 || Bridge.story.kind == 4;
-    property <bool> stands: root.choosing || root.held || root.show-views || reply-text != "" || Bridge.error != "";
+    property <bool> stands: Bridge.doubt != Doubt.none || root.choosing || root.held || root.show-views || reply-text != "" || Bridge.error != "";
     changed stands => { Bridge.story-hold(root.stands); }
     // An upright card in the middle, as on a phone; a narrow window is one itself.
     property <bool> carded: root.width >= 620px;
@@ -464,6 +470,8 @@ export component StatusViewer inherits Rectangle {
     property <int> shown: Bridge.story.media-id;
     changed shown => { root.done = 0; }
     init => { keys.focus(); Bridge.story-hold(false); }
+    property <int> refocus: Theme.refocus;
+    changed refocus => { keys.focus(); }
     Timer { interval: 50ms; running: root.plays && Bridge.story-film == 1; triggered => { Bridge.story-tick(); } }
     Timer {
         interval: 50ms;
@@ -624,7 +632,7 @@ export component StatusViewer inherits Rectangle {
             if Bridge.story.state == 0: Text { text: @tr("Mengirim…"); color: white; font-size: 14px; vertical-alignment: center; }
             if Bridge.story.state == -1: Text { text: @tr("Gagal terkirim"); color: white; font-size: 14px; font-weight: 600; vertical-alignment: center; }
             if Bridge.story.state == -1: TextButton { label: @tr("Coba lagi"); clicked => { Bridge.story-retry(); } }
-            if Bridge.story.state != 0: Round { label: @tr("Hapus status"); icon: Shapes.bin; fill: #00000050; clicked => { Bridge.story-delete(); } }
+            if Bridge.story.state != 0: Round { label: @tr("Hapus status"); icon: Shapes.bin; fill: #00000050; clicked => { Bridge.doubt = Doubt.own-status; } }
         }
         // Reactions, asked for or while somebody is about to answer.
         if !Bridge.story.mine && (root.choosing || (root.writing && root.reply-text == "")): Rectangle {

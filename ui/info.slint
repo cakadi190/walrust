@@ -1,6 +1,6 @@
 import { ListView, ScrollView } from "std-widgets.slint";
 import { Theme, Icon, IconButton, TextButton, Avatar, StackedAvatar, Field, Sheet, Fine } from "theme.slint";
-import { Bridge, CommonRow, MenuRow, PictureView, ShelfRow } from "bridge.slint";
+import { Bridge, Doubt, CommonRow, FactRow, MenuRow, PictureView, ShelfRow } from "bridge.slint";
 import { ActionMenu, Glyphs } from "menu.slint";
 
 component Choice inherits Rectangle {
@@ -82,8 +82,21 @@ component Member inherits Rectangle {
             { label: @tr("Cabut admin"), action: "demote", icon: Glyphs.shield, hidden: !Bridge.info-admin || !root.admin },
             { label: @tr("Keluarkan dari grup"), action: "remove", icon: Glyphs.leave, danger: true, hidden: !Bridge.info-admin },
         ];
-        picked(action) => { if action == "info" { Bridge.open-person(root.id, root.name); } else { Bridge.member-action(root.id, action); } }
+        picked(action) => { if action == "info" { Bridge.open-person(root.id, root.name); } else if action == "remove" { Bridge.doubt-id = root.id; Bridge.doubt-name = root.name; Bridge.doubt = Doubt.member; } else { Bridge.member-action(root.id, action); } }
     }
+}
+
+// Something a business tells about itself. Can be copied, and its links work.
+component Fact inherits Rectangle {
+    in property <FactRow> f;
+    callback copy();
+    height: max(40px, words.preferred-height + 20px);
+    border-radius: 12px;
+    accessible-role: list-item;
+    accessible-label: f.plain;
+    Icon { x: 14px; y: 10px; width: 21px; height: 21px; commands: f.kind == 0 ? Glyphs.info : f.kind == 1 ? Glyphs.place : f.kind == 2 ? Glyphs.clock : f.kind == 3 ? Glyphs.mail : Glyphs.link; stroke: Theme.muted; }
+    words := StyledText { x: 50px; y: 10px; width: parent.width - 50px - 44px; text: f.words; default-color: Theme.ink; link-color: Theme.link; default-font-size: 14.5px; link-clicked(url) => { Bridge.open-link(url); } }
+    if f.kind != 2: IconButton { x: parent.width - 38px; y: 4px; width: 32px; height: 32px; label: @tr("Salin"); icon: Glyphs.copy; clicked => { root.copy(); } }
 }
 
 // What a button in a circle does stands below it.
@@ -211,7 +224,7 @@ export component InfoPage inherits Rectangle {
                                         { label: @tr("Ganti foto grup"), action: "change", icon: Glyphs.photo },
                                         { label: @tr("Hapus foto grup"), action: "remove", icon: Glyphs.bin, danger: true },
                                     ];
-                                    picked(action) => { if action == "change" { Bridge.pick-photo(Bridge.info-id); } else { Bridge.remove-photo(Bridge.info-id); } }
+                                    picked(action) => { if action == "change" { Bridge.pick-photo(Bridge.info-id); } else { Bridge.doubt-id = Bridge.info-id; Bridge.doubt = Doubt.group-photo; } }
                                 }
                             }
                         }
@@ -220,6 +233,7 @@ export component InfoPage inherits Rectangle {
                         spacing: 4px;
                         Text { text: Bridge.info-name; color: Theme.ink; font-size: 23px; font-weight: 500; wrap: word-wrap; horizontal-alignment: center; }
                         if Bridge.info-number != "" && Bridge.info-number != Bridge.info-name: Text { text: Bridge.info-number; color: Theme.muted; font-size: 15px; horizontal-alignment: center; }
+                        if root.person && Bridge.info-business: Text { text: @tr("Akun bisnis") + (Bridge.info-trade == "" ? "" : " · " + Bridge.info-trade); color: Theme.muted; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
                         if root.group: Text { text: (Bridge.info-community != "" ? @tr("Grup di ") + Bridge.info-community : @tr("Grup")) + (Bridge.info-member-count > 0 ? " · " + Bridge.info-member-count + @tr(" anggota") : ""); color: Theme.muted; font-size: 14px; horizontal-alignment: center; wrap: word-wrap; }
                     }
                     HorizontalLayout {
@@ -247,6 +261,16 @@ export component InfoPage inherits Rectangle {
                             TextButton { label: @tr("Simpan"); fill: Theme.accent; ink: Theme.on-accent; clicked => { Bridge.rename(name.text); if about-field.text != Bridge.info-about { Bridge.describe(about-field.text); } root.editing = false; } }
                             TextButton { label: @tr("Batal"); clicked => { root.editing = false; } }
                         }
+                    }
+                    if root.person && Bridge.info-business && (Bridge.info-facts.length > 0 || Bridge.info-catalog != ""): VerticalLayout {
+                        if Bridge.info-catalog != "": Choice {
+                            label: @tr("Katalog");
+                            below: @tr("Dibuka di WhatsApp Web atau aplikasi WhatsApp");
+                            icon: Glyphs.bag;
+                            leads: true;
+                            clicked => { Bridge.open-link(Bridge.info-catalog); }
+                        }
+                        for f in Bridge.info-facts: Fact { f: f; copy => { root.copy-text(f.plain); } }
                     }
                     if Bridge.info-about != "" && !root.editing: VerticalLayout {
                         spacing: 4px;
@@ -380,7 +404,7 @@ export component InfoPage inherits Rectangle {
                         if root.person || root.group: Choice { label: Bridge.info-favorite ? @tr("Hapus dari favorit") : @tr("Tambahkan ke favorit"); icon: "M 12 19.5 C 7 15.5 4 12.500 4 9 A 4.2 4.2 0 0 1 12 7.2 A 4.2 4.2 0 0 1 20 9 C 20 12.500 17 15.5 12 19.5"; clicked => { Bridge.toggle-favorite(Bridge.info-id); } }
                         if root.own: Choice { label: @tr("Ekspor chat"); icon: Glyphs.open; clicked => { Bridge.export-chat(Bridge.info-id); } }
                         if root.own && !Bridge.read-only: Choice { label: @tr("Bersihkan chat"); icon: "M 12 3.5 A 8.5 8.5 0 1 0 12 20.5 A 8.5 8.5 0 1 0 12 3.5 M 8 12 H 16"; danger: true; clicked => { root.ask-clear(Bridge.info-id); } }
-                        if root.person: Choice { label: Bridge.info-blocked ? @tr("Buka blokir") : @tr("Blokir"); icon: "M 12 3.5 A 8.5 8.5 0 1 0 12 20.5 A 8.5 8.5 0 1 0 12 3.5 M 6 6 L 18 18"; danger: !Bridge.info-blocked; clicked => { Bridge.chat-action(Bridge.info-id, Bridge.info-blocked ? "unblock" : "block"); } }
+                        if root.person: Choice { label: Bridge.info-blocked ? @tr("Buka blokir") : @tr("Blokir"); icon: "M 12 3.5 A 8.5 8.5 0 1 0 12 20.5 A 8.5 8.5 0 1 0 12 3.5 M 6 6 L 18 18"; danger: !Bridge.info-blocked; clicked => { if Bridge.info-blocked { Bridge.chat-action(Bridge.info-id, "unblock"); } else { Bridge.doubt-id = Bridge.info-id; Bridge.doubt-name = Bridge.info-name; Bridge.doubt = Doubt.block; } } }
                         if root.person && root.own: Choice { label: @tr("Hapus chat"); icon: Glyphs.bin; danger: true; clicked => { root.ask-delete(Bridge.info-id); } }
                         if !root.person: Choice { label: Bridge.read-only ? @tr("Berhenti mengikuti") : @tr("Keluar dari grup"); icon: Glyphs.leave; danger: true; clicked => { root.ask-leave(); } }
                     }

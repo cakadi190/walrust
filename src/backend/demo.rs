@@ -1,10 +1,10 @@
 //! Fake data, no network: for UI work, tests, benchmarks and screenshots.
 use super::{Backend, Updates, handle_local};
 use crate::model::{
-    Audience, Branch, Call, Caller, ChatAction, Command, Community, Connection, Frame, Info, Kind,
-    LinkedCall, Media, Member, Mention, MessageKey, Moving, NewMessage, Outcome, Paper, PastCall,
-    Picture, Place, Presence, PrivacyItem, Release, Rules, STATUS, Spot, Stage, Status, Sticker,
-    Target, UiUpdate, Update, Wish,
+    Audience, Branch, Business, Call, Caller, ChatAction, Command, Community, Connection, Frame,
+    Info, Kind, LinkedCall, Media, Member, Mention, MessageKey, Moving, NewMessage, Open, Outcome,
+    Paper, PastCall, Picture, Place, Presence, PrivacyItem, Release, Rules, STATUS, Spot, Stage,
+    Status, Sticker, Target, UiUpdate, Update, Wish,
 };
 use crate::say;
 use crate::store::Store;
@@ -51,6 +51,22 @@ fn card_of(url: &str) -> crate::model::Preview {
         width: if wide { 800 } else { 160 },
         height: if wide { 420 } else { 160 },
         ..Default::default()
+    }
+}
+
+/// One of the chats is with a business.
+fn garage() -> Business {
+    let mut open: Vec<_> = (0..5).map(|day| (day, Open::Between(480, 1020))).collect();
+    open.push((5, Open::Between(480, 720)));
+    Business {
+        kind: "Bengkel motor".into(),
+        about: "Servis, ganti oli, dan suku cadang. Bisa dijemput untuk sekitar sini.".into(),
+        address: "Jl. Contoh No. 12, dekat balai warga".into(),
+        email: "halo@example.com".into(),
+        sites: vec!["https://example.com/bengkel".into()],
+        hours: view::hours(&open),
+        // A number that nobody can have.
+        catalog: "https://wa.me/c/6280012345678".into(),
     }
 }
 
@@ -867,6 +883,7 @@ impl DemoBackend {
                     common: self.store.common_groups(&id)?,
                     timer,
                     rules,
+                    business: (id == "demo-7").then(garage),
                     id,
                     blocked: false,
                 }));

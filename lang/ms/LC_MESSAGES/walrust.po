@@ -3391,6 +3391,114 @@ msgstr "Nama, foto dan mesej ditutup sehingga penuding diarahkan padanya."
 msgid "Tulis paling sedikit 2 pilihan."
 msgstr "Tulis sekurang-kurangnya 2 pilihan."
 
+msgid "Buang file ini?"
+msgstr "Buang fail ini?"
+
+msgid "Buang {} file ini?"
+msgstr "Buang {} fail ini?"
+
+msgid "Buang rekaman ini?"
+msgstr "Buang rakaman ini?"
+
+msgid "Buang polling ini?"
+msgstr "Buang undian ini?"
+
+msgid "Buang acara ini?"
+msgstr "Buang acara ini?"
+
+msgid "Buang status ini?"
+msgstr "Buang status ini?"
+
+msgid "Hapus status ini?"
+msgstr "Padam status ini?"
+
+msgid "Keluarkan {} dari grup ini?"
+msgstr "Keluarkan {} daripada kumpulan ini?"
+
+msgid "Hapus foto grup ini?"
+msgstr "Padam foto kumpulan ini?"
+
+msgid "Hapus foto profilmu?"
+msgstr "Padam foto profil anda?"
+
+msgid "Blokir {}?"
+msgstr "Sekat {}?"
+
+msgid "Belum ada yang terkirim. Kalau dibuang, kamu perlu memilihnya lagi."
+msgstr "Belum ada yang dihantar. Jika dibuang, anda perlu memilihnya semula."
+
+msgid "Rekamannya belum terkirim dan tidak bisa dikembalikan."
+msgstr "Rakaman belum dihantar dan tidak boleh dikembalikan."
+
+msgid "Belum terkirim. Yang sudah kamu tulis akan hilang."
+msgstr "Belum dihantar. Apa yang anda tulis akan hilang."
+
+msgid "Statusnya hilang untuk semua orang. Ini tidak bisa dibatalkan."
+msgstr "Status ini hilang untuk semua orang. Ini tidak boleh dibatalkan."
+
+msgid "Untuk masuk lagi, orang ini perlu diundang."
+msgstr "Untuk masuk semula, orang ini perlu dijemput."
+
+msgid "Fotonya hilang untuk semua anggota."
+msgstr "Foto ini hilang untuk semua ahli."
+
+msgid "Fotonya hilang juga dari WhatsApp di HP kamu."
+msgstr "Foto ini juga hilang daripada WhatsApp pada telefon anda."
+
+msgid "Orang ini tidak bisa lagi mengirim pesan atau meneleponmu. Blokirnya bisa kamu buka kapan saja."
+msgstr "Orang ini tidak lagi boleh menghantar mesej atau menghubungi anda. Anda boleh menyahsekatnya pada bila-bila masa."
+
+msgid "Buang"
+msgstr "Buang"
+
+msgid "Keluarkan"
+msgstr "Keluarkan"
+
+msgid "Hapus"
+msgstr "Padam"
+
+msgid "Produk: {name}"
+msgstr "Produk: {name}"
+
+msgid "Katalog: {name}"
+msgstr "Katalog: {name}"
+
+msgid "{now} (harga biasa {usual})"
+msgstr "{now} (harga biasa {usual})"
+
+msgid "Pesanan: {name}"
+msgstr "Pesanan: {name}"
+
+msgid "{n} barang"
+msgstr "{n} barang"
+
+msgid "Total: {total}"
+msgstr "Jumlah: {total}"
+
+msgid "Isi pesanannya bisa dilihat di HP."
+msgstr "Isi pesanan boleh dilihat di telefon."
+
+msgid "Untuk memilih, buka di HP."
+msgstr "Untuk memilih, buka di telefon."
+
+msgid "Buka 24 jam"
+msgstr "Buka 24 jam"
+
+msgid "Dengan janji"
+msgstr "Dengan janji temu"
+
+msgid "Libur"
+msgstr "Tutup"
+
+msgid "Akun bisnis"
+msgstr "Akaun perniagaan"
+
+msgid "Katalog"
+msgstr "Katalog"
+
+msgid "Dibuka di WhatsApp Web atau aplikasi WhatsApp"
+msgstr "Dibuka di WhatsApp Web atau apl WhatsApp"
+
 msgid "Pilihan {}"
 msgstr "Pilihan {}"
 

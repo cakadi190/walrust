@@ -1,6 +1,6 @@
 import { ListView, ScrollView } from "std-widgets.slint";
 import { Theme, IconButton, TextButton, Avatar, Field, Check, Sheet } from "theme.slint";
-import { Bridge, Connection } from "bridge.slint";
+import { Bridge, Connection, Doubt } from "bridge.slint";
 
 component Line inherits Rectangle {
     in property <string> name;
@@ -159,8 +159,9 @@ export component PickPage inherits Sheet {
 export component PollPage inherits Sheet {
     title: @tr("Polling baru");
     takes-focus: false;
-    closed => { Bridge.making-poll = false; }
+    closed => { if question.text != "" || root.begun { Bridge.doubt = Doubt.poll; } else { Bridge.making-poll = false; } }
     property <bool> many;
+    property <bool> begun;
     // A field that was just asked for takes the keys.
     property <bool> added;
     init => { Bridge.reset-poll(); }
@@ -182,7 +183,7 @@ export component PollPage inherits Sheet {
                         self.text = text;
                         if root.added && i == Bridge.poll-choices.length - 1 { self.take-focus(); }
                     }
-                    edited(written) => { Bridge.edit-poll-choice(i, written); }
+                    edited(written) => { root.begun = true; Bridge.edit-poll-choice(i, written); }
                     accepted => { if i == Bridge.poll-choices.length - 1 { root.add(); } }
                 }
                 // There is no poll with less than two.

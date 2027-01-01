@@ -424,6 +424,8 @@ impl Screen {
 mod tests {
     use super::*;
 
+    type Tells = std::sync::mpsc::Receiver<()>;
+
     fn plain(size: (u32, u32), colour: [u8; 3], screen: bool) -> Seen {
         let picture = RgbImage::from_pixel(size.0, size.1, image::Rgb(colour));
         Seen { picture, screen }
@@ -446,6 +448,19 @@ mod tests {
         a.abs_diff(b) < 12
     }
 
+    /// Sends pictures as a call does, one after the other, until `look` finds something.
+    /// Now and then Windows gives the first one only after the second.
+    fn once_seen<T>(tells: &Tells, send: impl Fn(), mut look: impl FnMut() -> Option<T>) -> T {
+        for _ in 0..50 {
+            send();
+            let _ = tells.recv_timeout(Duration::from_millis(200));
+            if let Some(seen) = look() {
+                return seen;
+            }
+        }
+        panic!("no picture came");
+    }
+
     #[test]
     fn everybody_has_a_picture_of_their_own_and_only_while_looked_at() {
         if Encoder::new((64, 64), RATE).is_err() {
@@ -454,31 +469,33 @@ mod tests {
         let faces = Faces::default();
         let (told, tells) = std::sync::mpsc::channel();
         let sink = screen(&faces, move || told.send(()).unwrap_or_default(), || {});
-        let wait = || tells.recv_timeout(Duration::from_secs(5));
         let (rani, budi) = ("111@lid", "222@lid");
         let (red, blue) = (coded(rani, [200, 40, 60]), coded(budi, [40, 60, 200]));
+        let send = || {
+            sink.send_blocking(red.clone()).unwrap();
+            sink.send_blocking(blue.clone()).unwrap();
+        };
         faces.crowd.look_at(&[rani.into(), budi.into()]);
-        sink.send_blocking(red.clone()).unwrap();
-        sink.send_blocking(blue.clone()).unwrap();
-        wait().unwrap();
-        wait().unwrap();
-        let mut seen = faces.crowd.take();
-        seen.sort_by(|a, b| a.0.cmp(&b.0));
-        assert_eq!((seen[0].0.as_str(), seen[1].0.as_str()), (rani, budi));
-        assert!(close(seen[0].1.rgb[0], 200) && close(seen[0].1.rgb[2], 60));
-        assert!(close(seen[1].1.rgb[0], 40) && close(seen[1].1.rgb[2], 200));
+        let mut all = HashMap::new();
+        let seen = once_seen(&tells, send, || {
+            all.extend(faces.crowd.take());
+            (all.len() == 2).then(|| std::mem::take(&mut all))
+        });
+        assert!(close(seen[rani].rgb[0], 200) && close(seen[rani].rgb[2], 60));
+        assert!(close(seen[budi].rgb[0], 40) && close(seen[budi].rgb[2], 200));
         // On another page now: nothing is made for the first one.
         faces.crowd.look_at(&[budi.into()]);
-        sink.send_blocking(red).unwrap();
-        sink.send_blocking(blue).unwrap();
-        wait().unwrap();
-        let seen = faces.crowd.take();
+        let seen = once_seen(&tells, send, || {
+            Some(faces.crowd.take()).filter(|seen| !seen.is_empty())
+        });
         assert_eq!((seen.len(), seen[0].0.as_str()), (1, budi));
         assert!(faces.theirs.take().is_none());
         // The threads end with the call.
         drop(sink);
-        let end = tells.recv_timeout(Duration::from_secs(5));
-        assert_eq!(end, Err(std::sync::mpsc::RecvTimeoutError::Disconnected));
+        let mut end = std::iter::repeat_with(|| tells.recv_timeout(Duration::from_secs(5)));
+        let end = end.find(|told| told.is_err());
+        let over = std::sync::mpsc::RecvTimeoutError::Disconnected;
+        assert_eq!(end, Some(Err(over)));
     }
 
     #[test]
@@ -558,9 +575,8 @@ mod tests {
         // In the middle of a video there is nothing to begin with.
         sink.send_blocking(frame(first.clone(), false)).unwrap();
         asks.recv_timeout(Duration::from_secs(5)).unwrap();
-        sink.send_blocking(frame(first, true)).unwrap();
-        tells.recv_timeout(Duration::from_secs(5)).unwrap();
-        let seen = faces.theirs.take().unwrap();
+        let send = || sink.send_blocking(frame(first.clone(), true)).unwrap();
+        let seen = once_seen(&tells, send, || faces.theirs.take());
         assert_eq!((seen.width, seen.height), (240, 320));
         assert!(seen.rgb[0].abs_diff(200) < 8 && seen.rgb[1].abs_diff(40) < 8);
         // One is asked for in the middle, and comes.

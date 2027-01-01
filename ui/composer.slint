@@ -2,7 +2,7 @@ import { ListView } from "std-widgets.slint";
 import { Theme, IconButton, TextButton, Fine, Avatar } from "theme.slint";
 import { ActionMenu, Glyphs } from "menu.slint";
 import { CodeBar } from "emoji.slint";
-import { Bridge, ComposerMode } from "bridge.slint";
+import { Bridge, ComposerMode, Doubt } from "bridge.slint";
 
 export component Composer inherits Rectangle {
     background: Theme.panel;
@@ -234,7 +234,7 @@ export component Composer inherits Rectangle {
                             self.offset = clamp(self.offset, p.y + 40px - field.height, max(0px, p.y));
                         }
                         key-pressed(e) => {
-                            if e.modifiers.control && e.text == "v" && Bridge.paste() { return accept; }
+                            if e.modifiers.control && (e.text == "v" || e.text == "V") && Bridge.paste() { return accept; }
                             if root.offered == 0 && root.codes.length > 0 {
                                 if e.text == Key.Return || e.text == Key.Tab { root.put(root.codes[root.code]); return accept; }
                                 if e.text == Key.RightArrow { root.code = mod(root.code + 1, root.codes.length); return accept; }
@@ -263,7 +263,7 @@ export component Composer inherits Rectangle {
                                 }
                             }
                             if e.text == Key.Escape && Bridge.emoji-open { Bridge.emoji-open = false; return accept; }
-                            if e.text == Key.Escape && Bridge.attachments.length > 0 { Bridge.detach(-1); return accept; }
+                            if e.text == Key.Escape && Bridge.attachments.length > 0 { Bridge.doubt = Doubt.files; return accept; }
                             if e.text == Key.Escape && Bridge.mode != ComposerMode.new {
                                 Bridge.cancel-mode();
                                 return accept;
@@ -308,15 +308,18 @@ export component Composer inherits Rectangle {
             }
         }
     }
-    if Bridge.recording: Rectangle {
+    if Bridge.recording: bar := Rectangle {
         y: parent.height - 60px;
         height: 60px;
         background: Theme.panel;
         init => { finish.focus(); }
+        property <int> refocus: Theme.refocus;
+        changed refocus => { finish.focus(); }
+        function drop() { if Bridge.recorded-long { Bridge.doubt = Doubt.recording; } else { Bridge.record-cancel(); } }
         TouchArea { }
         FocusScope {
             capture-key-pressed(e) => {
-                if e.text == Key.Escape { Bridge.record-cancel(); return accept; }
+                if e.text == Key.Escape { bar.drop(); return accept; }
                 return reject;
             }
             HorizontalLayout {
@@ -345,7 +348,7 @@ export component Composer inherits Rectangle {
                     }
                     if Bridge.recorded-nothing && root.width >= 520px: Text { x: 0px; width: 100%; height: 100%; vertical-alignment: center; text: @tr("Belum ada suara. Cek mikrofonmu."); color: Theme.danger; font-size: 13.5px; wrap: word-wrap; overflow: elide; }
                 }
-                TextButton { label: @tr("Batal"); clicked => { Bridge.record-cancel(); } }
+                TextButton { label: @tr("Batal"); clicked => { bar.drop(); } }
                 finish := TextButton { label: @tr("Kirim"); fill: Theme.accent; ink: Theme.on-accent; clicked => { Bridge.record-send(); } }
             }
         }

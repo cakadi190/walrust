@@ -36,7 +36,7 @@ Saat dipakai memorinya naik, lalu sebagian besar dikembalikan semenit setelah je
 
 [Daftar lengkapnya](guide/features.md) (bahasa Inggris). Singkatnya:
 
-**Chat.** Balas, beri reaksi, sebut nama, teruskan, edit, dan hapus. Foto, video, pesan suara, dokumen, kontak, lokasi, polling, dan acara. Cari di semua pesan, draf, pesan yang disematkan dan yang hilang sendiri. Intip chat tanpa ketahuan pengirimnya.
+**Chat.** Balas, beri reaksi, sebut nama, teruskan, edit, dan hapus. Foto, video, pesan suara, dokumen, kontak, lokasi, polling, dan acara. Profil akun bisnis, serta produk dan pesanan di dalam chat. Cari di semua pesan, draf, pesan yang disematkan dan yang hilang sendiri. Intip chat tanpa ketahuan pengirimnya.
 
 **Grup dan komunitas.** Buat, atur anggota, admin, izin, dan link undangan. Panggil semua orang dengan `@semua`.
 
@@ -58,7 +58,7 @@ Saat dipakai memorinya naik, lalu sebagian besar dikembalikan semenit setelah je
 
 - **Sudah dipakai dengan akun sungguhan:** masuk, pesan, dan riwayat. Sebagian besar yang lain baru diuji dengan chat dan panggilan contoh.
 - **Masih percobaan:** semua telepon (pakai headphone, belum ada peredam gema), stiker bersuara, kamera, buat komunitas dan acara, kirim lokasi, preview di link yang kamu kirim, Meta AI, dan simpan kontak ke HP.
-- **Belum ada:** beberapa akun yang tersambung bersamaan, lokasi langsung, jendela chat terpisah, link `whatsapp:`, dan menjawab pesan bertombol dari bisnis.
+- **Belum ada:** beberapa akun yang tersambung bersamaan, lokasi langsung, jendela chat terpisah, link `whatsapp:`, katalog di dalam Walrust, dan menjawab pesan bertombol dari bisnis.
 - **Hanya di HP:** foto, video, dan pesan suara sekali lihat.
 
 Ada yang aneh atau kurang? [Kabari kami](https://github.com/bahyra26/walrust/issues/new/choose), boleh dalam bahasa Indonesia.

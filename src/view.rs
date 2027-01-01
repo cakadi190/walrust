@@ -1,11 +1,12 @@
 //! Pure conversion from stored data to what the UI shows.
 use crate::lang::t;
 use crate::model::{
-    Chat, Community, Cursor, Kind, Mention, Message, Poll, Preview, PrivacyItem, STATUS, Status,
+    Business, Chat, Community, Cursor, Kind, Mention, Message, Open, Poll, Preview, PrivacyItem,
+    STATUS, Status,
 };
 use crate::say;
 use crate::ui_bridge::ui::{
-    AlbumTile, ChatRow, ForwardRow, MessageRow, PollRow, ResultRow, SharedItem, ShelfItem,
+    AlbumTile, ChatRow, FactRow, ForwardRow, MessageRow, PollRow, ResultRow, SharedItem, ShelfItem,
     ShelfRow, VoteRow, Voter,
 };
 use chrono::{DateTime, Datelike, NaiveDate, TimeZone};
@@ -21,6 +22,67 @@ pub(crate) const MONTHS: [&str; 12] = [
 pub(crate) const WEEKDAYS: [&str; 7] = [
     "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu",
 ];
+
+/// When a business is open: a line for each day, or for days that follow each other and
+/// are alike. Days count from Monday. Empty if it does not tell.
+pub fn hours(open: &[(usize, Open)]) -> String {
+    if open.is_empty() {
+        return String::new();
+    }
+    let clock = |minutes: u32| {
+        // Midnight at the end of a day is told as such.
+        let time = chrono::NaiveTime::from_hms_opt(minutes / 60 % 24, minutes % 60, 0);
+        time.map_or(String::new(), |t| written_clock(t, crate::lang::now()))
+    };
+    let day = |i: usize| {
+        let mut times: Vec<Open> = open.iter().filter(|o| o.0 == i).map(|o| o.1).collect();
+        if times.contains(&Open::Always) {
+            return t("Buka 24 jam").to_string();
+        }
+        times.sort_by_key(|o| match o {
+            Open::Between(from, _) => *from,
+            _ => 0,
+        });
+        let times = times.iter().map(|o| match o {
+            Open::Between(from, to) => format!("{}–{}", clock(*from), clock(*to)),
+            _ => t("Dengan janji").to_string(),
+        });
+        match times.collect::<Vec<_>>().join(", ") {
+            none if none.is_empty() => t("Libur").to_string(),
+            times => times,
+        }
+    };
+    let days: Vec<String> = (0..WEEKDAYS.len()).map(day).collect();
+    let mut lines = vec![];
+    let mut first = 0;
+    for i in 0..days.len() {
+        if days.get(i + 1) == Some(&days[i]) {
+            continue;
+        }
+        let name = match first == i {
+            true => t(WEEKDAYS[i]).to_string(),
+            false => format!("{}–{}", t(WEEKDAYS[first]), t(WEEKDAYS[i])),
+        };
+        lines.push(format!("{name}: {}", days[i]));
+        first = i + 1;
+    }
+    lines.join("\n")
+}
+
+/// What a business tells about itself, except its kind, one below the other.
+pub fn facts(b: &Business) -> Vec<FactRow> {
+    let fact = |kind: i32, text: &str| FactRow {
+        kind,
+        words: styled(text, &[]),
+        plain: text.into(),
+    };
+    let one = [(0, &b.about), (1, &b.address), (2, &b.hours), (3, &b.email)];
+    let sites = b.sites.iter().map(|s| (4, s));
+    let all = one.into_iter().chain(sites);
+    all.filter(|(_, text)| !text.is_empty())
+        .map(|(kind, text)| fact(kind, text))
+        .collect()
+}
 
 fn day_label(day: NaiveDate, today: NaiveDate) -> String {
     match (today - day).num_days() {

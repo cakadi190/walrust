@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme, Icon, IconButton, TextButton, Field, Sheet, Spinner } from "theme.slint";
 import { Glyphs } from "menu.slint";
-import { Bridge } from "bridge.slint";
+import { Bridge, Doubt } from "bridge.slint";
 
 // Asked before the camera, the place of this PC or the microphone is used for the first time.
 export component AskPage inherits Rectangle {
@@ -172,7 +172,7 @@ export component PlacePage inherits Sheet {
 export component EventPage inherits Sheet {
     title: @tr("Acara baru");
     takes-focus: false;
-    closed => { Bridge.close-event(); }
+    closed => { if name.text != "" || about.text != "" || place.text != "" { Bridge.doubt = Doubt.event; } else { Bridge.close-event(); } }
     VerticalLayout {
         vertical-stretch: 1;
         alignment: start;

@@ -998,6 +998,11 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
             s.open_item(&m);
         }
     });
+    on!(on_open_outside, |s, row| {
+        if let Some(row) = s.at(row).map(|m| m.cursor.row) {
+            s.send(Command::OpenFile { row });
+        }
+    });
     on!(on_open_item, |s, id| {
         let known = s.messages.iter().find(|m| m.cursor.row == i64::from(id));
         if let Some(m) = known.cloned() {

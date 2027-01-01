@@ -3,7 +3,7 @@ import { Theme, Icon, IconButton, TextButton, Avatar, Check, Field, Fine, Veil }
 import { StatusMark } from "status_mark.slint";
 import { EmojiPanel, StickerView } from "emoji.slint";
 import { ActionMenu, Glyphs, Signs } from "menu.slint";
-import { AttachRow, Bridge, Settings, MessageRow, PictureView } from "bridge.slint";
+import { AttachRow, Bridge, Doubt, Settings, MessageRow, PictureView } from "bridge.slint";
 import { Composer } from "composer.slint";
 
 component Photo inherits Rectangle {
@@ -792,6 +792,8 @@ component MessageItem inherits Rectangle {
             { label: @tr("Salin gambar"), action: "copy-image", icon: Glyphs.copy, hidden: m.media != 1 && (m.media != 7 || root.photo == 0) },
             { label: @tr("Kirim ulang"), action: "retry", icon: Glyphs.again, hidden: !m.mine || m.status >= 0 },
             { label: @tr("Buka"), action: "open", icon: Glyphs.open, hidden: m.media != 2 && m.media != 3 },
+            // Others open there anyway.
+            { label: @tr("Buka di aplikasi lain"), action: "outside", icon: Glyphs.open, hidden: m.media != 2 || m.file-kind != "PDF" },
             { label: m.media == 7 ? @tr("Simpan semua ke Unduhan") : @tr("Simpan ke Unduhan"), action: "keep-file", icon: Glyphs.save, hidden: m.media == 0 || m.media == 5 || m.media == 6 || m.media == 8 },
             { label: @tr("Simpan sebagai…"), action: "save", icon: Glyphs.save, hidden: m.media == 0 || m.media == 6 || m.media == 7 || m.media == 8 },
             { label: @tr("Tampilkan satu per satu"), action: "unfold", icon: Glyphs.open, hidden: m.media != 7 },
@@ -817,6 +819,7 @@ component MessageItem inherits Rectangle {
             else if action == "copy-image" { Bridge.copy-image(root.row-index); }
             else if action == "retry" { Bridge.retry(root.row-index); }
             else if action == "open" { Bridge.open-media(root.row-index); }
+            else if action == "outside" { Bridge.open-outside(root.row-index); }
             else if action == "keep-file" { Bridge.keep-media(root.row-index); }
             else if action == "save" { Bridge.save-media(root.row-index); }
             else if action == "unfold" { Bridge.unfold(root.row-index); }
@@ -956,7 +959,7 @@ component AttachmentPage inherits Rectangle {
         HorizontalLayout {
             height: 36px;
             spacing: 10px;
-            IconButton { label: @tr("Batalkan semua"); tint: Theme.ink; icon: Glyphs.close; clicked => { Bridge.detach(-1); } }
+            IconButton { label: @tr("Batalkan semua"); tint: Theme.ink; icon: Glyphs.close; clicked => { Bridge.doubt = Doubt.files; } }
             VerticalLayout {
                 horizontal-stretch: 1;
                 alignment: center;
@@ -980,7 +983,7 @@ component AttachmentPage inherits Rectangle {
                 hd := TouchArea { mouse-cursor: pointer; clicked => { parent.now = Bridge.settings; parent.now.quality = parent.on ? 1 : 2; Bridge.change-settings(parent.now); } }
                 Text { text: "HD"; color: parent.on ? Theme.on-accent : Theme.ink; font-size: 13.5px; font-weight: 700; accessible-role: none; }
             }
-            IconButton { label: @tr("Batal kirim ") + root.shown.name; tint: Theme.ink; icon: Glyphs.bin; clicked => { Bridge.detach(root.at); } }
+            IconButton { label: @tr("Batal kirim ") + root.shown.name; tint: Theme.ink; icon: Glyphs.bin; clicked => { if Bridge.attachments.length == 1 { Bridge.doubt = Doubt.files; } else { Bridge.detach(root.at); } } }
         }
         Rectangle {
             vertical-stretch: 1;
@@ -1028,7 +1031,7 @@ component AttachmentPage inherits Rectangle {
 
 export component Conversation inherits Rectangle {
     // Nothing can be written here.
-    property <bool> closed: Bridge.read-only || Bridge.silent;
+    out property <bool> closed: Bridge.read-only || Bridge.silent;
     property <length> foot: Bridge.silent && !Bridge.read-only ? 56px : composer.height;
     in property <bool> show-back;
     callback ask-revoke(row: int);

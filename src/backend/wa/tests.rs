@@ -2318,3 +2318,31 @@ async fn logging_out_leaves_no_personal_file() {
     delete_session(&folder).await.unwrap();
     std::fs::remove_dir(&folder).unwrap();
 }
+
+#[test]
+fn goods_come_with_their_picture_and_answers_with_their_words() {
+    with_engine(|e, _| {
+        let mut picture = wa::message::ImageMessage::default();
+        picture.direct_path = Some("/v/kue".into());
+        picture.media_key = Some(vec![7; 32]);
+        picture.mimetype = Some("image/jpeg".into());
+        let mut goods = wa::message::product_message::ProductSnapshot::default();
+        goods.title = Some("Kue lapis".into());
+        goods.product_image = MessageField::some(picture);
+        let mut p = wa::message::ProductMessage::default();
+        p.product = MessageField::some(goods);
+        let mut product = wa::Message::default();
+        product.product_message = MessageField::some(p);
+        let mut l = wa::message::ListResponseMessage::default();
+        l.title = Some("Besok".into());
+        let mut answer = wa::Message::default();
+        answer.list_response_message = MessageField::some(l);
+        e.receive(inbound(RANI, RANI, "", "A", product));
+        e.receive(inbound(RANI, RANI, "", "B", answer));
+        let all = e.all(RANI);
+        let read = |i: usize| (all[i].kind, all[i].body.as_str());
+        assert_eq!(read(0), (Kind::Image, "Produk: Kue lapis"));
+        assert!(all[0].media.is_some(), "its picture can be loaded");
+        assert_eq!(read(1), (Kind::Text, "Besok"));
+    });
+}
