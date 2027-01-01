@@ -33,7 +33,11 @@ export component TitleBar inherits Rectangle {
     background: Theme.panel;
     // Held beside the buttons, the window goes along.
     TouchArea {
-        pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { Bridge.window-drag(); } }
+        // Only a pointer that moves drags: begun at the press, the desktop would take the
+        // pointer and the second click of a double click would never arrive.
+        moved => {
+            if abs(self.mouse-x - self.pressed-x) > 4px || abs(self.mouse-y - self.pressed-y) > 4px { Bridge.window-drag(); }
+        }
         double-clicked => { Bridge.window-maximize(); }
     }
     Logo { x: 10px; y: (parent.height - self.height) / 2; width: 18px; height: 18px; }

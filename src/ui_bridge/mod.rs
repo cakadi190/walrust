@@ -827,8 +827,13 @@ pub fn start(backend: Box<dyn Backend>, desktop: bool) -> Result<App, Box<dyn st
             | WindowEvent::ScaleFactorChanged { .. }
             | WindowEvent::Focused(true) => {
                 let state = focus.clone();
+                // The button of our own bar follows, whoever changed the size.
+                let large = w.with_winit_window(|w| w.is_maximized());
                 slint::Timer::single_shot(std::time::Duration::ZERO, move || {
                     if let Ok(mut state) = state.try_borrow_mut() {
+                        if let Some(large) = large {
+                            state.bridge(|b| b.set_window_large(large));
+                        }
                         state.fit_zoom();
                         state.follow_mini();
                     }

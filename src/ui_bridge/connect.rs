@@ -678,8 +678,12 @@ pub(super) fn connect(window: &AppWindow, state: &Rc<RefCell<State>>) {
     let window = state.borrow().window.clone();
     bridge.on_window_maximize(move || {
         if let Some(w) = window.upgrade() {
-            let large = !w.window().is_maximized();
+            // The window itself is asked: the desktop may have maximised it.
+            let large = w.window().with_winit_window(|w| !w.is_maximized());
+            let large = large.unwrap_or_else(|| !w.window().is_maximized());
+            // Told to both, so that neither keeps what was before.
             w.window().set_maximized(large);
+            w.window().with_winit_window(|w| w.set_maximized(large));
             w.global::<Bridge>().set_window_large(large);
         }
     });
