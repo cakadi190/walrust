@@ -3412,6 +3412,9 @@ msgstr "Nama, foto dan mesej ditutup sehingga penuding diarahkan padanya."
 msgid "Tulis paling sedikit 2 pilihan."
 msgstr "Tulis sekurang-kurangnya 2 pilihan."
 
+msgid "Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana. Daftar status dan telepon belum ditutup."
+msgstr "Nama, foto dan mesej ditutup sehingga penuding diarahkan padanya. Senarai status dan panggilan belum ditutup."
+
 msgid "Buang file ini?"
 msgstr "Buang fail ini?"
 

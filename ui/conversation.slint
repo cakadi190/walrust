@@ -1133,7 +1133,7 @@ export component Conversation inherits Rectangle {
                     VerticalLayout {
                         alignment: center;
                         Text { text: Bridge.current-name; color: Theme.ink; font-size: 16px; font-weight: 600; overflow: elide; if Bridge.settings.private-view && !title.has-hover: Veil { } }
-                        Text { text: Bridge.current-kind; color: Bridge.typing ? Theme.accent : Theme.muted; overflow: elide; font-size: 12.5px; }
+                        Text { text: Bridge.current-kind; color: Bridge.typing ? Theme.accent : Theme.muted; overflow: elide; font-size: 12.5px; if Bridge.settings.private-view && !title.has-hover: Veil { } }
                     }
                 }
                 if Bridge.current-community != "": VerticalLayout {
@@ -1217,7 +1217,7 @@ export component Conversation inherits Rectangle {
                 padding-right: 10px;
                 spacing: 10px;
                 VerticalLayout { alignment: center; Icon { width: 16px; height: 16px; commands: "M 9 4 H 15 L 14.5 10 L 17.5 13.5 H 6.5 L 9.5 10 Z M 12 13.5 V 20"; } }
-                Text { horizontal-stretch: 1; text: Bridge.pinned-text; color: Theme.ink; font-size: 13.5px; overflow: elide; vertical-alignment: center; }
+                Text { horizontal-stretch: 1; text: Bridge.pinned-text; color: Theme.ink; font-size: 13.5px; overflow: elide; vertical-alignment: center; if Bridge.settings.private-view && !pinned.has-hover: Veil { } }
                 VerticalLayout { alignment: center; IconButton { width: 30px; height: 30px; label: @tr("Lepas sematan"); icon: "M 7 7 L 17 17 M 17 7 L 7 17"; clicked => { Bridge.unpin(); } } }
             }
             Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }

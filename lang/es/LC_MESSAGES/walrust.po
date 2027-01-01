@@ -3412,6 +3412,9 @@ msgstr "Los nombres, fotos y mensajes quedan cubiertos hasta que pases el punter
 msgid "Tulis paling sedikit 2 pilihan."
 msgstr "Escribe al menos 2 opciones."
 
+msgid "Nama, foto, dan pesan ditutup sampai kursor diarahkan ke sana. Daftar status dan telepon belum ditutup."
+msgstr "Los nombres, fotos y mensajes quedan cubiertos hasta que pases el puntero por encima. Las listas de estados y llamadas aún no se ocultan."
+
 msgid "Buang file ini?"
 msgstr "¿Descartar este archivo?"
 
