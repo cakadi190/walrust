@@ -2,7 +2,7 @@
 <h1 align="center">Walrust</h1>
 <p align="center">Aplikasi WhatsApp yang kecil dan ringan untuk Windows dan Linux, ditulis dengan Rust.</p>
 <p align="center"><a href="README.md">English</a> · <b>Bahasa Indonesia</b></p>
-<p align="center"><a href="https://github.com/bahyra26/walrust/releases/latest">Unduh</a> · <a href="https://bahyra26.github.io/walrust/">Website</a> · <a href="CONTRIBUTING.md">Ikut membangun</a> · <a href="SECURITY.md">Keamanan</a></p>
+<p align="center"><a href="https://github.com/bahyra26/walrust/releases/latest">Unduh</a> · <a href="https://bahyra26.github.io/walrust/">Website</a> · <a href="https://bahyra26.github.io/walrust/#ulasan">Ulasan</a> · <a href="CONTRIBUTING.md">Ikut membangun</a> · <a href="SECURITY.md">Keamanan</a></p>
 
 WhatsApp Desktop menjalankan sebuah website di dalam mesin browser. Walrust menggambar jendelanya sendiri dan bicara langsung dengan WhatsApp, jadi memorinya jauh lebih hemat.
 
@@ -70,6 +70,7 @@ Ada yang aneh atau kurang? [Kabari kami](https://github.com/bahyra26/walrust/iss
 - Mikrofon, kamera, lokasi, dan layar baru dipakai setelah kamu izinkan. Telepon terenkripsi end-to-end dan tidak pernah direkam.
 - Tidak ada yang dikirim ke Google, kecuali kamu memasang kunci Gemini sendiri dan menekan tombolnya.
 - Sekali sehari Walrust menanyakan versi baru ke GitHub. Ini bisa dimatikan.
+- Ulasan ditulis di website, lewat browser kamu. Walrust sendiri tidak mengirim apa pun untuk itu.
 
 [Rincian lengkapnya](guide/privacy.md) (bahasa Inggris): apa yang disimpan di mana, dan siapa yang melihat alamat IP kamu.
 

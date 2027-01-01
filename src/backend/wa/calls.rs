@@ -810,15 +810,12 @@ impl Engine<'_> {
         if let Some(chorus) = &talk.party.chorus {
             // First of all here: what is said from now on goes nowhere.
             chorus.mute(on);
-            talk.shown.muted = on;
-            self.tell_call();
         }
-        let Some(talk) = &mut self.talk else { return };
-        let Some(handle) = talk.handle.clone() else {
-            return;
-        };
         talk.shown.muted = on;
+        let handle = talk.handle.clone();
         self.tell_call();
+        // Before WhatsApp took the call on, `call_up` tells it.
+        let Some(handle) = handle else { return };
         tokio::spawn(async move {
             // The sound stops or goes on here either way.
             let _ = handle.set_muted(on).await;

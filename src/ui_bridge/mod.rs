@@ -138,6 +138,8 @@ struct State {
     notified: HashMap<String, bool>,
     /// Files dropped while no chat was open, for the one opened next.
     dropped: Vec<PathBuf>,
+    /// Where to go once it is clear what happens to what is not sent yet.
+    away: Option<actions::Away>,
     /// How many messages the notification of each chat stands for, and the last of them.
     lines: HashMap<String, (usize, Vec<String>)>,
     pictures: Rc<RefCell<Pictures>>,
@@ -578,6 +580,7 @@ pub fn start(backend: Box<dyn Backend>, desktop: bool) -> Result<App, Box<dyn st
         notified: HashMap::new(),
         lines: HashMap::new(),
         dropped: vec![],
+        away: None,
         pictures: pictures.clone(),
         avatars: avatars.clone(),
         stickers: stickers.clone(),

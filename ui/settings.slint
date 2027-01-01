@@ -3,6 +3,7 @@ import { Theme, Icon, IconButton, TextButton, Avatar, Field, Logo, Fine } from "
 import { Bridge, Doubt, Settings, ChangeRow } from "bridge.slint";
 import { DeviceLists } from "devices.slint";
 import { Glyphs } from "menu.slint";
+import { Stars } from "stars.slint";
 
 component Heading inherits Text {
     color: Theme.muted;
@@ -1020,8 +1021,15 @@ export component SettingsPage inherits Rectangle {
                                             HorizontalLayout { padding-left: 12px; padding-right: 12px; Text { text: Bridge.version; color: Theme.ink; font-size: 12.5px; font-weight: 600; vertical-alignment: center; } }
                                         }
                                     }
+                                    Note { horizontal-alignment: center; text: @tr("Dibuat oleh enteng.dev bersama para kontributor."); }
                                     Note { horizontal-alignment: center; text: @tr("Aplikasi tidak resmi, tidak berafiliasi dengan WhatsApp."); }
                                 }
+                            }
+                            Card {
+                                title: @tr("Suka Walrust?");
+                                Stars { size: 32px; }
+                                Note { text: @tr("Klik bintangnya, lalu tulis ulasanmu di web. Walrust sendiri tidak mengirim apa pun."); }
+                                HorizontalLayout { alignment: start; TextButton { label: @tr("Beri bintang di GitHub"); clicked => { Bridge.open-link("https://github.com/bahyra26/walrust"); } } }
                             }
                             Card {
                                 title: @tr("Pembaruan");
@@ -1070,6 +1078,8 @@ export component SettingsPage inherits Rectangle {
                                 VerticalLayout {
                                     spacing: 2px;
                                     LinkRow { title: @tr("Situs web"); url: "https://bahyra26.github.io/walrust/"; }
+                                    LinkRow { title: "Instagram @enteng.dev"; url: "https://www.instagram.com/enteng.dev/"; }
+                                    LinkRow { title: @tr("Para kontributor"); url: "https://github.com/bahyra26/walrust/graphs/contributors"; }
                                     LinkRow { title: @tr("Kode sumber"); url: "https://github.com/bahyra26/walrust"; }
                                     LinkRow { title: @tr("Laporkan masalah"); url: "https://github.com/bahyra26/walrust/issues/new/choose"; }
                                     LinkRow { title: @tr("Privasi data"); url: "https://github.com/bahyra26/walrust/blob/main/guide/privacy.md"; }

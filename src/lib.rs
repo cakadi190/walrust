@@ -20,6 +20,7 @@ mod files;
 pub mod film;
 #[cfg_attr(target_os = "linux", path = "linux/h264.rs")]
 pub mod h264;
+pub mod invite;
 pub mod lang;
 pub mod look;
 pub mod map;

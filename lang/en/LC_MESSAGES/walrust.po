@@ -313,6 +313,9 @@ msgstr "Unfollow this channel?"
 msgid "Beri bintang"
 msgstr "Star"
 
+msgid "Beri bintang di GitHub"
+msgstr "Star it on GitHub"
+
 msgid "Beri reaksi"
 msgstr "React"
 
@@ -508,6 +511,9 @@ msgstr "Chats are kept only on this PC, in the folder AppData\\Local\\Walrust. L
 msgid "Chat hanya disimpan di PC ini. Walrust adalah aplikasi tidak resmi dan tidak berafiliasi dengan WhatsApp."
 msgstr "Chats are kept only on this PC. Walrust is an unofficial app and is not affiliated with WhatsApp."
 
+msgid "Chat ini sudah tidak ada di Walrust."
+msgstr "This chat is no longer in Walrust."
+
 msgid "Chat ke "
 msgstr "Chat with "
 
@@ -591,6 +597,9 @@ msgstr "Muted"
 
 msgid "Diblokir"
 msgstr "Blocked"
+
+msgid "Dibuat oleh enteng.dev bersama para kontributor."
+msgstr "Made by enteng.dev together with the contributors."
 
 msgid "Dilihat"
 msgstr "Viewed"
@@ -1183,6 +1192,9 @@ msgstr "Send without preview"
 msgid "Kirim ulang"
 msgstr "Send again"
 
+msgid "Klik bintangnya, lalu tulis ulasanmu di web. Walrust sendiri tidak mengirim apa pun."
+msgstr "Click the stars, then write your review on the website. Walrust itself sends nothing."
+
 msgid "Klik untuk membuat status"
 msgstr "Click to post a status"
 
@@ -1668,6 +1680,9 @@ msgstr "Incoming video call"
 
 msgid "Panggilan video tak terjawab"
 msgstr "Missed video call"
+
+msgid "Para kontributor"
+msgstr "Contributors"
 
 msgid "Pasir"
 msgstr "Sand"
@@ -2179,6 +2194,12 @@ msgstr "Your vote could not be sent. Try again."
 msgid "Sudah tersimpan: {to}"
 msgstr "Already saved: {to}"
 
+msgid "Suka Walrust?"
+msgstr "Do you like Walrust?"
+
+msgid "Suka Walrust? Kasih bintang, yuk"
+msgstr "Like Walrust? Give it some stars"
+
 msgid "Sunda"
 msgstr "Sundanese"
 
@@ -2658,6 +2679,9 @@ msgstr "{which} ({count} people)"
 
 msgid "{who} bereaksi"
 msgstr "{who} reacted"
+
+msgid "{} dari 5 bintang"
+msgstr "{} of 5 stars"
 
 msgid "{} grup"
 msgstr "{} groups"

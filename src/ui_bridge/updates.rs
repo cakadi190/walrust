@@ -161,7 +161,8 @@ impl State {
                 self.show_peek_mark();
                 self.show_pinned();
                 self.mark_seen();
-                if let Some(id) = self.to_open.take() {
+                let listed = |id: &String| self.chats.iter().any(|c| c.id == *id);
+                if let Some(id) = self.to_open.take().filter(listed) {
                     self.open(&id, None);
                 }
                 self.chats_there();

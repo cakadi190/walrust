@@ -76,6 +76,8 @@ The window never touches the network or the database. It sends commands to a bac
 | `src/sticker.rs`, `src/camera.rs`, `src/place.rs` | Stickers, photos from the camera, places |
 | `src/voice.rs`, `src/chorus.rs`, `src/faces.rs`, `src/screen.rs`, `src/devices.rs` | Sound and pictures of calls, the sound of several people, showing the own screen, and the devices to choose from |
 | `src/accounts.rs` | The folder of each account, and who it belongs to |
+| `src/invite.rs`, `ui/stars.slint` | Asks once for stars, which open the website |
+| `docs/`, `scripts/reviews.sql` | The website, and the database of its reviews. Walrust never talks to it |
 | `src/linux/`, `packaging/`, `Makefile` | What Linux does in its own way, and its packages |
 
 A new feature usually needs a `Command` and a `UiUpdate` in `src/model.rs`, both backends, and a test.

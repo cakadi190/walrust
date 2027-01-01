@@ -1261,11 +1261,11 @@ impl<'a> Engine<'a> {
                         self.store.edit_message(&target, body, mentions)?
                     }
                     Change::Revoke => self.store.revoke_message(&target)?,
-                    Change::Pin(on) => {
-                        let id = if *on { target.id.as_str() } else { "" };
-                        self.store.set_pinned_message(&target.chat, id)?;
+                    Change::Pin(true) => {
+                        self.store.set_pinned_message(&target.chat, &target.id)?;
                         true
                     }
+                    Change::Pin(false) => self.store.unpin_message(&target.chat, &target.id)?,
                 };
                 if changed {
                     self.changed.insert(target.chat);

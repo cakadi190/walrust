@@ -1,3 +1,20 @@
+## 0.9.2 2027-01-01
+
+### New
+- **Reviews.** The [website](https://bahyra26.github.io/walrust/#ulasan) now shows what people think of Walrust, and you can write your own there, without an account. In Settings, under Help and about, click the stars and the website opens. Walrust itself still sends nothing.
+- After three days Walrust asks you once for stars, above your chats. Close it and it never comes back.
+- Settings also tell who makes Walrust: enteng.dev, together with the contributors.
+
+### Fixed
+- **Sound files are sent.** Music and recordings chosen with Audio, or dropped on a chat, vanished without a word.
+- **Your message goes to the chat you see.** After a click on a call from somebody you had never written to, the old chat stayed on screen, but what you wrote next went to the caller. Now their chat opens.
+- **Writing never turns into calling.** If you had opened the list for a new call and closed it again, choosing to write to somebody later could ring them.
+- **Files and recordings you have not sent** are no longer lost when you open another chat, a notification or the status page, or switch accounts. Walrust asks first.
+- **The microphone can be turned off from the first moment** of a call with one person, and not only once it rings.
+- Letting go of one pinned message no longer takes away another one.
+- Very long messages full of marks like `*` and `~` could freeze the window.
+- Linux: fixes for D-Bus, through which Walrust shows notifications.
+
 ## 0.9.1 2027-01-01
 
 With four changes by [cakadi190](https://github.com/cakadi190). Thank you!

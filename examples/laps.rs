@@ -1,10 +1,16 @@
 //! Does what people do, over and over, to see whether memory keeps growing: opens chats,
-//! scrolls back, looks at photos and stickers, searches, opens the settings and calls.
+//! scrolls back, looks at photos and stickers, searches, opens the settings and calls. Then
+//! documents, videos, sounds, status updates, files to send and the pages around a chat.
 //! `cargo run --release --example laps -- [laps]`. `bench/laps.ps1` measures it.
+//! Videos and sounds are only played if `WALRUST_DEMO_FILM` names a file for them.
 use slint::{ComponentHandle, Model, Timer, TimerMode};
 use std::time::Duration;
 use walrust::backend::demo::DemoBackend;
 use walrust::ui_bridge::{self, ui::Bridge};
+
+/// The step at which the chats are done, and the one at which everything is closed.
+const CHATS: i32 = 48;
+const CLOSE: i32 = CHATS + 24;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let laps: u32 = std::env::args().nth(1).map_or(Ok(30), |s| s.parse())?;
@@ -22,15 +28,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let row = |media: i32| b.get_rows().iter().position(|r| r.media == media);
         let chat = step / 6;
         match step % 6 {
-            _ if step >= 48 => {
+            _ if step >= CLOSE => {
                 // Everything that is only kept for a while is given back, as after a minute
                 // without the window. What is left then must not grow.
-                match step {
-                    48 => b.invoke_close_chat(),
-                    50 => rest(),
-                    51 => println!("lap {lap}"),
+                match step - CLOSE {
+                    0 => b.invoke_close_chat(),
+                    2 => rest(),
+                    3 => println!("lap {lap}"),
                     // Time to be measured.
-                    60 => {
+                    12 => {
                         (lap, step) = (lap + 1, 0);
                         if lap > laps {
                             slint::quit_event_loop().expect("the loop runs");
@@ -40,6 +46,42 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     _ => {}
                 }
             }
+            _ if step >= CHATS => match step - CHATS {
+                0 => b.invoke_open_chat("demo-1".into()),
+                1 => b.invoke_open_info(),
+                2 => {
+                    b.invoke_close_info();
+                    b.invoke_open_media(row(2).expect("a document") as i32);
+                }
+                5 => {
+                    b.invoke_close_paper();
+                    b.invoke_open_media(row(3).expect("a video") as i32);
+                }
+                9 => {
+                    b.invoke_close_film();
+                    b.invoke_play(row(4).expect("a voice message") as i32);
+                }
+                11 => {
+                    let lists = [b.get_stories_new(), b.get_stories_seen()];
+                    let first = lists.iter().find_map(|l| l.row_data(0));
+                    b.invoke_open_story(first.expect("an update").id);
+                }
+                13 => b.invoke_story_step(1),
+                15 => {
+                    b.invoke_close_story();
+                    ui_bridge::attach_for_test(&w, vec!["assets/logo.png".into()]);
+                }
+                18 => {
+                    b.invoke_detach(-1);
+                    b.invoke_peek("demo-3".into());
+                }
+                20 => {
+                    b.invoke_close_peek();
+                    b.invoke_open_start();
+                }
+                22 => b.invoke_close_start(),
+                _ => {}
+            },
             0 => b.invoke_open_chat(slint::format!("demo-{chat}")),
             1 => w.invoke_scroll_to_top(0),
             2 => {

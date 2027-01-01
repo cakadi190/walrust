@@ -912,8 +912,11 @@ impl DemoBackend {
                 target.chat
             }
             Command::Pin { target, on } => {
-                let id = if on { target.id.as_str() } else { "" };
-                self.store.set_pinned_message(&target.chat, id)?;
+                if on {
+                    self.store.set_pinned_message(&target.chat, &target.id)?;
+                } else {
+                    self.store.unpin_message(&target.chat, &target.id)?;
+                }
                 target.chat
             }
             Command::CreateGroup { name, .. } => {
@@ -1316,7 +1319,7 @@ impl DemoBackend {
                 chat
             }
             Command::StartChat { who } => {
-                let id = if who.contains('@') {
+                let id = if who.contains('@') || who.starts_with("demo-") {
                     who
                 } else {
                     format!("{who}@s.whatsapp.net")

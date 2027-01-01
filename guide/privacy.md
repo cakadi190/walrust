@@ -13,6 +13,8 @@
 - **Translate, summarise and transcribe send content to Google**, only when you press them: that message, that voice message, or the messages you chose to sum up. Senders become P1, P2 and so on, but names and numbers written inside messages stay. On the free tier Google may use the text to improve its products. Without an API key nothing is ever sent.
 - The API key is stored with Windows' own encryption for your account.
 - Once a day Walrust asks GitHub for the newest version. GitHub sees your IP address, as with any website, and nothing else about you. You can turn this off under Settings, About.
+- **Reviews are on the website, not in Walrust.** The stars in Walrust only open your browser. The website keeps the name, stars and words you send in a database at [Supabase](https://supabase.com/privacy), and everybody can read them. So that nobody floods it, your IP address is kept as a hash and deleted after a day. Your browser remembers a random number, with which you can change or delete your review. Whoever opens the website connects to Supabase, which sees their IP address. [`scripts/reviews.sql`](../scripts/reviews.sql) shows all of it.
+- After three days Walrust asks you once for stars, above your chats. Nothing is sent for that either.
 - Stickers you save are also saved in WhatsApp on your phone, as in the official app.
 - The camera is on only while its page is open, without the microphone. A photo is a temporary file until you send it, and is deleted when Walrust closes.
 - Camera, location and microphone are asked for before their first use, and can be turned off under Settings, Privacy.

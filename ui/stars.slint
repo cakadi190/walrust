@@ -1,0 +1,35 @@
+import { Theme, Icon } from "theme.slint";
+import { Glyphs } from "menu.slint";
+import { Bridge } from "bridge.slint";
+
+// Five stars that open the website, where the review is written. Nothing is sent from here.
+export component Stars inherits HorizontalLayout {
+    in property <length> size: 28px;
+    property <int> over;
+    function choose(stars: int) {
+        Bridge.open-link("https://bahyra26.github.io/walrust/#ulasan-" + stars);
+        Bridge.stars-answered();
+    }
+    alignment: start;
+    for n in [1, 2, 3, 4, 5]: Rectangle {
+        property <bool> here: touch.has-hover || focus.has-focus;
+        width: root.size + 10px;
+        height: root.size + 10px;
+        border-radius: 8px;
+        border-width: focus.has-focus ? 2px : 0px;
+        border-color: Theme.ink;
+        accessible-role: button;
+        accessible-label: @tr("{} dari 5 bintang", n);
+        accessible-action-default => { root.choose(n); }
+        changed here => { if self.here { root.over = n; } else if root.over == n { root.over = 0; } }
+        focus := FocusScope {
+            focus-on-click: false;
+            key-pressed(e) => {
+                if e.text == Key.Return || e.text == " " { root.choose(n); return accept; }
+                return reject;
+            }
+        }
+        touch := TouchArea { mouse-cursor: pointer; clicked => { root.choose(n); } }
+        Icon { width: root.size; height: root.size; commands: Glyphs.star; stroke: #d99000; fill: n <= root.over ? #ffc83d : transparent; }
+    }
+}

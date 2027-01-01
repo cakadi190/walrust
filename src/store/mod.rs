@@ -1074,6 +1074,16 @@ impl Store {
         Ok(())
     }
 
+    /// Several messages can be pinned, and only the newest is shown: letting go of another
+    /// one must not take it away.
+    pub fn unpin_message(&self, chat: &str, id: &str) -> Result<bool> {
+        let n = self.db.execute(
+            "UPDATE chats SET pinned_message = '' WHERE id = ?1 AND pinned_message = ?2",
+            params![chat, id],
+        )?;
+        Ok(n == 1)
+    }
+
     pub fn row_of(&self, key: &MessageKey) -> Result<Option<i64>> {
         self.db
             .prepare_cached("SELECT row FROM messages WHERE chat = ?1 AND sender = ?2 AND id = ?3")?

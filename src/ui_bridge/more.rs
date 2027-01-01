@@ -583,6 +583,10 @@ impl State {
                 if action == "show" || self.current != target.chat {
                     self.open(&target.chat, Some(m.cursor));
                 }
+                if self.current != target.chat {
+                    // It asks something first. An answer must not end up in this chat.
+                    return;
+                }
                 if action == "reply" {
                     self.reply_to(&m);
                 } else if action == "edit" {

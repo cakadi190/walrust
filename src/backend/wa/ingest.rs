@@ -713,10 +713,13 @@ impl Ingest<'_> {
                 false
             }
             Content::Pin(target, on) => {
-                let id = if on { target.id.as_deref() } else { None };
-                self.store
-                    .set_pinned_message(&from.chat, id.unwrap_or_default())?;
-                true
+                let id = target.id.as_deref().unwrap_or_default();
+                if on {
+                    self.store.set_pinned_message(&from.chat, id)?;
+                    true
+                } else {
+                    self.store.unpin_message(&from.chat, id)?
+                }
             }
             Content::Nothing => false,
         };

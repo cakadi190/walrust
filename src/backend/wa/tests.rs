@@ -2182,14 +2182,15 @@ fn summaries_take_the_messages_that_were_asked_for() {
 #[test]
 fn pins_timers_and_link_previews_are_kept() {
     use wa::message::pin_in_chat_message::Type as Pin;
-    let pin = |kind| {
+    let pin_of = |id, kind| {
         let mut p = wa::message::PinInChatMessage::default();
-        p.key = MessageField::some(key(true, None, "A"));
+        p.key = MessageField::some(key(true, None, id));
         p.r#type = Some(kind);
         let mut m = wa::Message::default();
         m.pin_in_chat_message = MessageField::some(p);
         m
     };
+    let pin = |kind| pin_of("A", kind);
     with_engine(|e, _| {
         let mut text = wa::message::ExtendedTextMessage::default();
         text.text = Some("lihat https://example.com".into());
@@ -2220,6 +2221,10 @@ fn pins_timers_and_link_previews_are_kept() {
             (pinned.key.id.as_str(), pinned.key.sender.as_str()),
             ("A", RANI)
         );
+        // One that was pinned before it is let go of; the one on the bar stays.
+        let other = pin_of("Z", Pin::UNPIN_FOR_ALL);
+        e.receive(inbound(RANI, RANI, "", "B2", other));
+        assert!(e.store.chats().unwrap()[0].pinned_message.is_some());
         e.receive(inbound(RANI, RANI, "", "C", pin(Pin::UNPIN_FOR_ALL)));
         assert_eq!(e.store.chats().unwrap()[0].pinned_message, None);
 
