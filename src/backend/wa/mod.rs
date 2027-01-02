@@ -1,6 +1,7 @@
 //! The real backend: connects this PC straight to WhatsApp. All use of the protocol
 //! library is inside this folder. Message text, numbers and pairing codes are never logged.
 mod account;
+mod agent;
 mod avatars;
 mod business;
 mod calls;

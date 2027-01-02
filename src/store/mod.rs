@@ -2126,9 +2126,19 @@ impl Store {
     /// `key.sender` must be who sent the edit, so nobody can edit another person's message.
     pub fn edit_message(&self, key: &MessageKey, body: &str, mentions: &[String]) -> Result<bool> {
         let n = self.db.execute(
-            "UPDATE messages SET body = ?4, mentions = ?5, edited = 1
+            // What could not be read and now has words is text.
+            "UPDATE messages SET body = ?4, mentions = ?5, edited = 1,
+                 kind = CASE WHEN kind = ?6 AND ?4 <> '' THEN ?7 ELSE kind END
              WHERE chat = ?1 AND sender = ?2 AND id = ?3 AND revoked = 0",
-            params![key.chat, key.sender, key.id, body, mentions.join(" ")],
+            params![
+                key.chat,
+                key.sender,
+                key.id,
+                body,
+                mentions.join(" "),
+                Kind::Unsupported as i64,
+                Kind::Text as i64
+            ],
         )?;
         Ok(n == 1)
     }

@@ -2351,3 +2351,49 @@ fn goods_come_with_their_picture_and_answers_with_their_words() {
         assert_eq!(read(1), (Kind::Text, "Besok"));
     });
 }
+
+#[test]
+fn answers_of_ai_agents_are_read_also_when_they_come_as_edits() {
+    use wa::message::protocol_message::Type::MESSAGE_EDIT;
+    let answer = |answer: wa::AIRichResponseMessage| {
+        let mut m = wa::Message::default();
+        m.rich_response_message = MessageField::some(answer);
+        m
+    };
+    let text = |words: &str| {
+        let mut part = wa::AIRichResponseSubMessage::default();
+        part.message_text = Some(words.into());
+        let mut a = wa::AIRichResponseMessage::default();
+        a.submessages = vec![part];
+        answer(a)
+    };
+    let json = |data: &str| {
+        let mut u = wa::AIRichResponseUnifiedResponse::default();
+        u.data = Some(data.as_bytes().to_vec());
+        let mut a = wa::AIRichResponseMessage::default();
+        a.unified_response = MessageField::some(u);
+        answer(a)
+    };
+    let edit = |new: wa::Message| {
+        let mut m = protocol(MESSAGE_EDIT, key(true, None, "A"), "");
+        let p = m.protocol_message.as_option_mut().unwrap();
+        p.edited_message = MessageField::some(new);
+        m
+    };
+    with_engine(|e, _| {
+        let read = |e: &Engine| (e.all(RANI)[0].kind, e.all(RANI)[0].body.clone());
+        // The first piece holds nothing to read yet.
+        e.receive(inbound(RANI, RANI, "", "A", answer(Default::default())));
+        assert_eq!(read(e), (Kind::Unsupported, String::new()));
+        e.receive(inbound(RANI, RANI, "", "E1", edit(text("Halo"))));
+        assert_eq!(read(e), (Kind::Text, "Halo".into()));
+        // A later piece that cannot be read takes nothing away.
+        let nothing = answer(Default::default());
+        e.receive(inbound(RANI, RANI, "", "E2", edit(nothing)));
+        assert_eq!(read(e), (Kind::Text, "Halo".into()));
+        let data = r#"{"sections":[{"primitive":{"text":"Halo juga"}},
+            {"primitive":{"code_blocks":[{"content":"let "},{"content":"a;"}]}}]}"#;
+        e.receive(inbound(RANI, RANI, "", "B", json(data)));
+        assert_eq!(e.all(RANI)[1].body, "Halo juga\nlet a;");
+    });
+}

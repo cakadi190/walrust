@@ -4,6 +4,7 @@ use super::files;
 use crate::model::{EVERYONE, Kind, Media, MessageKey, NewMessage, Paper, STATUS, Status};
 use crate::store::Store;
 use rusqlite::Result;
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 use whatsapp_rust::prelude::{InboundMessage, MessageExt};
 use whatsapp_rust::waproto::protobuf::Enumeration;
@@ -134,7 +135,7 @@ enum Content<'a> {
     },
     Edit {
         id: &'a str,
-        body: &'a str,
+        body: Cow<'a, str>,
         mentions: Vec<String>,
     },
     Revoke(&'a wa::MessageKey),
@@ -191,9 +192,17 @@ fn content(message: &wa::Message) -> Content<'_> {
         return match (p.r#type, p.key.as_option()) {
             (Some(Type::MESSAGE_EDIT), Some(key)) => {
                 let edited = p.edited_message.get_base_message();
+                let body = match edited.rich_response_message.as_option() {
+                    Some(answer) => match super::agent::words(answer) {
+                        Some(words) => Cow::Owned(words),
+                        // Keeps what was read before.
+                        None => return Content::Nothing,
+                    },
+                    None => Cow::Borrowed(text(edited)),
+                };
                 Content::Edit {
                     id: key.id.as_deref().unwrap_or_default(),
-                    body: text(edited),
+                    body,
                     mentions: mentioned(edited.context_info()),
                 }
             }
@@ -212,6 +221,11 @@ fn content(message: &wa::Message) -> Content<'_> {
     }
     if let Some(t) = base.text_content() {
         return new(Kind::Text, t, context);
+    }
+    if let Some(answer) = base.rich_response_message.as_option()
+        && let Some(words) = super::agent::words(answer)
+    {
+        return new(Kind::Text, &words, answer.context_info.as_option());
     }
     if base.image_message.is_set() {
         return new(Kind::Image, text(base), context);
@@ -663,7 +677,7 @@ impl Ingest<'_> {
             }
             Content::Edit { id, body, mentions } => {
                 self.store
-                    .edit_message(&key(from.sender.clone(), id), body, &mentions)?
+                    .edit_message(&key(from.sender.clone(), id), &body, &mentions)?
             }
             Content::Revoke(target) => {
                 // Only admins of a group can delete what others wrote.
