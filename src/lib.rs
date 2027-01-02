@@ -22,6 +22,7 @@ pub mod film;
 pub mod h264;
 pub mod invite;
 pub mod lang;
+pub mod link;
 pub mod look;
 pub mod map;
 pub mod media;

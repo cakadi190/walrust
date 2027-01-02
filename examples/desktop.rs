@@ -37,7 +37,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 2 => {
                     assert!(!w.window().is_visible(), "closing hides the window");
-                    show();
+                    show(String::new());
                 }
                 3 => {
                     assert!(w.window().is_visible(), "shown again");

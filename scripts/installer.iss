@@ -65,6 +65,10 @@ Type: files; Name: "{app}\walrust.new.exe"
 [Registry]
 ; Written by Walrust itself, if starting with Windows is turned on.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "Walrust"; ValueType: none; Flags: uninsdeletevalue
+; Written by Walrust itself, so that it opens whatsapp: links.
+Root: HKCU; Subkey: "Software\Classes\Walrust.Link"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Walrust"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueName: "Walrust"; ValueType: none; Flags: uninsdeletevalue
 
 [Code]
 // Videos and the camera need what Windows has since version 10.0.15063.
@@ -78,7 +82,14 @@ begin
 end;
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);
+var
+  Command: String;
 begin
+  // Only if it is this installation's: another program may have the links.
+  if (Step = usPostUninstall)
+    and RegQueryStringValue(HKCU, 'Software\Classes\whatsapp\shell\open\command', '', Command)
+    and (Pos(Lowercase(ExpandConstant('{app}\')), Lowercase(Command)) > 0) then
+    RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\whatsapp');
   if (Step = usPostUninstall) and DirExists(ExpandConstant('{localappdata}\Walrust')) then
     if SuppressibleMsgBox(CustomMessage('Data'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
       DelTree(ExpandConstant('{localappdata}\Walrust'), True, True, True);

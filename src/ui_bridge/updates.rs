@@ -16,6 +16,7 @@ impl State {
         let began = Instant::now();
         while let Ok(update) = self.updates.try_recv() {
             self.apply(update);
+            self.follow_link();
             if began.elapsed() > TURN {
                 self.queue.told.store(true, Ordering::Release);
                 let window = self.window.clone();
@@ -32,6 +33,7 @@ impl State {
     pub(super) fn apply(&mut self, update: UiUpdate) {
         match update {
             UiUpdate::Connection(c) => {
+                self.online = c == model::Connection::Online;
                 self.logged_out = c == model::Connection::LoggedOut;
                 if self.logged_out && std::mem::take(&mut self.hidden) {
                     self.show_window();
@@ -164,6 +166,7 @@ impl State {
                 let listed = |id: &String| self.chats.iter().any(|c| c.id == *id);
                 if let Some(id) = self.to_open.take().filter(listed) {
                     self.open(&id, None);
+                    self.write_link_text();
                 }
                 self.chats_there();
             }
@@ -520,6 +523,7 @@ impl State {
                 }
             }
             UiUpdate::Tapped { chat, call, tap } => self.tapped(chat, call, tap),
+            UiUpdate::Link(link) => self.take_link(&link),
             UiUpdate::Show(chat) => {
                 self.show_window();
                 let chat = chat.filter(|_| !self.guard.locked);

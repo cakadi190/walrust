@@ -1884,6 +1884,8 @@ pub enum UiUpdate {
     Screens(Vec<crate::screen::Source>),
     /// Bring the window to the front, and open this chat if there is one.
     Show(Option<String>),
+    /// Walrust was started again, with this link or with an empty one.
+    Link(String),
     /// A button of a notification. `call` is empty for one about messages.
     Tapped {
         chat: String,

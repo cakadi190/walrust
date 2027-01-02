@@ -34,7 +34,7 @@ pub fn set(on: bool) -> Result<(), Box<dyn std::error::Error>> {
 
 /// One argument of `Exec`: quoted, with the characters escaped that keep their meaning
 /// inside quotes, and once more as every value of a desktop file.
-fn quoted(argument: &str) -> String {
+pub(crate) fn quoted(argument: &str) -> String {
     let mut inner = String::new();
     for c in argument.chars() {
         match c {

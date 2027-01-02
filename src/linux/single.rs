@@ -4,6 +4,17 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+/// What a second start says first; a link may follow.
+const SHOW: &[u8] = b"show";
+/// No link is longer.
+const MOST: u64 = 4096;
+
+/// The link after the word, empty without one. Nothing if it is something else.
+fn said(words: &[u8]) -> Option<String> {
+    let link = words.strip_prefix(SHOW)?;
+    Some(String::from_utf8_lossy(link).into_owned())
+}
+
 /// How often the name is tried while another Walrust still has it, and how long after.
 const TRIES: u32 = 60;
 const BETWEEN: Duration = Duration::from_millis(500);
@@ -19,9 +30,10 @@ fn socket() -> Option<PathBuf> {
 }
 
 /// Returns whether Walrust was already running, and has been asked to show itself.
-pub fn show_running() -> bool {
+pub fn show_running(link: Option<&str>) -> bool {
+    let words = [SHOW, link.unwrap_or_default().as_bytes()].concat();
     let running = socket().and_then(|s| UnixStream::connect(s).ok());
-    running.is_some_and(|mut s| s.write_all(b"show").is_ok())
+    running.is_some_and(|mut s| s.write_all(&words).is_ok())
 }
 
 fn serve(path: &Path) -> Option<UnixListener> {
@@ -34,8 +46,8 @@ fn serve(path: &Path) -> Option<UnixListener> {
     UnixListener::bind(path).ok()
 }
 
-/// Calls `show` whenever Walrust is started again.
-pub fn listen(show: impl Fn() + Send + 'static) {
+/// Calls `show` whenever Walrust is started again, with the link it was started with.
+pub fn listen(show: impl Fn(String) + Send + 'static) {
     let Some(path) = socket() else { return };
     let server = serve(&path);
     let _ = std::thread::Builder::new()
@@ -53,9 +65,12 @@ pub fn listen(show: impl Fn() + Send + 'static) {
                 return;
             };
             for mut client in server.incoming().flatten() {
-                let mut word = [0; 4];
-                if client.read_exact(&mut word).is_ok() && &word == b"show" {
-                    show();
+                // Whoever says nothing must not keep the others waiting.
+                let _ = client.set_read_timeout(Some(Duration::from_secs(2)));
+                let mut words = Vec::new();
+                let read = (&mut client).take(MOST).read_to_end(&mut words);
+                if let (Ok(_), Some(link)) = (read, said(&words)) {
+                    show(link);
                 }
             }
         });
@@ -69,10 +84,13 @@ mod tests {
     #[test]
     fn a_second_start_reaches_the_first_every_time() {
         let (tx, rx) = mpsc::channel();
-        listen(move || tx.send(()).unwrap());
+        listen(move |link| tx.send(link).unwrap());
         for _ in 0..3 {
-            assert!(show_running());
-            rx.recv_timeout(Duration::from_secs(2)).unwrap();
+            assert!(show_running(None));
+            assert_eq!(rx.recv_timeout(Duration::from_secs(2)).unwrap(), "");
         }
+        assert!(show_running(Some("whatsapp://send?phone=1")));
+        let told = rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert_eq!(told, "whatsapp://send?phone=1");
     }
 }

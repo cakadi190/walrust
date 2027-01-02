@@ -37,6 +37,7 @@ mod connect;
 mod crowd;
 mod extras;
 mod guard;
+mod links;
 mod mini;
 pub use mini::Shot;
 mod more;
@@ -265,6 +266,12 @@ struct State {
     privacy: Vec<model::PrivacyItem>,
     /// A chat just started, opened as soon as it is listed.
     to_open: Option<String>,
+    /// A link that waits until its chat can be opened.
+    link: Option<crate::link::Link>,
+    /// The text a link brought for the chat that is about to open.
+    link_text: Option<(std::time::Instant, String)>,
+    /// Connected to WhatsApp.
+    online: bool,
     /// What the next one chosen there is for, as `Bridge.start-for`.
     start_for: i32,
     calls: Vec<model::PastCall>,
@@ -322,9 +329,9 @@ pub struct App {
 
 impl App {
     /// Brings the window to the front; can be called from any thread.
-    pub fn shower(&self) -> impl Fn() + Send + 'static {
+    pub fn shower(&self) -> impl Fn(String) + Send + 'static {
         let queue = self.queue.clone();
-        move || queue.send(UiUpdate::Show(None))
+        move |link| queue.send(UiUpdate::Link(link))
     }
 
     /// Opens the sticker maker as if this file was picked; for the screenshot run.
@@ -656,6 +663,9 @@ pub fn start(backend: Box<dyn Backend>, desktop: bool) -> Result<App, Box<dyn st
         start_first: None,
         privacy: vec![],
         to_open: None,
+        link: None,
+        link_text: None,
+        online: false,
         start_for: 0,
         calls: vec![],
         favorites: vec![],

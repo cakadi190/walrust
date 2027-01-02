@@ -896,6 +896,8 @@ export global Bridge {
     callback close-info();
 
     in property <bool> start-open;
+    // What the search starts with, for a link that was opened from outside.
+    in property <string> start-text;
     in property <[PersonRow]> people;
     callback open-start();
     // What the chosen one is for: 0 a chat, 1 a call, 2 the favourites.

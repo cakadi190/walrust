@@ -1,7 +1,19 @@
 //! Starting Walrust again brings the running one to the front.
 use std::io::Write;
 use std::time::Duration;
+use tokio::io::AsyncReadExt;
 use tokio::net::windows::named_pipe::ServerOptions;
+
+/// What a second start says first; a link may follow.
+const SHOW: &[u8] = b"show";
+/// No link is longer.
+const MOST: u64 = 4096;
+
+/// The link after the word, empty without one. Nothing if it is something else.
+fn said(words: &[u8]) -> Option<String> {
+    let link = words.strip_prefix(SHOW)?;
+    Some(String::from_utf8_lossy(link).into_owned())
+}
 
 /// How often the name is tried while another Walrust still has it, and how long after.
 const TRIES: u32 = 60;
@@ -17,7 +29,8 @@ fn pipe() -> String {
 }
 
 /// Returns whether Walrust was already running, and has been asked to show itself.
-pub fn show_running() -> bool {
+pub fn show_running(link: Option<&str>) -> bool {
+    let words = [SHOW, link.unwrap_or_default().as_bytes()].concat();
     use std::os::windows::fs::OpenOptionsExt;
     // Whoever owns the pipe may learn who we are, but not act in our name.
     const SECURITY_IDENTIFICATION: u32 = 0x0001_0000;
@@ -25,7 +38,7 @@ pub fn show_running() -> bool {
         .write(true)
         .security_qos_flags(SECURITY_IDENTIFICATION)
         .open(pipe())
-        .is_ok_and(|mut p| ours(&p) && p.write_all(b"show").is_ok())
+        .is_ok_and(|mut p| ours(&p) && p.write_all(&words).is_ok())
 }
 
 /// Whether the other end of the pipe runs as this user. Someone else on the PC could have
@@ -81,8 +94,8 @@ fn ours(pipe: &std::fs::File) -> bool {
     }
 }
 
-/// Calls `show` whenever Walrust is started again.
-pub fn listen(show: impl Fn() + Send + 'static) {
+/// Calls `show` whenever Walrust is started again, with the link it was started with.
+pub fn listen(show: impl Fn(String) + Send + 'static) {
     let serve = async move {
         let (mut first, mut tries) = (true, 0);
         loop {
@@ -91,9 +104,15 @@ pub fn listen(show: impl Fn() + Send + 'static) {
                 .first_pipe_instance(first)
                 .create(pipe());
             match server {
-                Ok(server) => {
+                Ok(mut server) => {
                     if server.connect().await.is_ok() {
-                        show();
+                        // The other end closes after its words, which ends the reading
+                        // with an error; what was read by then stays.
+                        let mut words = Vec::new();
+                        let _ = (&mut server).take(MOST).read_to_end(&mut words).await;
+                        if let Some(link) = said(&words) {
+                            show(link);
+                        }
                     }
                     first = false;
                 }
@@ -128,11 +147,11 @@ mod tests {
     #[test]
     fn a_second_start_reaches_the_first_every_time() {
         let (tx, rx) = mpsc::channel();
-        listen(move || tx.send(()).unwrap());
+        listen(move |link| tx.send(link).unwrap());
         for _ in 0..3 {
             let reached = (0..100).any(|_| {
                 std::thread::sleep(Duration::from_millis(20));
-                show_running()
+                show_running(None)
             });
             assert!(reached);
             rx.recv_timeout(Duration::from_secs(2)).unwrap();

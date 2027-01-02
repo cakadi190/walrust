@@ -208,6 +208,7 @@ impl State {
         self.start_for = what;
         self.bridge(|b| {
             b.set_start_for(what);
+            b.set_start_text("".into());
             b.set_start_open(true);
         });
         self.find_people("");

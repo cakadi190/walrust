@@ -55,7 +55,9 @@ export component StartPage inherits Sheet {
                     selection-foreground-color: Theme.on-accent;
                     font-size: 14px;
                     accessible-label: @tr("Nama kontak atau nomor HP");
-                    init => { self.focus(); }
+                    property <string> told: Bridge.start-text;
+                    changed told => { self.text = self.told; }
+                    init => { self.text = self.told; self.focus(); }
                     edited => { Bridge.start-query(self.text); }
                     accepted => { Bridge.start-first(self.text); }
                 }
