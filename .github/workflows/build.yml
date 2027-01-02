@@ -15,7 +15,7 @@ jobs:
   lint:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
@@ -27,7 +27,7 @@ jobs:
         os: [windows-latest, windows-2022]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal
       - uses: Swatinem/rust-cache@v2
       - run: ./scripts/build.ps1 -Test
@@ -35,7 +35,7 @@ jobs:
   test-older:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal --component rust-src
       - uses: Swatinem/rust-cache@v2
         with:
@@ -45,7 +45,7 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # As `make deps`, for tests that play and draw something.
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg poppler-utils fonts-noto-color-emoji
       - run: rustup toolchain install stable --profile minimal --component clippy
@@ -68,19 +68,19 @@ jobs:
       - run: |
           apt-get update
           apt-get install -y --no-install-recommends build-essential pkg-config nasm python3 curl ca-certificates file git
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - uses: Swatinem/rust-cache@v2
       - run: make package
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         if: startsWith(github.ref, 'refs/tags/v')
         with:
           subject-path: |
             dist/*.deb
             dist/*.AppImage
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: walrust-linux-x86_64
           path: |
@@ -102,7 +102,7 @@ jobs:
     env:
       DEBIAN_FRONTEND: noninteractive
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: walrust-linux-x86_64
           path: dist
@@ -156,10 +156,10 @@ jobs:
     # Not the latest: programs of Visual Studio 2026 do not start on Windows 7.
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal --component rust-src
       - run: ./scripts/build.ps1 -Older:$${{ matrix.kind == 'older' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: program-${{ matrix.kind }}
           path: ${{ matrix.exe }}
@@ -173,25 +173,25 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: program-usual
           path: target/release
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: program-older
           path: target/older/i686-win7-windows-msvc/release
       - run: rustup toolchain install stable --profile minimal
       - run: ./scripts/package.ps1
       - run: ./scripts/try-installer.ps1
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         if: startsWith(github.ref, 'refs/tags/v')
         with:
           subject-path: |
             dist/walrust-*.zip
             dist/walrust-setup.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: walrust
           path: |

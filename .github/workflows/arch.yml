@@ -17,7 +17,7 @@ jobs:
     container: archlinux:base-devel
     steps:
       - run: pacman -Syu --noconfirm --needed git rust nasm python ffmpeg poppler noto-fonts-emoji fontconfig libxkbcommon libxkbcommon-x11 wayland libx11 libxcb libxcursor libxi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
       # makepkg refuses to run as root.
       - run: |
@@ -26,7 +26,7 @@ jobs:
           install -d -o builder /tmp/cargo
       - run: su builder -c 'CARGO_HOME=/tmp/cargo cargo test --locked'
       - run: su builder -c 'cd packaging/linux/arch && CARGO_HOME=/tmp/cargo makepkg --noconfirm'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: walrust-arch-x86_64
           path: packaging/linux/arch/*.pkg.tar.zst
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ${{ matrix.image }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: walrust-arch-x86_64
           path: dist
